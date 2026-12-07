@@ -1,0 +1,7 @@
+/temp/
+/build/
+/android/.gradle/
+/android/build/
+/android/*/build/
+/android/*/.cxx/
+/android/local.properties

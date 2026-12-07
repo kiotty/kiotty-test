@@ -1,0 +1,2736 @@
+#pragma once
+
+// kiotty-test: a C++17 single header test library. The version is written only in README.md of the repository.
+//
+// ============================================================================================================
+// How to write tests (read this before generating test code)
+// ============================================================================================================
+//
+// Program
+//     int main(int argument_count, char** arguments) { return kt::run(argument_count, arguments); }
+//     Options: --list | --suite NAME | --filter PATTERN | --output PATH (event file for the viewer).
+//     Exit code 0: all passed, 1: some failed, 2: not run (bad option, unknown suite, more than 63 suites,
+//     cyclic pre condition, output file cannot be opened). The report on stdout is made for AI readers:
+//     the first line is "RESULT total= passed= failed=" and every failed test gets one short block.
+//
+// Test
+//     KT_TEST(UNIT_PARSER_01, "The parser reads an empty file as zero entries.") { ... }
+//     - The ID is a C++ identifier, not a string. Use <SCOPE>_<SUBJECT>_<NN>. Each ID exists once in the program.
+//     - Write the summary as one sentence whose subject, object and verb are clear.
+//       If one sentence gets long, write two short sentences instead.
+//     - Write summaries, step and criteria descriptions in the same language as the project's documents.
+//
+// Step and criteria
+//     KT_STEP(1, "The parser opens the file.") { ... }          numbers: 1 to 4 levels, e.g. KT_STEP(2, 1, "...")
+//     KT_CRITERIA_EQUAL(1, "The entry count is zero.", parser.count(), 0u);
+//     - A step describes one action. A criteria describes one expected fact. Keep both short.
+//     - Criteria numbers are the criteria's own numbers; they do not repeat the step number.
+//     - Declare values used after a step outside the step block; the block is a normal C++ scope.
+//     - A failed criteria or pre condition ends the test immediately (return from the test body).
+//     - Comparisons: EQUAL, NOT_EQUAL, LARGER_THAN, SMALLER_THAN, NO_LESS_THAN, NO_MORE_THAN (actual, expected).
+//       Ranges: IN_OPEN_RANGE, IN_CLOSED_RANGE, IN_HALF_OPEN_RANGE, IN_HALF_CLOSED_RANGE (actual, low, high).
+//       Nearness: NEAR (difference <= delta), STRICTLY_NEAR (difference < delta) (actual, expected, delta).
+//     - Use KT_CRITERIA_TRUE / KT_CRITERIA_FALSE only for a value that is already a bool, such as is_open().
+//       Write KT_CRITERIA_EQUAL(1, "...", size, 3u), not KT_CRITERIA_TRUE(1, "...", size == 3): only the first
+//       one can report the actual value when it fails.
+//     - Integers of different signedness compare by value. char pointers and char arrays compare by content.
+//
+// Environment, pre condition and post condition
+//     KT_TEST(UNIT_DB_01, "The database opens.", Database) { KT_SUCCESS(Database{...}); }
+//     KT_TEST(UNIT_DB_02, "A query returns one row.") {
+//         auto database = KT_PRE_CONDITION(UNIT_DB_01);
+//         KT_CHECK_PRECONDITION(1, database);
+//         KT_CRITERIA_EQUAL(1, "One row is returned.", database.value().query("..."), 1u);
+//     }
+//     KT_POST_CONDITION(UNIT_DB_01, "The database closes.") { ... }
+//     - A test that names an environment type must end with KT_SUCCESS(value). It owns nothing afterwards.
+//     - The runner runs UNIT_DB_01 before its users, once, and keeps the value until every test ended.
+//     - Refer to a test defined below or in another file after KT_TEST_DECLARE(ID, Type); at file scope.
+//     - A post condition runs after every direct and indirect user of its target. It is skipped (and failed)
+//       when the target failed.
+//     - Call value() only after KT_CHECK_PRECONDITION passed.
+//
+// Suite
+//     KT_SUITE(PARSER_SUITE, "UNIT_PARSER_*", "UNIT_LEXER_??");   at most 63 suites; same names are merged.
+//
+// Android
+//     In one .cpp of the test shared library:  #define KT_ENABLE_JNI  then  #include "kiotty_test.hpp".
+//     In Kotlin:  @RunWith(KiottyTestRunner::class) @KiottyLibrary("library_name") class NativeTests
+//
+// Limits
+//     - Tests run on one thread. Do not call kt::run or kt::runTests from inside a test.
+//     - Definitions inside a statement discarded by `if constexpr` are not collected. Use a normal `if`.
+//     - Each shared library or executable collects only its own definitions.
+//     - The library throws no exceptions. When exceptions are enabled, an exception from a test fails it.
+//     - tools/export_header.sh and .ps1 rename KT_/kt to your prefix so that two copies can live in one program.
+// ============================================================================================================
+
+#include <cstddef>
+#include <cstdint>
+#include <algorithm>
+#include <chrono>
+#include <cstdio>
+#include <cstring>
+#include <functional>
+#include <optional>
+#include <type_traits>
+#include <utility>
+#include <vector>
+
+#if defined(KT_ENABLE_JNI)
+#include <jni.h>
+#endif
+
+namespace kt {
+
+constexpr uint32_t MAX_NUMBER_DEPTH{4};
+constexpr uint32_t MAX_SUITE_COUNT{63};
+constexpr uint32_t MAX_VALUE_TEXT_LENGTH{64};
+constexpr uint32_t INVALID_INDEX{0xFFFFFFFFu};
+
+enum class ErrorCode : int32_t {
+    SUCCESS = 0,
+    INVALID_ARGUMENT = 1,
+    UNKNOWN_SUITE = 2,
+    TOO_MANY_SUITES = 3,
+    CYCLIC_PRECONDITION = 4,
+    FILE_OPEN_FAILED = 5,
+    FILE_WRITE_FAILED = 6,
+};
+
+enum class ExitCode : int32_t {
+    ALL_PASSED = 0,
+    SOME_FAILED = 1,
+    NOT_RUN = 2,
+};
+
+enum class TestKind : uint8_t {
+    TEST = 0,
+    POST_CONDITION = 1,
+};
+
+enum class TestStatus : uint8_t {
+    NOT_RUN = 0,
+    RUNNING = 1,
+    SUCCESS = 2,
+    FAIL = 3,
+};
+
+enum class StepStatus : uint8_t {
+    TO_DO = 0,
+    DOING = 1,
+    SUCCESS = 2,
+    FAIL = 3,
+};
+
+enum class CriteriaStatus : uint8_t {
+    PENDING = 0,
+    SUCCESS = 1,
+    FAIL = 2,
+};
+
+enum class CriteriaType : uint8_t {
+    IS_TRUE = 0,
+    IS_FALSE = 1,
+    IS_EQUAL = 2,
+    IS_NOT_EQUAL = 3,
+    IS_LARGER_THAN = 4,
+    IS_SMALLER_THAN = 5,
+    IS_NO_LESS_THAN = 6,
+    IS_NO_MORE_THAN = 7,
+    IN_OPEN_RANGE = 8,
+    IN_CLOSED_RANGE = 9,
+    IN_HALF_OPEN_RANGE = 10,
+    IN_HALF_CLOSED_RANGE = 11,
+    IS_NEAR = 12,
+    IS_STRICTLY_NEAR = 13,
+};
+
+template <typename Value, typename Code>
+struct Result {
+    Value value;
+    Code code;
+
+    explicit operator bool() const { return code == Code{}; }
+};
+
+template <typename Value>
+struct Span {
+    const Value* pointer;
+    size_t length;
+};
+
+using StringView = Span<char>;
+
+struct Number {
+    uint32_t values[MAX_NUMBER_DEPTH];
+    uint8_t depth;
+    uint8_t _padding[3];
+};
+static_assert(sizeof(Number) == 20, "unexpected padding");
+
+struct ValueText {
+    char text[MAX_VALUE_TEXT_LENGTH];
+    uint32_t length;
+};
+static_assert(sizeof(ValueText) == 68, "unexpected padding");
+
+struct SourceLocation {
+    StringView file;
+    uint32_t line;
+};
+
+struct TestResult {
+    SourceLocation location;
+    StringView id;
+    StringView summary;
+    uint64_t suite_mask;
+    uint32_t target_test_index;
+    uint32_t first_pre_condition_index;
+    uint32_t pre_condition_count;
+    uint32_t first_step_index;
+    uint32_t step_count;
+    uint32_t first_criteria_index;
+    uint32_t criteria_count;
+    TestKind kind;
+    TestStatus status;
+};
+
+struct PreConditionResult {
+    Number number;
+    uint32_t test_index;
+    uint32_t target_test_index;
+    uint32_t parent_index;
+    CriteriaStatus status;
+};
+
+struct StepResult {
+    SourceLocation location;
+    StringView description;
+    Number number;
+    uint32_t test_index;
+    uint32_t parent_index;
+    StepStatus status;
+};
+
+struct CriteriaResult {
+    ValueText actual;
+    ValueText expected;
+    ValueText expected2;
+    ValueText delta;
+    SourceLocation location;
+    StringView description;
+    Number number;
+    uint32_t test_index;
+    uint32_t step_index;
+    uint32_t parent_index;
+    CriteriaType type;
+    CriteriaStatus status;
+};
+
+struct SuiteResult {
+    StringView name;
+    uint32_t suite_index;
+};
+
+struct Results {
+    Span<TestResult> tests;
+    Span<PreConditionResult> pre_conditions;
+    Span<StepResult> steps;
+    Span<CriteriaResult> criterias;
+    Span<SuiteResult> suites;
+};
+
+struct RunOptions {
+    StringView suite_name;
+    StringView test_filter;
+    StringView output_path;
+};
+
+struct RunSummary {
+    uint32_t total_count;
+    uint32_t passed_count;
+    uint32_t failed_count;
+};
+
+inline int run(int argument_count, char** arguments);
+inline Result<RunSummary, ErrorCode> runTests(const RunOptions& options);
+inline Result<Results, ErrorCode> listTests(const RunOptions& options);
+inline Results viewResults();
+
+namespace file {
+
+constexpr char MAGIC[4]{'K', 'T', 'E', 'V'};
+constexpr uint16_t FORMAT_VERSION{1};
+constexpr uint32_t RECORD_ALIGNMENT{8};
+
+enum class RecordKind : uint16_t {
+    BEGIN_RUN = 1,
+    DEFINE_TEST = 2,
+    DEFINE_PRE_CONDITION = 3,
+    DEFINE_STEP = 4,
+    DEFINE_CRITERIA = 5,
+    DEFINE_SUITE = 6,
+    CHANGE_TEST_STATUS = 7,
+    CHANGE_PRE_CONDITION_STATUS = 8,
+    CHANGE_STEP_STATUS = 9,
+    CHANGE_CRITERIA_STATUS = 10,
+    END_RUN = 11,
+};
+
+struct FileHeader {
+    char magic[4];
+    uint16_t format_version;
+    uint16_t record_header_length;
+};
+static_assert(sizeof(FileHeader) == 8, "unexpected padding");
+
+struct RecordHeader {
+    uint32_t record_length;
+    RecordKind kind;
+    uint16_t _reserved;
+};
+static_assert(sizeof(RecordHeader) == 8, "unexpected padding");
+
+struct BeginRunBody {
+    uint64_t started_at_milliseconds;
+    uint32_t test_count;
+    uint32_t suite_count;
+};
+static_assert(sizeof(BeginRunBody) == 16, "unexpected padding");
+
+struct DefineTestBody {
+    uint64_t suite_mask;
+    uint32_t test_index;
+    uint32_t target_test_index;
+    uint32_t line;
+    TestKind kind;
+    uint8_t _padding[3];
+};
+static_assert(sizeof(DefineTestBody) == 24, "unexpected padding");
+
+struct DefinePreConditionBody {
+    Number number;
+    uint32_t pre_condition_index;
+    uint32_t test_index;
+    uint32_t target_test_index;
+    uint32_t parent_index;
+    uint32_t _padding;
+};
+static_assert(sizeof(DefinePreConditionBody) == 40, "unexpected padding");
+
+struct DefineStepBody {
+    Number number;
+    uint32_t step_index;
+    uint32_t test_index;
+    uint32_t parent_index;
+    uint32_t line;
+    uint32_t _padding;
+};
+static_assert(sizeof(DefineStepBody) == 40, "unexpected padding");
+
+struct DefineCriteriaBody {
+    Number number;
+    uint32_t criteria_index;
+    uint32_t test_index;
+    uint32_t parent_index;
+    uint32_t line;
+    CriteriaType type;
+    uint8_t _padding[3];
+};
+static_assert(sizeof(DefineCriteriaBody) == 40, "unexpected padding");
+
+struct DefineSuiteBody {
+    uint32_t suite_index;
+    uint32_t _padding;
+};
+static_assert(sizeof(DefineSuiteBody) == 8, "unexpected padding");
+
+struct ChangeStatusBody {
+    uint32_t index;
+    uint8_t status;
+    uint8_t _padding[3];
+};
+static_assert(sizeof(ChangeStatusBody) == 8, "unexpected padding");
+
+struct ChangeCriteriaStatusBody {
+    uint32_t criteria_index;
+    uint32_t step_index;
+    CriteriaStatus status;
+    uint8_t _padding[7];
+};
+static_assert(sizeof(ChangeCriteriaStatusBody) == 16, "unexpected padding");
+
+struct EndRunBody {
+    uint32_t passed_count;
+    uint32_t failed_count;
+    ExitCode exit_code;
+    uint32_t _padding;
+};
+static_assert(sizeof(EndRunBody) == 16, "unexpected padding");
+
+}
+
+namespace implementation {
+
+enum class DefinitionKind : uint8_t {
+    TEST = 0,
+    POST_CONDITION = 1,
+    PRE_CONDITION = 2,
+    STEP = 3,
+    CRITERIA = 4,
+    SUITE = 5,
+};
+
+struct RunContext;
+using TestBody = void (*)(RunContext&);
+
+struct Definition {
+    const char* id;
+    const char* text;
+    const char* file;
+    const Definition* owner;
+    const Definition* target;
+    const char* const* patterns;
+    TestBody body;
+    uint32_t numbers[MAX_NUMBER_DEPTH];
+    uint32_t pattern_count;
+    uint32_t line;
+    CriteriaType criteria_type;
+    DefinitionKind kind;
+    uint8_t depth;
+    bool has_environment;
+};
+
+using DefinitionSlot = const Definition* volatile;
+
+constexpr Definition defineAt(DefinitionKind kind, const Definition* owner, const char* file, uint32_t line) {
+    Definition definition{};
+    definition.kind = kind;
+    definition.owner = owner;
+    definition.file = file;
+    definition.line = line;
+    return definition;
+}
+
+constexpr Definition nameTest(Definition definition, const char* id, const char* text, const Definition* target, TestBody body,
+                              bool has_environment) {
+    definition.id = id;
+    definition.has_environment = has_environment;
+    definition.text = text;
+    definition.target = target;
+    definition.body = body;
+    return definition;
+}
+
+template <size_t PATTERN_COUNT>
+constexpr Definition nameSuite(Definition definition, const char* id, const char* const (&patterns)[PATTERN_COUNT]) {
+    definition.id = id;
+    definition.patterns = patterns;
+    definition.pattern_count = static_cast<uint32_t>(PATTERN_COUNT);
+    return definition;
+}
+
+constexpr Definition numberDefinition(Definition definition, CriteriaType type, uint32_t first, const char* text) {
+    definition.criteria_type = type;
+    definition.depth = 1;
+    definition.numbers[0] = first;
+    definition.text = text;
+    return definition;
+}
+
+constexpr Definition numberDefinition(Definition definition, CriteriaType type, uint32_t first, uint32_t second, const char* text) {
+    definition = numberDefinition(definition, type, first, text);
+    definition.depth = 2;
+    definition.numbers[1] = second;
+    return definition;
+}
+
+constexpr Definition numberDefinition(Definition definition, CriteriaType type, uint32_t first, uint32_t second, uint32_t third, const char* text) {
+    definition = numberDefinition(definition, type, first, second, text);
+    definition.depth = 3;
+    definition.numbers[2] = third;
+    return definition;
+}
+
+constexpr Definition numberDefinition(Definition definition, CriteriaType type, uint32_t first, uint32_t second, uint32_t third, uint32_t fourth, const char* text) {
+    definition = numberDefinition(definition, type, first, second, third, text);
+    definition.depth = 4;
+    definition.numbers[3] = fourth;
+    return definition;
+}
+
+template <typename Environment>
+constexpr Definition numberPreCondition(Definition definition, uint32_t first, const Environment&) {
+    definition.depth = 1;
+    definition.numbers[0] = first;
+    definition.target = Environment::TARGET;
+    return definition;
+}
+
+template <typename Environment>
+constexpr Definition numberPreCondition(Definition definition, uint32_t first, uint32_t second, const Environment& environment) {
+    definition = numberPreCondition(definition, first, environment);
+    definition.depth = 2;
+    definition.numbers[1] = second;
+    return definition;
+}
+
+template <typename Environment>
+constexpr Definition numberPreCondition(Definition definition, uint32_t first, uint32_t second, uint32_t third, const Environment& environment) {
+    definition = numberPreCondition(definition, first, second, environment);
+    definition.depth = 3;
+    definition.numbers[2] = third;
+    return definition;
+}
+
+template <typename Environment>
+constexpr Definition numberPreCondition(Definition definition, uint32_t first, uint32_t second, uint32_t third, uint32_t fourth, const Environment& environment) {
+    definition = numberPreCondition(definition, first, second, third, environment);
+    definition.depth = 4;
+    definition.numbers[3] = fourth;
+    return definition;
+}
+
+template <typename Environment> bool isSatisfied(uint32_t, const Environment& environment) { return environment.is_satisfied; }
+template <typename Environment> bool isSatisfied(uint32_t, uint32_t, const Environment& environment) { return environment.is_satisfied; }
+template <typename Environment> bool isSatisfied(uint32_t, uint32_t, uint32_t, const Environment& environment) { return environment.is_satisfied; }
+template <typename Environment> bool isSatisfied(uint32_t, uint32_t, uint32_t, uint32_t, const Environment& environment) { return environment.is_satisfied; }
+
+// Slots of all translation units are merged into one section. PE linkers sort "$a" < "$m" < "$z", so the two
+// marker variables bound the slots. ELF and Mach-O linkers provide start and end symbols for the section instead.
+// The bounds are read through volatile so that the optimizer cannot assume they belong to unrelated objects.
+#if defined(_MSC_VER)
+#pragma section("kt_meta$a", read, write)
+#pragma section("kt_meta$m", read, write)
+#pragma section("kt_meta$z", read, write)
+#define KT_SECTION __declspec(allocate("kt_meta$m"))
+#elif defined(_WIN32)
+#define KT_SECTION __attribute__((section("kt_meta$m"), used))
+#elif defined(__APPLE__)
+#define KT_SECTION __attribute__((section("__DATA,kt_meta"), used))
+#else
+#define KT_SECTION __attribute__((section("kt_meta"), used, retain))
+#endif
+
+// Linker garbage collection and whole program optimization (MSVC /GL) drop a slot that no code refers to.
+// Every root slot therefore gets a static initializer that reads it through volatile; the read cannot be removed,
+// so the slot stays referenced. It reads one pointer and does not depend on other static objects.
+inline bool isSlotKept(const DefinitionSlot& slot) {
+    const Definition* definition = slot;
+    return definition != nullptr;
+}
+
+// clang and MSVC do not emit function local statics inside branches they prove dead, while template
+// instantiation happens before that decision. GCC ignores section attributes on template members, so GCC keeps
+// function local statics instead (see KT_SLOT).
+template <const Definition* DEFINITION>
+struct SlotOf {
+    KT_SECTION static inline DefinitionSlot slot = DEFINITION;
+    static inline const bool is_kept = isSlotKept(slot);
+
+    static DefinitionSlot& keep() {
+        static_cast<void>(is_kept);
+        return slot;
+    }
+};
+
+#if defined(_MSC_VER)
+__declspec(allocate("kt_meta$a")) inline DefinitionSlot kt_section_first = nullptr;
+__declspec(allocate("kt_meta$z")) inline DefinitionSlot kt_section_last = nullptr;
+inline Span<DefinitionSlot> findDefinitionSlots() {
+    const DefinitionSlot* volatile first = &kt_section_first;
+    const DefinitionSlot* volatile last = &kt_section_last;
+    return Span<DefinitionSlot>{first + 1, static_cast<size_t>(last - (first + 1))};
+}
+#elif defined(_WIN32)
+__attribute__((section("kt_meta$a"), used)) inline DefinitionSlot kt_section_first = nullptr;
+__attribute__((section("kt_meta$z"), used)) inline DefinitionSlot kt_section_last = nullptr;
+inline Span<DefinitionSlot> findDefinitionSlots() {
+    const DefinitionSlot* volatile first = &kt_section_first;
+    const DefinitionSlot* volatile last = &kt_section_last;
+    return Span<DefinitionSlot>{first + 1, static_cast<size_t>(last - (first + 1))};
+}
+#elif defined(__APPLE__)
+extern "C" DefinitionSlot kt_section_begin[] __asm("section$start$__DATA$kt_meta");
+extern "C" DefinitionSlot kt_section_end[] __asm("section$end$__DATA$kt_meta");
+inline Span<DefinitionSlot> findDefinitionSlots() {
+    const DefinitionSlot* volatile first = kt_section_begin;
+    const DefinitionSlot* volatile last = kt_section_end;
+    return Span<DefinitionSlot>{first, static_cast<size_t>(last - first)};
+}
+#elif defined(__ELF__)
+extern "C" DefinitionSlot __start_kt_meta[] __attribute__((weak));
+extern "C" DefinitionSlot __stop_kt_meta[] __attribute__((weak));
+inline Span<DefinitionSlot> findDefinitionSlots() {
+    const DefinitionSlot* volatile first = __start_kt_meta;
+    const DefinitionSlot* volatile last = __stop_kt_meta;
+    if (first == nullptr || last == nullptr) {
+        return Span<DefinitionSlot>{nullptr, 0};
+    }
+    return Span<DefinitionSlot>{first, static_cast<size_t>(last - first)};
+}
+#else
+#error "kiotty-test supports Windows, Linux, macOS and Android only"
+#endif
+
+inline const Definition* readDefinitionSlot(Span<DefinitionSlot> slots, size_t index) {
+    if (index >= slots.length) {
+        return nullptr;
+    }
+    return slots.pointer[index];
+}
+
+constexpr uint32_t MAX_PATH_LENGTH{4096};
+constexpr uint32_t INVALID_CODE_POINT{0xFFFFFFFFu};
+
+struct DecodedCodePoint {
+    uint32_t code_point;
+    uint32_t length;
+};
+
+inline DecodedCodePoint decodeUtf8(StringView text, size_t offset) {
+    const DecodedCodePoint invalid{INVALID_CODE_POINT, 0};
+    if (offset >= text.length) {
+        return invalid;
+    }
+    const auto lead = static_cast<uint8_t>(text.pointer[offset]);
+    if (lead < 0x80u) {
+        return DecodedCodePoint{lead, 1};
+    }
+    uint32_t length = 0;
+    uint32_t code_point = 0;
+    uint32_t minimum = 0;
+    if ((lead & 0xE0u) == 0xC0u) {
+        length = 2;
+        code_point = lead & 0x1Fu;
+        minimum = 0x80u;
+    } else if ((lead & 0xF0u) == 0xE0u) {
+        length = 3;
+        code_point = lead & 0x0Fu;
+        minimum = 0x800u;
+    } else if ((lead & 0xF8u) == 0xF0u) {
+        length = 4;
+        code_point = lead & 0x07u;
+        minimum = 0x10000u;
+    } else {
+        return invalid;
+    }
+    if (text.length - offset < length) {
+        return invalid;
+    }
+    for (uint32_t index = 1; index < length; ++index) {
+        const auto next = static_cast<uint8_t>(text.pointer[offset + index]);
+        if ((next & 0xC0u) != 0x80u) {
+            return invalid;
+        }
+        code_point = (code_point << 6) | (next & 0x3Fu);
+    }
+    const bool is_surrogate = code_point >= 0xD800u && code_point <= 0xDFFFu;
+    if (code_point < minimum || code_point > 0x10FFFFu || is_surrogate) {
+        return invalid;
+    }
+    return DecodedCodePoint{code_point, length};
+}
+
+inline bool isValidUtf8(StringView text) {
+    size_t offset = 0;
+    while (offset < text.length) {
+        const DecodedCodePoint decoded = decodeUtf8(text, offset);
+        if (decoded.length == 0) {
+            return false;
+        }
+        offset += decoded.length;
+    }
+    return true;
+}
+
+enum class FileMode : uint8_t {
+    READ = 0,
+    WRITE = 1,
+};
+
+// Windows fopen interprets the path in the ANSI code page, so the UTF-8 path is converted to UTF-16 here without
+// including windows.h, whose macros would leak into every test file.
+#if defined(_WIN32)
+inline Result<std::FILE*, ErrorCode> openFile(StringView path, FileMode mode) {
+    const Result<std::FILE*, ErrorCode> failure{nullptr, ErrorCode::FILE_OPEN_FAILED};
+    if (path.length == 0 || path.length > MAX_PATH_LENGTH) {
+        return failure;
+    }
+    wchar_t wide_path[MAX_PATH_LENGTH + 1];
+    size_t wide_length = 0;
+    size_t offset = 0;
+    while (offset < path.length) {
+        const DecodedCodePoint decoded = decodeUtf8(path, offset);
+        if (decoded.length == 0 || decoded.code_point == 0) {
+            return failure;
+        }
+        offset += decoded.length;
+        if (decoded.code_point >= 0x10000u) {
+            const uint32_t shifted = decoded.code_point - 0x10000u;
+            wide_path[wide_length++] = static_cast<wchar_t>(0xD800u + (shifted >> 10));
+            wide_path[wide_length++] = static_cast<wchar_t>(0xDC00u + (shifted & 0x3FFu));
+        } else {
+            wide_path[wide_length++] = static_cast<wchar_t>(decoded.code_point);
+        }
+    }
+    wide_path[wide_length] = L'\0';
+    const wchar_t* wide_mode = mode == FileMode::WRITE ? L"wb" : L"rb";
+    std::FILE* handle = nullptr;
+#if defined(_MSC_VER)
+    if (_wfopen_s(&handle, wide_path, wide_mode) != 0) {
+        handle = nullptr;
+    }
+#else
+    handle = _wfopen(wide_path, wide_mode);
+#endif
+    if (handle == nullptr) {
+        return failure;
+    }
+    return Result<std::FILE*, ErrorCode>{handle, ErrorCode::SUCCESS};
+}
+#else
+inline Result<std::FILE*, ErrorCode> openFile(StringView path, FileMode mode) {
+    const Result<std::FILE*, ErrorCode> failure{nullptr, ErrorCode::FILE_OPEN_FAILED};
+    if (path.length == 0 || path.length > MAX_PATH_LENGTH || !isValidUtf8(path)) {
+        return failure;
+    }
+    char narrow_path[MAX_PATH_LENGTH + 1];
+    for (size_t index = 0; index < path.length; ++index) {
+        if (path.pointer[index] == '\0') {
+            return failure;
+        }
+        narrow_path[index] = path.pointer[index];
+    }
+    narrow_path[path.length] = '\0';
+    std::FILE* handle = std::fopen(narrow_path, mode == FileMode::WRITE ? "wb" : "rb");
+    if (handle == nullptr) {
+        return failure;
+    }
+    return Result<std::FILE*, ErrorCode>{handle, ErrorCode::SUCCESS};
+}
+#endif
+
+inline ErrorCode writeFile(std::FILE* handle, const void* data, size_t length) {
+    if (handle == nullptr) {
+        return ErrorCode::FILE_WRITE_FAILED;
+    }
+    if (length > 0 && std::fwrite(data, 1, length, handle) != length) {
+        return ErrorCode::FILE_WRITE_FAILED;
+    }
+    if (std::fflush(handle) != 0) {
+        return ErrorCode::FILE_WRITE_FAILED;
+    }
+    return ErrorCode::SUCCESS;
+}
+
+inline void closeFile(std::FILE* handle) {
+    if (handle != nullptr) {
+        std::fclose(handle);
+    }
+}
+
+struct RunContext {
+    uint32_t test_index;
+    uint32_t step_index;
+    bool has_step_failed;
+    bool has_test_failed;
+};
+
+using ReleaseFunction = void (*)();
+
+struct DefinitionEntry {
+    const Definition* definition;
+    uint32_t index;
+};
+
+struct Runner {
+    std::vector<const Definition*> test_definitions;
+    std::vector<const Definition*> pre_condition_definitions;
+    std::vector<const Definition*> step_definitions;
+    std::vector<const Definition*> criteria_definitions;
+    std::vector<const Definition*> suite_definitions;
+    std::vector<DefinitionEntry> test_lookup;
+    std::vector<TestResult> tests;
+    std::vector<PreConditionResult> pre_conditions;
+    std::vector<StepResult> steps;
+    std::vector<CriteriaResult> criterias;
+    std::vector<SuiteResult> suites;
+    std::vector<uint8_t> is_selected;
+    std::vector<uint8_t> has_environment;
+    std::vector<uint8_t> is_marked;
+    std::vector<uint32_t> waiting_counts;
+    std::vector<uint32_t> edge_sources;
+    std::vector<uint32_t> edge_targets;
+    std::vector<uint32_t> run_order;
+    std::vector<ReleaseFunction> releases;
+    std::vector<uint8_t> failure_reasons;
+    std::FILE* output_file;
+    std::vector<uint8_t> record_buffer;
+    size_t record_length;
+    ErrorCode write_code;
+    std::vector<char> suite_name_buffer;
+    std::vector<char> message_buffer;
+};
+
+inline Runner& accessRunner() {
+    static Runner runner{};
+    return runner;
+}
+
+inline StringView viewText(const char* text) {
+    if (text == nullptr) {
+        return StringView{nullptr, 0};
+    }
+    return StringView{text, std::strlen(text)};
+}
+
+inline bool isSameText(StringView left, StringView right) {
+    if (left.length != right.length) {
+        return false;
+    }
+    return left.length == 0 || std::memcmp(left.pointer, right.pointer, left.length) == 0;
+}
+
+inline int compareText(const char* left, const char* right) {
+    if (left == nullptr || right == nullptr) {
+        return (left == nullptr ? 0 : 1) - (right == nullptr ? 0 : 1);
+    }
+    return std::strcmp(left, right);
+}
+
+inline bool matchWildcard(StringView pattern, StringView text) {
+    size_t pattern_offset = 0;
+    size_t text_offset = 0;
+    size_t star_offset = INVALID_INDEX;
+    size_t resume_offset = 0;
+    while (text_offset < text.length) {
+        const bool has_pattern = pattern_offset < pattern.length;
+        if (has_pattern && pattern.pointer[pattern_offset] == '*') {
+            star_offset = pattern_offset++;
+            resume_offset = text_offset;
+        } else if (has_pattern && (pattern.pointer[pattern_offset] == '?' || pattern.pointer[pattern_offset] == text.pointer[text_offset])) {
+            ++pattern_offset;
+            ++text_offset;
+        } else if (star_offset != INVALID_INDEX) {
+            pattern_offset = star_offset + 1;
+            text_offset = ++resume_offset;
+        } else {
+            return false;
+        }
+    }
+    while (pattern_offset < pattern.length && pattern.pointer[pattern_offset] == '*') {
+        ++pattern_offset;
+    }
+    return pattern_offset == pattern.length;
+}
+
+inline Number makeNumber(const Definition& definition) {
+    Number number{};
+    for (uint32_t depth = 0; depth < definition.depth && depth < MAX_NUMBER_DEPTH; ++depth) {
+        number.values[depth] = definition.numbers[depth];
+    }
+    number.depth = definition.depth;
+    return number;
+}
+
+inline int compareNumbers(const Definition& left, const Definition& right) {
+    const uint32_t common_depth = left.depth < right.depth ? left.depth : right.depth;
+    for (uint32_t depth = 0; depth < common_depth; ++depth) {
+        if (left.numbers[depth] != right.numbers[depth]) {
+            return left.numbers[depth] < right.numbers[depth] ? -1 : 1;
+        }
+    }
+    return static_cast<int>(left.depth) - static_cast<int>(right.depth);
+}
+
+inline bool isParentNumber(const Definition& parent, const Definition& child) {
+    if (parent.depth + 1 != child.depth) {
+        return false;
+    }
+    for (uint32_t depth = 0; depth < parent.depth; ++depth) {
+        if (parent.numbers[depth] != child.numbers[depth]) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// Tests are ordered by file and line, not by section order, so that indices in reports and event files do not
+// change with the link order.
+inline bool isDefinedBefore(const Definition* left, const Definition* right) {
+    const int file_order = compareText(left->file, right->file);
+    if (file_order != 0) {
+        return file_order < 0;
+    }
+    if (left->line != right->line) {
+        return left->line < right->line;
+    }
+    return compareText(left->id, right->id) < 0;
+}
+
+inline bool isEntryBefore(const DefinitionEntry& left, const DefinitionEntry& right) {
+    return std::less<const Definition*>{}(left.definition, right.definition);
+}
+
+inline uint32_t findTestIndex(const Runner& runner, const Definition* definition) {
+    const DefinitionEntry key{definition, 0};
+    const auto found = std::lower_bound(runner.test_lookup.begin(), runner.test_lookup.end(), key, isEntryBefore);
+    if (found == runner.test_lookup.end() || found->definition != definition) {
+        return INVALID_INDEX;
+    }
+    return found->index;
+}
+
+inline void removeDuplicates(std::vector<const Definition*>& definitions) {
+    std::sort(definitions.begin(), definitions.end(), std::less<const Definition*>{});
+    definitions.erase(std::unique(definitions.begin(), definitions.end()), definitions.end());
+}
+
+inline void collectDefinitions(Runner& runner) {
+    runner.test_definitions.clear();
+    runner.pre_condition_definitions.clear();
+    runner.step_definitions.clear();
+    runner.criteria_definitions.clear();
+    runner.suite_definitions.clear();
+    const Span<DefinitionSlot> slots = findDefinitionSlots();
+    for (size_t index = 0; index < slots.length; ++index) {
+        const Definition* definition = readDefinitionSlot(slots, index);
+        if (definition == nullptr) {
+            continue;
+        }
+        switch (definition->kind) {
+        case DefinitionKind::TEST:
+        case DefinitionKind::POST_CONDITION:
+            runner.test_definitions.push_back(definition);
+            break;
+        case DefinitionKind::PRE_CONDITION:
+            runner.pre_condition_definitions.push_back(definition);
+            break;
+        case DefinitionKind::STEP:
+            runner.step_definitions.push_back(definition);
+            break;
+        case DefinitionKind::CRITERIA:
+            runner.criteria_definitions.push_back(definition);
+            break;
+        case DefinitionKind::SUITE:
+            runner.suite_definitions.push_back(definition);
+            break;
+        }
+    }
+    removeDuplicates(runner.test_definitions);
+    removeDuplicates(runner.pre_condition_definitions);
+    removeDuplicates(runner.step_definitions);
+    removeDuplicates(runner.criteria_definitions);
+    removeDuplicates(runner.suite_definitions);
+}
+
+inline void sortTests(Runner& runner) {
+    std::sort(runner.test_definitions.begin(), runner.test_definitions.end(), isDefinedBefore);
+    runner.test_lookup.clear();
+    runner.test_lookup.reserve(runner.test_definitions.size());
+    for (size_t index = 0; index < runner.test_definitions.size(); ++index) {
+        runner.test_lookup.push_back(DefinitionEntry{runner.test_definitions[index], static_cast<uint32_t>(index)});
+    }
+    std::sort(runner.test_lookup.begin(), runner.test_lookup.end(), isEntryBefore);
+}
+
+inline void sortItems(Runner& runner, std::vector<const Definition*>& definitions) {
+    const auto is_orphan = [&runner](const Definition* definition) {
+        return findTestIndex(runner, definition->owner) == INVALID_INDEX;
+    };
+    definitions.erase(std::remove_if(definitions.begin(), definitions.end(), is_orphan), definitions.end());
+    std::sort(definitions.begin(), definitions.end(), [&runner](const Definition* left, const Definition* right) {
+        const uint32_t left_owner = findTestIndex(runner, left->owner);
+        const uint32_t right_owner = findTestIndex(runner, right->owner);
+        if (left_owner != right_owner) {
+            return left_owner < right_owner;
+        }
+        const int number_order = compareNumbers(*left, *right);
+        if (number_order != 0) {
+            return number_order < 0;
+        }
+        return left->line < right->line;
+    });
+}
+
+inline void sortSuites(Runner& runner) {
+    std::sort(runner.suite_definitions.begin(), runner.suite_definitions.end(), [](const Definition* left, const Definition* right) {
+        const int name_order = compareText(left->id, right->id);
+        if (name_order != 0) {
+            return name_order < 0;
+        }
+        return isDefinedBefore(left, right);
+    });
+}
+
+inline void createTables(Runner& runner) {
+    const size_t test_count = runner.test_definitions.size();
+    runner.tests.assign(test_count, TestResult{});
+    runner.pre_conditions.assign(runner.pre_condition_definitions.size(), PreConditionResult{});
+    runner.steps.assign(runner.step_definitions.size(), StepResult{});
+    runner.criterias.assign(runner.criteria_definitions.size(), CriteriaResult{});
+    runner.suites.clear();
+    runner.suites.reserve(runner.suite_definitions.size());
+    runner.is_selected.assign(test_count, 0);
+    runner.has_environment.assign(test_count, 0);
+    runner.is_marked.assign(test_count, 0);
+    runner.waiting_counts.assign(test_count, 0);
+    runner.edge_sources.clear();
+    runner.edge_targets.clear();
+    runner.run_order.clear();
+    runner.run_order.reserve(test_count);
+    runner.releases.clear();
+    runner.releases.reserve(test_count);
+    runner.failure_reasons.assign(test_count, 0);
+    runner.record_length = 0;
+    runner.write_code = ErrorCode::SUCCESS;
+}
+
+inline SourceLocation locate(const Definition& definition) {
+    return SourceLocation{viewText(definition.file), definition.line};
+}
+
+template <typename Item>
+void linkItemRange(Runner& runner, const std::vector<const Definition*>& definitions, std::vector<Item>& items,
+                   uint32_t TestResult::*first_index, uint32_t TestResult::*count) {
+    for (TestResult& test : runner.tests) {
+        test.*first_index = INVALID_INDEX;
+        test.*count = 0;
+    }
+    for (size_t index = 0; index < definitions.size(); ++index) {
+        const uint32_t owner = findTestIndex(runner, definitions[index]->owner);
+        TestResult& test = runner.tests[owner];
+        if (test.*count == 0) {
+            test.*first_index = static_cast<uint32_t>(index);
+        }
+        ++(test.*count);
+        items[index].test_index = owner;
+        items[index].parent_index = INVALID_INDEX;
+    }
+    for (size_t index = 0; index < definitions.size(); ++index) {
+        const TestResult& test = runner.tests[items[index].test_index];
+        for (uint32_t candidate = test.*first_index; candidate < test.*first_index + test.*count; ++candidate) {
+            if (isParentNumber(*definitions[candidate], *definitions[index])) {
+                items[index].parent_index = candidate;
+                break;
+            }
+        }
+    }
+}
+
+inline uint32_t findStepAtLine(const Runner& runner, uint32_t test_index, uint32_t line) {
+    const TestResult& test = runner.tests[test_index];
+    uint32_t found = INVALID_INDEX;
+    uint32_t found_line = 0;
+    for (uint32_t step = test.first_step_index; step < test.first_step_index + test.step_count; ++step) {
+        const uint32_t step_line = runner.step_definitions[step]->line;
+        if (step_line <= line && (found == INVALID_INDEX || step_line >= found_line)) {
+            found = step;
+            found_line = step_line;
+        }
+    }
+    return found;
+}
+
+inline void linkDefinitions(Runner& runner) {
+    for (size_t index = 0; index < runner.test_definitions.size(); ++index) {
+        const Definition& definition = *runner.test_definitions[index];
+        TestResult& test = runner.tests[index];
+        test.location = locate(definition);
+        test.id = viewText(definition.id);
+        test.summary = viewText(definition.text);
+        test.kind = definition.kind == DefinitionKind::POST_CONDITION ? TestKind::POST_CONDITION : TestKind::TEST;
+        test.status = TestStatus::NOT_RUN;
+        test.target_test_index = definition.target == nullptr ? INVALID_INDEX : findTestIndex(runner, definition.target);
+    }
+    linkItemRange(runner, runner.pre_condition_definitions, runner.pre_conditions, &TestResult::first_pre_condition_index,
+                  &TestResult::pre_condition_count);
+    linkItemRange(runner, runner.step_definitions, runner.steps, &TestResult::first_step_index, &TestResult::step_count);
+    linkItemRange(runner, runner.criteria_definitions, runner.criterias, &TestResult::first_criteria_index, &TestResult::criteria_count);
+    for (size_t index = 0; index < runner.pre_conditions.size(); ++index) {
+        const Definition& definition = *runner.pre_condition_definitions[index];
+        PreConditionResult& pre_condition = runner.pre_conditions[index];
+        pre_condition.number = makeNumber(definition);
+        pre_condition.target_test_index = findTestIndex(runner, definition.target);
+        pre_condition.status = CriteriaStatus::PENDING;
+    }
+    for (size_t index = 0; index < runner.steps.size(); ++index) {
+        const Definition& definition = *runner.step_definitions[index];
+        StepResult& step = runner.steps[index];
+        step.location = locate(definition);
+        step.description = viewText(definition.text);
+        step.number = makeNumber(definition);
+        step.status = StepStatus::TO_DO;
+    }
+    for (size_t index = 0; index < runner.criterias.size(); ++index) {
+        const Definition& definition = *runner.criteria_definitions[index];
+        CriteriaResult& criteria = runner.criterias[index];
+        criteria.location = locate(definition);
+        criteria.description = viewText(definition.text);
+        criteria.number = makeNumber(definition);
+        criteria.type = definition.criteria_type;
+        criteria.status = CriteriaStatus::PENDING;
+        criteria.step_index = findStepAtLine(runner, criteria.test_index, definition.line);
+    }
+}
+
+inline ErrorCode assignSuites(Runner& runner) {
+    for (size_t index = 0; index < runner.suite_definitions.size(); ++index) {
+        const Definition& definition = *runner.suite_definitions[index];
+        const StringView name = viewText(definition.id);
+        if (runner.suites.empty() || !isSameText(runner.suites.back().name, name)) {
+            if (runner.suites.size() >= MAX_SUITE_COUNT) {
+                return ErrorCode::TOO_MANY_SUITES;
+            }
+            runner.suites.push_back(SuiteResult{name, static_cast<uint32_t>(runner.suites.size())});
+        }
+        const uint64_t suite_bit = uint64_t{1} << runner.suites.back().suite_index;
+        for (TestResult& test : runner.tests) {
+            if (test.kind != TestKind::TEST) {
+                continue;
+            }
+            for (uint32_t pattern = 0; pattern < definition.pattern_count; ++pattern) {
+                if (matchWildcard(viewText(definition.patterns[pattern]), test.id)) {
+                    test.suite_mask |= suite_bit;
+                    break;
+                }
+            }
+        }
+    }
+    return ErrorCode::SUCCESS;
+}
+
+inline bool isChosen(const TestResult& test, bool has_suite, uint64_t suite_bit, const RunOptions& options) {
+    const bool has_filter = options.test_filter.pointer != nullptr;
+    if (!has_suite && !has_filter) {
+        return true;
+    }
+    if (test.kind != TestKind::TEST) {
+        return false;
+    }
+    const bool is_in_suite = !has_suite || (test.suite_mask & suite_bit) != 0;
+    const bool is_filtered = !has_filter || matchWildcard(options.test_filter, test.id) || matchWildcard(options.test_filter, test.summary);
+    return is_in_suite && is_filtered;
+}
+
+inline bool spreadSelection(Runner& runner) {
+    bool has_changed = false;
+    for (const PreConditionResult& pre_condition : runner.pre_conditions) {
+        const uint32_t target = pre_condition.target_test_index;
+        if (target != INVALID_INDEX && runner.is_selected[pre_condition.test_index] != 0 && runner.is_selected[target] == 0) {
+            runner.is_selected[target] = 1;
+            has_changed = true;
+        }
+    }
+    for (size_t index = 0; index < runner.tests.size(); ++index) {
+        const uint32_t target = runner.tests[index].target_test_index;
+        if (target != INVALID_INDEX && runner.is_selected[index] == 0 && runner.is_selected[target] != 0) {
+            runner.is_selected[index] = 1;
+            has_changed = true;
+        }
+    }
+    return has_changed;
+}
+
+inline ErrorCode selectTests(Runner& runner, const RunOptions& options) {
+    const bool has_suite = options.suite_name.pointer != nullptr;
+    uint64_t suite_bit = 0;
+    if (has_suite) {
+        for (const SuiteResult& suite : runner.suites) {
+            if (isSameText(suite.name, options.suite_name)) {
+                suite_bit = uint64_t{1} << suite.suite_index;
+            }
+        }
+        if (suite_bit == 0) {
+            return ErrorCode::UNKNOWN_SUITE;
+        }
+    }
+    for (size_t index = 0; index < runner.tests.size(); ++index) {
+        runner.is_selected[index] = isChosen(runner.tests[index], has_suite, suite_bit, options) ? 1 : 0;
+    }
+    while (spreadSelection(runner)) {
+    }
+    return ErrorCode::SUCCESS;
+}
+
+inline void addEdge(Runner& runner, uint32_t before, uint32_t after) {
+    runner.edge_sources.push_back(before);
+    runner.edge_targets.push_back(after);
+}
+
+inline void markUsers(Runner& runner, uint32_t target) {
+    std::fill(runner.is_marked.begin(), runner.is_marked.end(), uint8_t{0});
+    runner.is_marked[target] = 1;
+    bool has_changed = true;
+    while (has_changed) {
+        has_changed = false;
+        for (const PreConditionResult& pre_condition : runner.pre_conditions) {
+            const uint32_t used = pre_condition.target_test_index;
+            if (used != INVALID_INDEX && runner.is_marked[used] != 0 && runner.is_marked[pre_condition.test_index] == 0) {
+                runner.is_marked[pre_condition.test_index] = 1;
+                has_changed = true;
+            }
+        }
+    }
+}
+
+inline void buildEdges(Runner& runner) {
+    const auto test_count = static_cast<uint32_t>(runner.tests.size());
+    for (const PreConditionResult& pre_condition : runner.pre_conditions) {
+        if (pre_condition.target_test_index != INVALID_INDEX && runner.is_selected[pre_condition.test_index] != 0) {
+            addEdge(runner, pre_condition.target_test_index, pre_condition.test_index);
+        }
+    }
+    for (uint32_t post = 0; post < test_count; ++post) {
+        const uint32_t target = runner.tests[post].target_test_index;
+        if (target == INVALID_INDEX || runner.is_selected[post] == 0) {
+            continue;
+        }
+        markUsers(runner, target);
+        for (uint32_t user = 0; user < test_count; ++user) {
+            if (user != post && runner.is_marked[user] != 0 && runner.is_selected[user] != 0) {
+                addEdge(runner, user, post);
+            }
+        }
+    }
+    for (const uint32_t after : runner.edge_targets) {
+        ++runner.waiting_counts[after];
+    }
+}
+
+inline uint32_t findReadyTest(const Runner& runner) {
+    for (uint32_t index = 0; index < runner.tests.size(); ++index) {
+        if (runner.is_selected[index] != 0 && runner.is_marked[index] == 0 && runner.waiting_counts[index] == 0) {
+            return index;
+        }
+    }
+    return INVALID_INDEX;
+}
+
+inline ErrorCode orderTests(Runner& runner) {
+    buildEdges(runner);
+    size_t selected_count = 0;
+    for (const uint8_t is_selected : runner.is_selected) {
+        selected_count += is_selected;
+    }
+    std::fill(runner.is_marked.begin(), runner.is_marked.end(), uint8_t{0});
+    while (runner.run_order.size() < selected_count) {
+        const uint32_t ready = findReadyTest(runner);
+        if (ready == INVALID_INDEX) {
+            runner.run_order.clear();
+            return ErrorCode::CYCLIC_PRECONDITION;
+        }
+        runner.is_marked[ready] = 1;
+        runner.run_order.push_back(ready);
+        for (size_t edge = 0; edge < runner.edge_sources.size(); ++edge) {
+            if (runner.edge_sources[edge] == ready) {
+                --runner.waiting_counts[runner.edge_targets[edge]];
+            }
+        }
+    }
+    return ErrorCode::SUCCESS;
+}
+
+inline ErrorCode prepareTests(Runner& runner, const RunOptions& options) {
+    collectDefinitions(runner);
+    sortTests(runner);
+    sortItems(runner, runner.pre_condition_definitions);
+    sortItems(runner, runner.step_definitions);
+    sortItems(runner, runner.criteria_definitions);
+    sortSuites(runner);
+    createTables(runner);
+    linkDefinitions(runner);
+    const ErrorCode suite_code = assignSuites(runner);
+    if (suite_code != ErrorCode::SUCCESS) {
+        return suite_code;
+    }
+    return selectTests(runner, options);
+}
+
+inline size_t measureText(const char* text) {
+    return sizeof(uint32_t) + (text == nullptr ? 0 : std::strlen(text));
+}
+
+inline size_t alignRecord(size_t length) {
+    return (length + file::RECORD_ALIGNMENT - 1) / file::RECORD_ALIGNMENT * file::RECORD_ALIGNMENT;
+}
+
+inline size_t measureRecordCapacity(const Runner& runner) {
+    constexpr size_t VALUE_COUNT = 4;
+    size_t capacity = sizeof(file::RecordHeader) + sizeof(file::ChangeCriteriaStatusBody) + VALUE_COUNT * (sizeof(uint32_t) + MAX_VALUE_TEXT_LENGTH);
+    const auto keepLarger = [&capacity](size_t length) {
+        capacity = length > capacity ? length : capacity;
+    };
+    for (const Definition* definition : runner.test_definitions) {
+        keepLarger(sizeof(file::RecordHeader) + sizeof(file::DefineTestBody) + measureText(definition->id) + measureText(definition->text) +
+                   measureText(definition->file));
+    }
+    for (const Definition* definition : runner.step_definitions) {
+        keepLarger(sizeof(file::RecordHeader) + sizeof(file::DefineStepBody) + measureText(definition->text));
+    }
+    for (const Definition* definition : runner.criteria_definitions) {
+        keepLarger(sizeof(file::RecordHeader) + sizeof(file::DefineCriteriaBody) + measureText(definition->text));
+    }
+    for (const Definition* definition : runner.suite_definitions) {
+        keepLarger(sizeof(file::RecordHeader) + sizeof(file::DefineSuiteBody) + measureText(definition->id));
+    }
+    return alignRecord(capacity);
+}
+
+inline void writeBytes(Runner& runner, const void* data, size_t length) {
+    if (runner.write_code != ErrorCode::SUCCESS) {
+        return;
+    }
+    runner.write_code = writeFile(runner.output_file, data, length);
+}
+
+inline bool beginRecord(Runner& runner, file::RecordKind kind, const void* body, size_t body_length) {
+    if (runner.output_file == nullptr || sizeof(file::RecordHeader) + body_length > runner.record_buffer.size()) {
+        return false;
+    }
+    const file::RecordHeader header{0, kind, 0};
+    std::memcpy(runner.record_buffer.data(), &header, sizeof(header));
+    std::memcpy(runner.record_buffer.data() + sizeof(header), body, body_length);
+    runner.record_length = sizeof(header) + body_length;
+    return true;
+}
+
+inline void appendText(Runner& runner, StringView text) {
+    const size_t length = sizeof(uint32_t) + text.length;
+    if (runner.record_length + length > runner.record_buffer.size()) {
+        runner.record_length = runner.record_buffer.size() + 1;
+        return;
+    }
+    const auto text_length = static_cast<uint32_t>(text.length);
+    std::memcpy(runner.record_buffer.data() + runner.record_length, &text_length, sizeof(text_length));
+    if (text.length > 0) {
+        std::memcpy(runner.record_buffer.data() + runner.record_length + sizeof(text_length), text.pointer, text.length);
+    }
+    runner.record_length += length;
+}
+
+// One record is written with one fwrite and one fflush, so a reader that follows the growing file only ever sees
+// a partial record at the end, which the length header tells it to wait for.
+inline void finishRecord(Runner& runner) {
+    if (runner.record_length > runner.record_buffer.size()) {
+        runner.write_code = ErrorCode::FILE_WRITE_FAILED;
+        return;
+    }
+    const size_t aligned = alignRecord(runner.record_length);
+    if (aligned > runner.record_buffer.size()) {
+        runner.write_code = ErrorCode::FILE_WRITE_FAILED;
+        return;
+    }
+    std::memset(runner.record_buffer.data() + runner.record_length, 0, aligned - runner.record_length);
+    const auto record_length = static_cast<uint32_t>(aligned);
+    std::memcpy(runner.record_buffer.data(), &record_length, sizeof(record_length));
+    writeBytes(runner, runner.record_buffer.data(), aligned);
+}
+
+template <typename Body>
+void writeFixedRecord(Runner& runner, file::RecordKind kind, const Body& body) {
+    if (beginRecord(runner, kind, &body, sizeof(body))) {
+        finishRecord(runner);
+    }
+}
+
+inline uint64_t readCurrentMilliseconds() {
+    const auto elapsed = std::chrono::system_clock::now().time_since_epoch();
+    return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(elapsed).count());
+}
+
+inline void writeDefinitions(Runner& runner) {
+    const file::FileHeader file_header{{file::MAGIC[0], file::MAGIC[1], file::MAGIC[2], file::MAGIC[3]}, file::FORMAT_VERSION,
+                                       static_cast<uint16_t>(sizeof(file::RecordHeader))};
+    writeBytes(runner, &file_header, sizeof(file_header));
+    writeFixedRecord(runner, file::RecordKind::BEGIN_RUN,
+                     file::BeginRunBody{readCurrentMilliseconds(), static_cast<uint32_t>(runner.tests.size()),
+                                        static_cast<uint32_t>(runner.suites.size())});
+    for (const SuiteResult& suite : runner.suites) {
+        const file::DefineSuiteBody body{suite.suite_index, 0};
+        if (beginRecord(runner, file::RecordKind::DEFINE_SUITE, &body, sizeof(body))) {
+            appendText(runner, suite.name);
+            finishRecord(runner);
+        }
+    }
+    for (size_t index = 0; index < runner.tests.size(); ++index) {
+        const TestResult& test = runner.tests[index];
+        const file::DefineTestBody body{test.suite_mask, static_cast<uint32_t>(index), test.target_test_index, test.location.line, test.kind, {}};
+        if (beginRecord(runner, file::RecordKind::DEFINE_TEST, &body, sizeof(body))) {
+            appendText(runner, test.id);
+            appendText(runner, test.summary);
+            appendText(runner, test.location.file);
+            finishRecord(runner);
+        }
+    }
+    for (size_t index = 0; index < runner.pre_conditions.size(); ++index) {
+        const PreConditionResult& pre_condition = runner.pre_conditions[index];
+        writeFixedRecord(runner, file::RecordKind::DEFINE_PRE_CONDITION,
+                         file::DefinePreConditionBody{pre_condition.number, static_cast<uint32_t>(index), pre_condition.test_index,
+                                                      pre_condition.target_test_index, pre_condition.parent_index, 0});
+    }
+    for (size_t index = 0; index < runner.steps.size(); ++index) {
+        const StepResult& step = runner.steps[index];
+        const file::DefineStepBody body{step.number, static_cast<uint32_t>(index), step.test_index, step.parent_index, step.location.line, 0};
+        if (beginRecord(runner, file::RecordKind::DEFINE_STEP, &body, sizeof(body))) {
+            appendText(runner, step.description);
+            finishRecord(runner);
+        }
+    }
+    for (size_t index = 0; index < runner.criterias.size(); ++index) {
+        const CriteriaResult& criteria = runner.criterias[index];
+        const file::DefineCriteriaBody body{criteria.number,           static_cast<uint32_t>(index), criteria.test_index,
+                                            criteria.parent_index,     criteria.location.line,      criteria.type,
+                                            {}};
+        if (beginRecord(runner, file::RecordKind::DEFINE_CRITERIA, &body, sizeof(body))) {
+            appendText(runner, criteria.description);
+            finishRecord(runner);
+        }
+    }
+}
+
+inline void writeStatus(Runner& runner, file::RecordKind kind, uint32_t index, uint8_t status) {
+    if (runner.output_file != nullptr) {
+        writeFixedRecord(runner, kind, file::ChangeStatusBody{index, status, {}});
+    }
+}
+
+inline void writeTestStatus(Runner& runner, uint32_t test_index) {
+    writeStatus(runner, file::RecordKind::CHANGE_TEST_STATUS, test_index, static_cast<uint8_t>(runner.tests[test_index].status));
+}
+
+inline void writeStepStatus(Runner& runner, uint32_t step_index) {
+    writeStatus(runner, file::RecordKind::CHANGE_STEP_STATUS, step_index, static_cast<uint8_t>(runner.steps[step_index].status));
+}
+
+inline void writeCriteriaStatus(Runner& runner, uint32_t criteria_index) {
+    if (runner.output_file == nullptr) {
+        return;
+    }
+    const CriteriaResult& criteria = runner.criterias[criteria_index];
+    const file::ChangeCriteriaStatusBody body{criteria_index, criteria.step_index, criteria.status, {}};
+    if (beginRecord(runner, file::RecordKind::CHANGE_CRITERIA_STATUS, &body, sizeof(body))) {
+        appendText(runner, StringView{criteria.actual.text, criteria.actual.length});
+        appendText(runner, StringView{criteria.expected.text, criteria.expected.length});
+        appendText(runner, StringView{criteria.expected2.text, criteria.expected2.length});
+        appendText(runner, StringView{criteria.delta.text, criteria.delta.length});
+        finishRecord(runner);
+    }
+}
+
+inline void writeEndRun(Runner& runner, const RunSummary& summary) {
+    if (runner.output_file == nullptr) {
+        return;
+    }
+    const ExitCode exit_code = summary.failed_count == 0 ? ExitCode::ALL_PASSED : ExitCode::SOME_FAILED;
+    writeFixedRecord(runner, file::RecordKind::END_RUN, file::EndRunBody{summary.passed_count, summary.failed_count, exit_code, 0});
+}
+
+inline uint32_t findItemIndex(const std::vector<const Definition*>& definitions, uint32_t first_index, uint32_t count,
+                              const Definition& definition) {
+    for (uint32_t index = first_index; index < first_index + count; ++index) {
+        if (definitions[index] == &definition) {
+            return index;
+        }
+    }
+    return INVALID_INDEX;
+}
+
+inline void finishStep(RunContext& context) {
+    if (context.step_index == INVALID_INDEX) {
+        return;
+    }
+    Runner& runner = accessRunner();
+    runner.steps[context.step_index].status = context.has_step_failed ? StepStatus::FAIL : StepStatus::SUCCESS;
+    writeStepStatus(runner, context.step_index);
+}
+
+inline void enterStep(RunContext& context, const Definition& definition) {
+    finishStep(context);
+    Runner& runner = accessRunner();
+    const TestResult& test = runner.tests[context.test_index];
+    context.step_index = findItemIndex(runner.step_definitions, test.first_step_index, test.step_count, definition);
+    context.has_step_failed = false;
+    if (context.step_index != INVALID_INDEX) {
+        runner.steps[context.step_index].status = StepStatus::DOING;
+        writeStepStatus(runner, context.step_index);
+    }
+}
+
+inline void markFailure(RunContext& context) {
+    context.has_step_failed = true;
+    context.has_test_failed = true;
+}
+
+inline CriteriaResult* findCriteria(const RunContext& context, const Definition& definition) {
+    Runner& runner = accessRunner();
+    if (context.test_index >= runner.tests.size()) {
+        return nullptr;
+    }
+    const TestResult& test = runner.tests[context.test_index];
+    const uint32_t index = findItemIndex(runner.criteria_definitions, test.first_criteria_index, test.criteria_count, definition);
+    return index == INVALID_INDEX ? nullptr : &runner.criterias[index];
+}
+
+inline bool finishCriteria(RunContext& context, CriteriaResult* criteria, bool is_passed) {
+    if (criteria != nullptr) {
+        criteria->status = is_passed ? CriteriaStatus::SUCCESS : CriteriaStatus::FAIL;
+        criteria->step_index = context.step_index;
+        Runner& runner = accessRunner();
+        writeCriteriaStatus(runner, static_cast<uint32_t>(criteria - runner.criterias.data()));
+    }
+    if (!is_passed) {
+        markFailure(context);
+    }
+    return is_passed;
+}
+
+inline bool isTestSucceeded(const Definition* definition) {
+    const Runner& runner = accessRunner();
+    const uint32_t index = findTestIndex(runner, definition);
+    return index != INVALID_INDEX && runner.tests[index].status == TestStatus::SUCCESS;
+}
+
+inline void provideEnvironment(const Definition* definition, ReleaseFunction release) {
+    Runner& runner = accessRunner();
+    const uint32_t index = findTestIndex(runner, definition);
+    if (index == INVALID_INDEX || runner.has_environment[index] != 0) {
+        return;
+    }
+    runner.has_environment[index] = 1;
+    runner.releases.push_back(release);
+}
+
+inline void releaseEnvironments(Runner& runner) {
+    while (!runner.releases.empty()) {
+        const ReleaseFunction release = runner.releases.back();
+        runner.releases.pop_back();
+        release();
+    }
+}
+
+// An environment lives in a typed global per test, so the runner never allocates or placement-constructs user
+// types. Release functions are called in reverse order of creation after the last test.
+template <typename Value, const Definition* OWNER>
+inline std::optional<Value> environment_storage{};
+
+template <typename Value, const Definition* OWNER>
+void releaseEnvironment() {
+    environment_storage<Value, OWNER>.reset();
+}
+
+template <typename Value, const Definition* TARGET_DEFINITION>
+struct Environment {
+    static constexpr const Definition* TARGET = TARGET_DEFINITION;
+    bool is_satisfied;
+
+    Value& value() const {
+        return *environment_storage<Value, TARGET_DEFINITION>;
+    }
+
+    static Environment acquire() {
+        const bool has_value = environment_storage<Value, TARGET_DEFINITION>.has_value();
+        return Environment{isTestSucceeded(TARGET_DEFINITION) && has_value};
+    }
+};
+
+template <const Definition* TARGET_DEFINITION>
+struct Environment<void, TARGET_DEFINITION> {
+    static constexpr const Definition* TARGET = TARGET_DEFINITION;
+    bool is_satisfied;
+
+    static Environment acquire() {
+        return Environment{isTestSucceeded(TARGET_DEFINITION)};
+    }
+};
+
+template <typename Signature> struct EnvironmentOf;
+template <> struct EnvironmentOf<void()> { using Type = void; };
+template <typename Value> struct EnvironmentOf<void(Value)> { using Type = Value; };
+
+template <typename Value, const Definition* SELF>
+struct Success {
+    template <typename Given>
+    void operator()(Given&& given) const {
+        environment_storage<Value, SELF>.emplace(std::forward<Given>(given));
+        provideEnvironment(SELF, &releaseEnvironment<Value, SELF>);
+    }
+};
+
+template <const Definition* SELF>
+struct Success<void, SELF> {
+    void operator()() const {}
+};
+
+class StepScope {
+public:
+    StepScope(RunContext& context, const Definition& definition) {
+        enterStep(context, definition);
+    }
+
+    explicit operator bool() const {
+        return false;
+    }
+};
+
+inline bool reportPreCondition(RunContext& context, const Definition& definition, bool is_satisfied) {
+    Runner& runner = accessRunner();
+    if (context.test_index < runner.tests.size()) {
+        const TestResult& test = runner.tests[context.test_index];
+        const uint32_t index =
+            findItemIndex(runner.pre_condition_definitions, test.first_pre_condition_index, test.pre_condition_count, definition);
+        if (index != INVALID_INDEX) {
+            runner.pre_conditions[index].status = is_satisfied ? CriteriaStatus::SUCCESS : CriteriaStatus::FAIL;
+            writeStatus(runner, file::RecordKind::CHANGE_PRE_CONDITION_STATUS, index, static_cast<uint8_t>(runner.pre_conditions[index].status));
+        }
+    }
+    if (!is_satisfied) {
+        markFailure(context);
+    }
+    return is_satisfied;
+}
+
+inline void setValueText(ValueText& output, const char* text, size_t length, bool is_quoted) {
+    constexpr size_t CAPACITY = MAX_VALUE_TEXT_LENGTH - 1;
+    constexpr char ELLIPSIS[] = "...";
+    constexpr size_t ELLIPSIS_LENGTH = sizeof(ELLIPSIS) - 1;
+    const size_t quote_length = is_quoted ? 2 : 0;
+    size_t written = 0;
+    if (is_quoted) {
+        output.text[written++] = '"';
+    }
+    if (length + quote_length <= CAPACITY) {
+        if (length > 0) {
+            std::memcpy(output.text + written, text, length);
+        }
+        written += length;
+        if (is_quoted) {
+            output.text[written++] = '"';
+        }
+    } else {
+        size_t cut = CAPACITY - ELLIPSIS_LENGTH - written;
+        while (cut > 0 && (static_cast<uint8_t>(text[cut]) & 0xC0u) == 0x80u) {
+            --cut;
+        }
+        std::memcpy(output.text + written, text, cut);
+        written += cut;
+        std::memcpy(output.text + written, ELLIPSIS, ELLIPSIS_LENGTH);
+        written += ELLIPSIS_LENGTH;
+    }
+    output.text[written] = '\0';
+    output.length = static_cast<uint32_t>(written);
+}
+
+inline void setFormattedText(ValueText& output, int formatted_length, const char* buffer) {
+    const size_t length = formatted_length < 0 ? 0 : static_cast<size_t>(formatted_length);
+    setValueText(output, buffer, length < MAX_VALUE_TEXT_LENGTH ? length : MAX_VALUE_TEXT_LENGTH - 1, false);
+}
+
+template <typename Value, typename = void>
+struct HasTextData : std::false_type {};
+
+template <typename Value>
+struct HasTextData<Value, std::void_t<decltype(std::declval<const Value&>().data()), decltype(std::declval<const Value&>().size())>>
+    : std::is_convertible<decltype(std::declval<const Value&>().data()), const char*> {};
+
+template <typename Value>
+using PlainType = std::remove_cv_t<std::remove_reference_t<Value>>;
+
+template <typename Value>
+constexpr bool IS_CHARACTER_TEXT =
+    (std::is_array_v<PlainType<Value>> && std::is_same_v<std::remove_cv_t<std::remove_extent_t<PlainType<Value>>>, char>) ||
+    (std::is_pointer_v<PlainType<Value>> && std::is_same_v<std::remove_cv_t<std::remove_pointer_t<PlainType<Value>>>, char>);
+
+template <typename Value>
+constexpr bool IS_INTEGER = std::is_integral_v<PlainType<Value>> && !std::is_same_v<PlainType<Value>, bool>;
+
+template <typename Value>
+StringView viewCharacterText(const Value& value) {
+    if constexpr (std::is_array_v<PlainType<Value>>) {
+        constexpr size_t EXTENT = std::extent_v<PlainType<Value>>;
+        size_t length = 0;
+        while (length < EXTENT && value[length] != '\0') {
+            ++length;
+        }
+        return StringView{value, length};
+    } else {
+        return viewText(value);
+    }
+}
+
+template <typename Value>
+void writeInteger(ValueText& output, Value value) {
+    char buffer[MAX_VALUE_TEXT_LENGTH];
+    int length = 0;
+    if constexpr (std::is_signed_v<Value>) {
+        length = std::snprintf(buffer, sizeof(buffer), "%lld", static_cast<long long>(value));
+    } else {
+        length = std::snprintf(buffer, sizeof(buffer), "%llu", static_cast<unsigned long long>(value));
+    }
+    setFormattedText(output, length, buffer);
+}
+
+template <typename Value>
+void writeValue(ValueText& output, const Value& value) {
+    using Plain = PlainType<Value>;
+    char buffer[MAX_VALUE_TEXT_LENGTH];
+    if constexpr (std::is_same_v<Plain, bool>) {
+        setValueText(output, value ? "true" : "false", value ? 4 : 5, false);
+    } else if constexpr (std::is_same_v<Plain, std::nullptr_t>) {
+        setValueText(output, "nullptr", 7, false);
+    } else if constexpr (IS_INTEGER<Plain>) {
+        writeInteger(output, value);
+    } else if constexpr (std::is_floating_point_v<Plain>) {
+        setFormattedText(output, std::snprintf(buffer, sizeof(buffer), "%.17g", static_cast<double>(value)), buffer);
+    } else if constexpr (std::is_enum_v<Plain>) {
+        writeInteger(output, static_cast<std::underlying_type_t<Plain>>(value));
+    } else if constexpr (IS_CHARACTER_TEXT<Plain>) {
+        const StringView text = viewCharacterText(value);
+        if (text.pointer == nullptr) {
+            setValueText(output, "nullptr", 7, false);
+        } else {
+            setValueText(output, text.pointer, text.length, true);
+        }
+    } else if constexpr (std::is_pointer_v<Plain>) {
+        const auto address = static_cast<unsigned long long>(reinterpret_cast<uintptr_t>(value));
+        setFormattedText(output, std::snprintf(buffer, sizeof(buffer), "0x%llx", address), buffer);
+    } else if constexpr (HasTextData<Plain>::value) {
+        setValueText(output, value.data(), static_cast<size_t>(value.size()), true);
+    } else {
+        const auto size = static_cast<unsigned long long>(sizeof(Plain));
+        setFormattedText(output, std::snprintf(buffer, sizeof(buffer), "<sizeof=%llu>", size), buffer);
+    }
+}
+
+// Comparing integers of different signedness directly would convert -1 to a huge unsigned value and would make
+// the user's build fail with -Wsign-compare inside this header.
+template <typename Left, typename Right>
+constexpr bool isLessInteger(Left left, Right right) {
+    if constexpr (std::is_signed_v<Left> && std::is_signed_v<Right>) {
+        return static_cast<long long>(left) < static_cast<long long>(right);
+    } else if constexpr (!std::is_signed_v<Left> && !std::is_signed_v<Right>) {
+        return static_cast<unsigned long long>(left) < static_cast<unsigned long long>(right);
+    } else if constexpr (std::is_signed_v<Left>) {
+        return left < 0 || static_cast<unsigned long long>(left) < static_cast<unsigned long long>(right);
+    } else {
+        return right >= 0 && static_cast<unsigned long long>(left) < static_cast<unsigned long long>(right);
+    }
+}
+
+template <typename Left, typename Right>
+constexpr bool isEqualInteger(Left left, Right right) {
+    return !isLessInteger(left, right) && !isLessInteger(right, left);
+}
+
+template <typename Left, typename Right>
+bool isEqualValue(const Left& left, const Right& right) {
+    if constexpr (IS_CHARACTER_TEXT<Left> && IS_CHARACTER_TEXT<Right>) {
+        const StringView left_text = viewCharacterText(left);
+        const StringView right_text = viewCharacterText(right);
+        if (left_text.pointer == nullptr || right_text.pointer == nullptr) {
+            return left_text.pointer == right_text.pointer;
+        }
+        return isSameText(left_text, right_text);
+    } else if constexpr (IS_INTEGER<Left> && IS_INTEGER<Right>) {
+        return isEqualInteger(left, right);
+    } else {
+        return static_cast<bool>(left == right);
+    }
+}
+
+template <typename Left, typename Right>
+bool isLessValue(const Left& left, const Right& right) {
+    if constexpr (IS_INTEGER<Left> && IS_INTEGER<Right>) {
+        return isLessInteger(left, right);
+    } else {
+        return static_cast<bool>(left < right);
+    }
+}
+
+template <typename Left, typename Right>
+bool isNoMoreValue(const Left& left, const Right& right) {
+    return isLessValue(left, right) || isEqualValue(left, right);
+}
+
+template <typename Value>
+bool isNotANumber(const Value& value) {
+    if constexpr (std::is_floating_point_v<PlainType<Value>>) {
+        return !(value == value);
+    } else {
+        return false;
+    }
+}
+
+template <typename Actual, typename Expected, typename Delta>
+bool isNearValue(const Actual& actual, const Expected& expected, const Delta& delta, bool is_strict) {
+    if (isNotANumber(actual) || isNotANumber(expected) || isNotANumber(delta)) {
+        return false;
+    }
+    if constexpr (IS_INTEGER<Actual> && IS_INTEGER<Expected> && IS_INTEGER<Delta>) {
+        if (isLessInteger(delta, 0)) {
+            return false;
+        }
+        const auto actual_bits = static_cast<unsigned long long>(actual);
+        const auto expected_bits = static_cast<unsigned long long>(expected);
+        const unsigned long long difference = isLessInteger(actual, expected) ? expected_bits - actual_bits : actual_bits - expected_bits;
+        const auto limit = static_cast<unsigned long long>(delta);
+        return is_strict ? difference < limit : difference <= limit;
+    } else if constexpr (std::is_arithmetic_v<PlainType<Actual>> && std::is_arithmetic_v<PlainType<Expected>> &&
+                         std::is_arithmetic_v<PlainType<Delta>>) {
+        const auto actual_value = static_cast<long double>(actual);
+        const auto expected_value = static_cast<long double>(expected);
+        const auto limit = static_cast<long double>(delta);
+        const long double difference = actual_value > expected_value ? actual_value - expected_value : expected_value - actual_value;
+        return is_strict ? difference < limit : difference <= limit;
+    } else {
+        const auto difference = actual > expected ? actual - expected : expected - actual;
+        return static_cast<bool>(is_strict ? difference < delta : difference <= delta);
+    }
+}
+
+inline bool checkTrue(RunContext& context, const Definition& definition, bool value) {
+    CriteriaResult* criteria = findCriteria(context, definition);
+    if (!value && criteria != nullptr) {
+        writeValue(criteria->actual, value);
+        writeValue(criteria->expected, true);
+    }
+    return finishCriteria(context, criteria, value);
+}
+
+inline bool checkFalse(RunContext& context, const Definition& definition, bool value) {
+    CriteriaResult* criteria = findCriteria(context, definition);
+    if (value && criteria != nullptr) {
+        writeValue(criteria->actual, value);
+        writeValue(criteria->expected, false);
+    }
+    return finishCriteria(context, criteria, !value);
+}
+
+template <typename Actual, typename Expected>
+bool finishComparison(RunContext& context, const Definition& definition, const Actual& actual, const Expected& expected, bool is_passed) {
+    CriteriaResult* criteria = findCriteria(context, definition);
+    if (!is_passed && criteria != nullptr) {
+        writeValue(criteria->actual, actual);
+        writeValue(criteria->expected, expected);
+    }
+    return finishCriteria(context, criteria, is_passed);
+}
+
+template <typename Actual, typename Expected>
+bool checkEqual(RunContext& context, const Definition& definition, const Actual& actual, const Expected& expected) {
+    return finishComparison(context, definition, actual, expected, isEqualValue(actual, expected));
+}
+
+template <typename Actual, typename Expected>
+bool checkNotEqual(RunContext& context, const Definition& definition, const Actual& actual, const Expected& expected) {
+    return finishComparison(context, definition, actual, expected, !isEqualValue(actual, expected));
+}
+
+template <typename Actual, typename Expected>
+bool checkLargerThan(RunContext& context, const Definition& definition, const Actual& actual, const Expected& expected) {
+    return finishComparison(context, definition, actual, expected, isLessValue(expected, actual));
+}
+
+template <typename Actual, typename Expected>
+bool checkSmallerThan(RunContext& context, const Definition& definition, const Actual& actual, const Expected& expected) {
+    return finishComparison(context, definition, actual, expected, isLessValue(actual, expected));
+}
+
+template <typename Actual, typename Expected>
+bool checkNoLessThan(RunContext& context, const Definition& definition, const Actual& actual, const Expected& expected) {
+    return finishComparison(context, definition, actual, expected, isNoMoreValue(expected, actual));
+}
+
+template <typename Actual, typename Expected>
+bool checkNoMoreThan(RunContext& context, const Definition& definition, const Actual& actual, const Expected& expected) {
+    return finishComparison(context, definition, actual, expected, isNoMoreValue(actual, expected));
+}
+
+template <typename Actual, typename Low, typename High>
+bool finishRange(RunContext& context, const Definition& definition, const Actual& actual, const Low& low, const High& high, bool is_passed) {
+    CriteriaResult* criteria = findCriteria(context, definition);
+    if (!is_passed && criteria != nullptr) {
+        writeValue(criteria->actual, actual);
+        writeValue(criteria->expected, low);
+        writeValue(criteria->expected2, high);
+    }
+    return finishCriteria(context, criteria, is_passed);
+}
+
+template <typename Actual, typename Low, typename High>
+bool checkInOpenRange(RunContext& context, const Definition& definition, const Actual& actual, const Low& low, const High& high) {
+    return finishRange(context, definition, actual, low, high, isLessValue(low, actual) && isLessValue(actual, high));
+}
+
+template <typename Actual, typename Low, typename High>
+bool checkInClosedRange(RunContext& context, const Definition& definition, const Actual& actual, const Low& low, const High& high) {
+    return finishRange(context, definition, actual, low, high, isNoMoreValue(low, actual) && isNoMoreValue(actual, high));
+}
+
+template <typename Actual, typename Low, typename High>
+bool checkInHalfOpenRange(RunContext& context, const Definition& definition, const Actual& actual, const Low& low, const High& high) {
+    return finishRange(context, definition, actual, low, high, isNoMoreValue(low, actual) && isLessValue(actual, high));
+}
+
+template <typename Actual, typename Low, typename High>
+bool checkInHalfClosedRange(RunContext& context, const Definition& definition, const Actual& actual, const Low& low, const High& high) {
+    return finishRange(context, definition, actual, low, high, isLessValue(low, actual) && isNoMoreValue(actual, high));
+}
+
+template <typename Actual, typename Expected, typename Delta>
+bool finishNear(RunContext& context, const Definition& definition, const Actual& actual, const Expected& expected, const Delta& delta,
+                bool is_passed) {
+    CriteriaResult* criteria = findCriteria(context, definition);
+    if (!is_passed && criteria != nullptr) {
+        writeValue(criteria->actual, actual);
+        writeValue(criteria->expected, expected);
+        writeValue(criteria->delta, delta);
+    }
+    return finishCriteria(context, criteria, is_passed);
+}
+
+template <typename Actual, typename Expected, typename Delta>
+bool checkNear(RunContext& context, const Definition& definition, const Actual& actual, const Expected& expected, const Delta& delta) {
+    return finishNear(context, definition, actual, expected, delta, isNearValue(actual, expected, delta, false));
+}
+
+template <typename Actual, typename Expected, typename Delta>
+bool checkStrictlyNear(RunContext& context, const Definition& definition, const Actual& actual, const Expected& expected, const Delta& delta) {
+    return finishNear(context, definition, actual, expected, delta, isNearValue(actual, expected, delta, true));
+}
+
+inline bool callBody(TestBody body, RunContext& context) {
+#if defined(__cpp_exceptions) || defined(_CPPUNWIND)
+    try {
+        body(context);
+    } catch (...) {
+        markFailure(context);
+        return true;
+    }
+#else
+    body(context);
+#endif
+    return false;
+}
+
+enum class FailureReason : uint8_t {
+    NONE = 0,
+    CRITERIA = 1,
+    PRE_CONDITION = 2,
+    MISSING_ENVIRONMENT = 3,
+    EXCEPTION = 4,
+    TARGET_FAILED = 5,
+};
+
+inline FailureReason findFailureReason(const Runner& runner, uint32_t test_index) {
+    const TestResult& test = runner.tests[test_index];
+    for (uint32_t index = test.first_pre_condition_index; index < test.first_pre_condition_index + test.pre_condition_count; ++index) {
+        if (runner.pre_conditions[index].status == CriteriaStatus::FAIL) {
+            return FailureReason::PRE_CONDITION;
+        }
+    }
+    for (uint32_t index = test.first_criteria_index; index < test.first_criteria_index + test.criteria_count; ++index) {
+        if (runner.criterias[index].status == CriteriaStatus::FAIL) {
+            return FailureReason::CRITERIA;
+        }
+    }
+    return FailureReason::NONE;
+}
+
+inline void runOne(Runner& runner, uint32_t test_index) {
+    TestResult& test = runner.tests[test_index];
+    const Definition& definition = *runner.test_definitions[test_index];
+    if (test.kind == TestKind::POST_CONDITION) {
+        const uint32_t target = test.target_test_index;
+        if (target == INVALID_INDEX || runner.tests[target].status != TestStatus::SUCCESS) {
+            test.status = TestStatus::FAIL;
+            runner.failure_reasons[test_index] = static_cast<uint8_t>(FailureReason::TARGET_FAILED);
+            writeTestStatus(runner, test_index);
+            return;
+        }
+    }
+    test.status = TestStatus::RUNNING;
+    writeTestStatus(runner, test_index);
+    RunContext context{test_index, INVALID_INDEX, false, false};
+    const bool is_thrown = definition.body != nullptr && callBody(definition.body, context);
+    finishStep(context);
+    const bool is_missing_environment = definition.has_environment && runner.has_environment[test_index] == 0;
+    FailureReason reason = FailureReason::NONE;
+    if (is_thrown) {
+        reason = FailureReason::EXCEPTION;
+    } else if (context.has_test_failed) {
+        reason = findFailureReason(runner, test_index);
+    } else if (is_missing_environment) {
+        reason = FailureReason::MISSING_ENVIRONMENT;
+    }
+    const bool is_failed = context.has_test_failed || is_missing_environment || is_thrown;
+    runner.failure_reasons[test_index] = static_cast<uint8_t>(reason);
+    test.status = is_failed ? TestStatus::FAIL : TestStatus::SUCCESS;
+    writeTestStatus(runner, test_index);
+}
+
+inline RunSummary summarizeTests(const Runner& runner) {
+    RunSummary summary{};
+    for (size_t index = 0; index < runner.tests.size(); ++index) {
+        if (runner.is_selected[index] == 0) {
+            continue;
+        }
+        ++summary.total_count;
+        if (runner.tests[index].status == TestStatus::SUCCESS) {
+            ++summary.passed_count;
+        } else {
+            ++summary.failed_count;
+        }
+    }
+    return summary;
+}
+
+template <typename Value>
+Span<Value> viewItems(const std::vector<Value>& items) {
+    return Span<Value>{items.data(), items.size()};
+}
+
+inline Results viewRunnerResults(const Runner& runner) {
+    return Results{viewItems(runner.tests), viewItems(runner.pre_conditions), viewItems(runner.steps), viewItems(runner.criterias),
+                   viewItems(runner.suites)};
+}
+
+constexpr uint32_t MAX_ARGUMENT_LENGTH{4096};
+
+constexpr const char* CRITERIA_TYPE_NAMES[] = {
+    "IS_TRUE",         "IS_FALSE",        "IS_EQUAL",         "IS_NOT_EQUAL",        "IS_LARGER_THAN",
+    "IS_SMALLER_THAN", "IS_NO_LESS_THAN", "IS_NO_MORE_THAN",  "IN_OPEN_RANGE",       "IN_CLOSED_RANGE",
+    "IN_HALF_OPEN_RANGE", "IN_HALF_CLOSED_RANGE", "IS_NEAR", "IS_STRICTLY_NEAR",
+};
+
+inline const char* nameCriteriaType(CriteriaType type) {
+    const auto index = static_cast<size_t>(type);
+    return index < sizeof(CRITERIA_TYPE_NAMES) / sizeof(CRITERIA_TYPE_NAMES[0]) ? CRITERIA_TYPE_NAMES[index] : "UNKNOWN";
+}
+
+struct TextOutput {
+    std::FILE* stream;
+    char* buffer;
+    size_t capacity;
+    size_t length;
+};
+
+inline TextOutput toStream(std::FILE* stream) {
+    return TextOutput{stream, nullptr, 0, 0};
+}
+
+inline TextOutput toBuffer(std::vector<char>& buffer) {
+    TextOutput output{nullptr, buffer.data(), buffer.size(), 0};
+    if (output.capacity > 0) {
+        output.buffer[0] = '\0';
+    }
+    return output;
+}
+
+inline void putBytes(TextOutput& output, const char* text, size_t length) {
+    if (length == 0) {
+        return;
+    }
+    if (output.stream != nullptr) {
+        std::fwrite(text, 1, length, output.stream);
+        return;
+    }
+    if (output.capacity == 0) {
+        return;
+    }
+    const size_t room = output.capacity - 1 - output.length;
+    const size_t copied = length < room ? length : room;
+    std::memcpy(output.buffer + output.length, text, copied);
+    output.length += copied;
+    output.buffer[output.length] = '\0';
+}
+
+inline void putText(TextOutput& output, const char* text) {
+    putBytes(output, text, std::strlen(text));
+}
+
+inline void putView(TextOutput& output, StringView text) {
+    putBytes(output, text.pointer, text.length);
+}
+
+inline void putUnsigned(TextOutput& output, uint32_t value) {
+    char digits[16];
+    const int length = std::snprintf(digits, sizeof(digits), "%u", value);
+    putBytes(output, digits, length < 0 ? 0 : static_cast<size_t>(length));
+}
+
+inline void putQuoted(TextOutput& output, StringView text) {
+    putText(output, "\"");
+    putView(output, text);
+    putText(output, "\"");
+}
+
+inline void putNumber(TextOutput& output, const Number& number) {
+    for (uint32_t depth = 0; depth < number.depth && depth < MAX_NUMBER_DEPTH; ++depth) {
+        if (depth > 0) {
+            putText(output, ".");
+        }
+        putUnsigned(output, number.values[depth]);
+    }
+}
+
+inline void putLocation(TextOutput& output, const SourceLocation& location) {
+    putText(output, " at ");
+    putView(output, location.file);
+    putText(output, ":");
+    putUnsigned(output, location.line);
+}
+
+inline void putValueField(TextOutput& output, const char* name, const ValueText& value) {
+    putText(output, " ");
+    putText(output, name);
+    putText(output, "=");
+    putBytes(output, value.text, value.length < MAX_VALUE_TEXT_LENGTH ? value.length : MAX_VALUE_TEXT_LENGTH);
+}
+
+inline void putCriteriaValues(TextOutput& output, const CriteriaResult& criteria) {
+    putText(output, " ");
+    switch (criteria.type) {
+    case CriteriaType::IN_OPEN_RANGE:
+    case CriteriaType::IN_CLOSED_RANGE:
+    case CriteriaType::IN_HALF_OPEN_RANGE:
+    case CriteriaType::IN_HALF_CLOSED_RANGE:
+        putValueField(output, "low", criteria.expected);
+        putValueField(output, "high", criteria.expected2);
+        break;
+    case CriteriaType::IS_NEAR:
+    case CriteriaType::IS_STRICTLY_NEAR:
+        putValueField(output, "expected", criteria.expected);
+        putValueField(output, "delta", criteria.delta);
+        break;
+    case CriteriaType::IS_TRUE:
+    case CriteriaType::IS_FALSE:
+    case CriteriaType::IS_EQUAL:
+    case CriteriaType::IS_NOT_EQUAL:
+    case CriteriaType::IS_LARGER_THAN:
+    case CriteriaType::IS_SMALLER_THAN:
+    case CriteriaType::IS_NO_LESS_THAN:
+    case CriteriaType::IS_NO_MORE_THAN:
+        putValueField(output, "expected", criteria.expected);
+        break;
+    }
+    putValueField(output, "actual", criteria.actual);
+    putText(output, "\n");
+}
+
+inline void putStepLine(TextOutput& output, const Runner& runner, uint32_t step_index) {
+    if (step_index == INVALID_INDEX) {
+        return;
+    }
+    const StepResult& step = runner.steps[step_index];
+    putText(output, "  STEP ");
+    putNumber(output, step.number);
+    putText(output, " ");
+    putQuoted(output, step.description);
+    putText(output, "\n");
+}
+
+inline uint32_t findFailedCriteria(const Runner& runner, const TestResult& test) {
+    for (uint32_t index = test.first_criteria_index; index < test.first_criteria_index + test.criteria_count; ++index) {
+        if (runner.criterias[index].status == CriteriaStatus::FAIL) {
+            return index;
+        }
+    }
+    return INVALID_INDEX;
+}
+
+inline uint32_t findFailedPreCondition(const Runner& runner, const TestResult& test) {
+    for (uint32_t index = test.first_pre_condition_index; index < test.first_pre_condition_index + test.pre_condition_count; ++index) {
+        if (runner.pre_conditions[index].status == CriteriaStatus::FAIL) {
+            return index;
+        }
+    }
+    return INVALID_INDEX;
+}
+
+inline SourceLocation locateFailure(const Runner& runner, uint32_t test_index) {
+    const TestResult& test = runner.tests[test_index];
+    switch (static_cast<FailureReason>(runner.failure_reasons[test_index])) {
+    case FailureReason::CRITERIA: {
+        const uint32_t index = findFailedCriteria(runner, test);
+        return index == INVALID_INDEX ? test.location : runner.criterias[index].location;
+    }
+    case FailureReason::PRE_CONDITION: {
+        const uint32_t index = findFailedPreCondition(runner, test);
+        return index == INVALID_INDEX ? test.location : locate(*runner.pre_condition_definitions[index]);
+    }
+    case FailureReason::MISSING_ENVIRONMENT:
+    case FailureReason::EXCEPTION:
+    case FailureReason::TARGET_FAILED:
+    case FailureReason::NONE:
+        break;
+    }
+    return test.location;
+}
+
+inline void putFailedCriteria(TextOutput& output, const Runner& runner, const TestResult& test) {
+    const uint32_t index = findFailedCriteria(runner, test);
+    if (index == INVALID_INDEX) {
+        return;
+    }
+    const CriteriaResult& criteria = runner.criterias[index];
+    putStepLine(output, runner, criteria.step_index);
+    putText(output, "  CRITERIA ");
+    putNumber(output, criteria.number);
+    putText(output, " ");
+    putText(output, nameCriteriaType(criteria.type));
+    putText(output, " ");
+    putQuoted(output, criteria.description);
+    putLocation(output, criteria.location);
+    putText(output, "\n");
+    putCriteriaValues(output, criteria);
+}
+
+inline void putFailedPreCondition(TextOutput& output, const Runner& runner, const TestResult& test) {
+    const uint32_t index = findFailedPreCondition(runner, test);
+    if (index == INVALID_INDEX) {
+        return;
+    }
+    const PreConditionResult& pre_condition = runner.pre_conditions[index];
+    putText(output, "  PRE ");
+    putNumber(output, pre_condition.number);
+    if (pre_condition.target_test_index != INVALID_INDEX) {
+        const TestResult& target = runner.tests[pre_condition.target_test_index];
+        putText(output, " ");
+        putView(output, target.id);
+        putText(output, " ");
+        putQuoted(output, target.summary);
+    }
+    putLocation(output, locate(*runner.pre_condition_definitions[index]));
+    putText(output, "\n");
+}
+
+inline void putFailureBlock(TextOutput& output, const Runner& runner, uint32_t test_index) {
+    const TestResult& test = runner.tests[test_index];
+    putText(output, "FAIL ");
+    putView(output, test.id);
+    putText(output, test.kind == TestKind::POST_CONDITION ? " POST " : " ");
+    putQuoted(output, test.summary);
+    putText(output, "\n");
+    switch (static_cast<FailureReason>(runner.failure_reasons[test_index])) {
+    case FailureReason::CRITERIA:
+        putFailedCriteria(output, runner, test);
+        break;
+    case FailureReason::PRE_CONDITION:
+        putFailedPreCondition(output, runner, test);
+        break;
+    case FailureReason::MISSING_ENVIRONMENT:
+        putText(output, "  MISSING_ENVIRONMENT test ended without KT_SUCCESS(value)");
+        putLocation(output, test.location);
+        putText(output, "\n");
+        break;
+    case FailureReason::EXCEPTION:
+        putText(output, "  EXCEPTION test body threw");
+        putLocation(output, test.location);
+        putText(output, "\n");
+        break;
+    case FailureReason::TARGET_FAILED:
+        putText(output, "  SKIPPED target failed\n");
+        break;
+    case FailureReason::NONE:
+        break;
+    }
+}
+
+inline void writeReport(std::FILE* stream, const Runner& runner, const RunSummary& summary) {
+    TextOutput output = toStream(stream);
+    putText(output, "RESULT total=");
+    putUnsigned(output, summary.total_count);
+    putText(output, " passed=");
+    putUnsigned(output, summary.passed_count);
+    putText(output, " failed=");
+    putUnsigned(output, summary.failed_count);
+    putText(output, "\n");
+    if (runner.write_code != ErrorCode::SUCCESS) {
+        putText(output, "WARNING cannot write output file\n");
+    }
+    for (const uint32_t test_index : runner.run_order) {
+        if (runner.tests[test_index].status == TestStatus::FAIL) {
+            putFailureBlock(output, runner, test_index);
+        }
+    }
+    std::fflush(stream);
+}
+
+inline void writeTestList(std::FILE* stream, const Runner& runner) {
+    TextOutput output = toStream(stream);
+    for (size_t test_index = 0; test_index < runner.tests.size(); ++test_index) {
+        const TestResult& test = runner.tests[test_index];
+        putText(output, "TEST ");
+        putView(output, test.id);
+        putText(output, test.kind == TestKind::POST_CONDITION ? " POST " : " ");
+        putQuoted(output, test.summary);
+        putText(output, "\n");
+        for (uint32_t index = test.first_pre_condition_index; index < test.first_pre_condition_index + test.pre_condition_count; ++index) {
+            const PreConditionResult& pre_condition = runner.pre_conditions[index];
+            putText(output, "  PRE ");
+            putNumber(output, pre_condition.number);
+            if (pre_condition.target_test_index != INVALID_INDEX) {
+                putText(output, " ");
+                putView(output, runner.tests[pre_condition.target_test_index].id);
+            }
+            putText(output, "\n");
+        }
+        for (uint32_t index = test.first_step_index; index < test.first_step_index + test.step_count; ++index) {
+            const StepResult& step = runner.steps[index];
+            putText(output, "  STEP ");
+            putNumber(output, step.number);
+            putText(output, " ");
+            putQuoted(output, step.description);
+            putText(output, "\n");
+        }
+        for (uint32_t index = test.first_criteria_index; index < test.first_criteria_index + test.criteria_count; ++index) {
+            const CriteriaResult& criteria = runner.criterias[index];
+            putText(output, "  CRITERIA ");
+            putNumber(output, criteria.number);
+            putText(output, " ");
+            putText(output, nameCriteriaType(criteria.type));
+            putText(output, " ");
+            putQuoted(output, criteria.description);
+            putText(output, "\n");
+        }
+    }
+    size_t definition_index = 0;
+    for (const SuiteResult& suite : runner.suites) {
+        putText(output, "SUITE ");
+        putView(output, suite.name);
+        while (definition_index < runner.suite_definitions.size() &&
+               isSameText(viewText(runner.suite_definitions[definition_index]->id), suite.name)) {
+            const Definition& definition = *runner.suite_definitions[definition_index];
+            for (uint32_t pattern = 0; pattern < definition.pattern_count; ++pattern) {
+                putText(output, " ");
+                putView(output, viewText(definition.patterns[pattern]));
+            }
+            ++definition_index;
+        }
+        putText(output, "\n");
+    }
+    std::fflush(stream);
+}
+
+struct ParsedArguments {
+    RunOptions options;
+    bool is_listing;
+    int failed_position;
+};
+
+inline bool isOption(StringView argument, const char* name) {
+    return isSameText(argument, viewText(name));
+}
+
+inline Result<ParsedArguments, ErrorCode> parseArguments(int argument_count, char** arguments) {
+    ParsedArguments parsed{RunOptions{}, false, 0};
+    for (int position = 1; position < argument_count; ++position) {
+        const char* raw = arguments[position];
+        if (raw == nullptr) {
+            parsed.failed_position = position;
+            return Result<ParsedArguments, ErrorCode>{parsed, ErrorCode::INVALID_ARGUMENT};
+        }
+        size_t length = 0;
+        while (length <= MAX_ARGUMENT_LENGTH && raw[length] != '\0') {
+            ++length;
+        }
+        const StringView argument{raw, length};
+        if (length == 0 || length > MAX_ARGUMENT_LENGTH || !isValidUtf8(argument)) {
+            parsed.failed_position = position;
+            return Result<ParsedArguments, ErrorCode>{parsed, ErrorCode::INVALID_ARGUMENT};
+        }
+        if (isOption(argument, "--list")) {
+            parsed.is_listing = true;
+            continue;
+        }
+        StringView* target = nullptr;
+        if (isOption(argument, "--suite")) {
+            target = &parsed.options.suite_name;
+        } else if (isOption(argument, "--filter")) {
+            target = &parsed.options.test_filter;
+        } else if (isOption(argument, "--output")) {
+            target = &parsed.options.output_path;
+        }
+        if (target == nullptr || position + 1 >= argument_count) {
+            parsed.failed_position = position;
+            return Result<ParsedArguments, ErrorCode>{parsed, ErrorCode::INVALID_ARGUMENT};
+        }
+        const char* value = arguments[++position];
+        size_t value_length = 0;
+        while (value != nullptr && value_length <= MAX_ARGUMENT_LENGTH && value[value_length] != '\0') {
+            ++value_length;
+        }
+        const StringView value_view{value, value_length};
+        if (value == nullptr || value_length == 0 || value_length > MAX_ARGUMENT_LENGTH || !isValidUtf8(value_view)) {
+            parsed.failed_position = position;
+            return Result<ParsedArguments, ErrorCode>{parsed, ErrorCode::INVALID_ARGUMENT};
+        }
+        *target = value_view;
+    }
+    return Result<ParsedArguments, ErrorCode>{parsed, ErrorCode::SUCCESS};
+}
+
+inline const char* describeError(ErrorCode code) {
+    switch (code) {
+    case ErrorCode::SUCCESS:
+        return "success";
+    case ErrorCode::INVALID_ARGUMENT:
+        return "invalid argument";
+    case ErrorCode::UNKNOWN_SUITE:
+        return "unknown suite";
+    case ErrorCode::TOO_MANY_SUITES:
+        return "more than 63 suites";
+    case ErrorCode::CYCLIC_PRECONDITION:
+        return "cyclic pre condition";
+    case ErrorCode::FILE_OPEN_FAILED:
+        return "cannot open output file";
+    case ErrorCode::FILE_WRITE_FAILED:
+        return "cannot write output file";
+    }
+    return "unknown error";
+}
+
+inline void closeOutputFile(Runner& runner) {
+    closeFile(runner.output_file);
+    runner.output_file = nullptr;
+}
+
+inline Result<RunSummary, ErrorCode> runSelectedTests(Runner& runner, const RunOptions& options) {
+    ErrorCode code = prepareTests(runner, options);
+    if (code == ErrorCode::SUCCESS) {
+        code = orderTests(runner);
+    }
+    if (code == ErrorCode::SUCCESS && options.output_path.pointer != nullptr) {
+        const Result<std::FILE*, ErrorCode> opened = openFile(options.output_path, FileMode::WRITE);
+        code = opened.code;
+        runner.output_file = opened.value;
+        if (code == ErrorCode::SUCCESS) {
+            runner.record_buffer.assign(measureRecordCapacity(runner), 0);
+            writeDefinitions(runner);
+        }
+    }
+    if (code != ErrorCode::SUCCESS) {
+        return Result<RunSummary, ErrorCode>{RunSummary{}, code};
+    }
+    for (const uint32_t test_index : runner.run_order) {
+        runOne(runner, test_index);
+    }
+    releaseEnvironments(runner);
+    const RunSummary summary = summarizeTests(runner);
+    writeEndRun(runner, summary);
+    closeOutputFile(runner);
+    return Result<RunSummary, ErrorCode>{summary, ErrorCode::SUCCESS};
+}
+
+inline int runProgram(int argument_count, char** arguments, std::FILE* output, std::FILE* error) {
+    const Result<ParsedArguments, ErrorCode> parsed = parseArguments(argument_count, arguments);
+    if (!parsed) {
+        std::fprintf(error, "kiotty-test: invalid argument at position %d\n", parsed.value.failed_position);
+        return static_cast<int>(ExitCode::NOT_RUN);
+    }
+    Runner& runner = accessRunner();
+    if (parsed.value.is_listing) {
+        const ErrorCode code = prepareTests(runner, parsed.value.options);
+        if (code != ErrorCode::SUCCESS) {
+            std::fprintf(error, "kiotty-test: %s\n", describeError(code));
+            return static_cast<int>(ExitCode::NOT_RUN);
+        }
+        writeTestList(output, runner);
+        return static_cast<int>(ExitCode::ALL_PASSED);
+    }
+    const Result<RunSummary, ErrorCode> ran = runSelectedTests(runner, parsed.value.options);
+    if (!ran) {
+        std::fprintf(error, "kiotty-test: %s\n", describeError(ran.code));
+        return static_cast<int>(ExitCode::NOT_RUN);
+    }
+    writeReport(output, runner, ran.value);
+    return static_cast<int>(ran.value.failed_count == 0 ? ExitCode::ALL_PASSED : ExitCode::SOME_FAILED);
+}
+
+}
+
+inline int run(int argument_count, char** arguments) {
+    return implementation::runProgram(argument_count, arguments, stdout, stderr);
+}
+
+inline Result<RunSummary, ErrorCode> runTests(const RunOptions& options) {
+    return implementation::runSelectedTests(implementation::accessRunner(), options);
+}
+
+inline Result<Results, ErrorCode> listTests(const RunOptions& options) {
+    implementation::Runner& runner = implementation::accessRunner();
+    const ErrorCode code = implementation::prepareTests(runner, options);
+    return Result<Results, ErrorCode>{implementation::viewRunnerResults(runner), code};
+}
+
+inline Results viewResults() {
+    return implementation::viewRunnerResults(implementation::accessRunner());
+}
+
+}
+
+#if defined(KT_ENABLE_JNI)
+namespace kt {
+namespace implementation {
+
+inline void throwJava(JNIEnv* environment, const char* class_name, const char* message) {
+    jclass type = environment->FindClass(class_name);
+    if (type != nullptr) {
+        environment->ThrowNew(type, message);
+        environment->DeleteLocalRef(type);
+    }
+}
+
+inline size_t measureMessageCapacity(const Runner& runner) {
+    constexpr size_t MESSAGE_PARTS = 4;
+    constexpr size_t MESSAGE_MARGIN = 1024;
+    return measureRecordCapacity(runner) * MESSAGE_PARTS + MESSAGE_MARGIN;
+}
+
+inline void putTab(TextOutput& output) {
+    putText(output, "\t");
+}
+
+inline void trimLastNewline(TextOutput& output) {
+    if (output.length > 0 && output.buffer[output.length - 1] == '\n') {
+        output.buffer[--output.length] = '\0';
+    }
+}
+
+}
+}
+
+extern "C" JNIEXPORT jobjectArray JNICALL Java_dev_kiotty_test_KiottyNative_list(JNIEnv* environment, jclass, jstring suite_name) {
+    namespace ki = ::kt::implementation;
+    ki::Runner& runner = ki::accessRunner();
+    ki::releaseEnvironments(runner);
+    ::kt::RunOptions options{};
+    runner.suite_name_buffer.clear();
+    if (suite_name != nullptr) {
+        const char* text = environment->GetStringUTFChars(suite_name, nullptr);
+        if (text == nullptr) {
+            return nullptr;
+        }
+        runner.suite_name_buffer.assign(text, text + std::strlen(text));
+        environment->ReleaseStringUTFChars(suite_name, text);
+    }
+    if (!runner.suite_name_buffer.empty()) {
+        options.suite_name = ::kt::StringView{runner.suite_name_buffer.data(), runner.suite_name_buffer.size()};
+    }
+    ::kt::ErrorCode code = ki::prepareTests(runner, options);
+    if (code == ::kt::ErrorCode::SUCCESS) {
+        code = ki::orderTests(runner);
+    }
+    if (code != ::kt::ErrorCode::SUCCESS) {
+        runner.run_order.clear();
+        ki::throwJava(environment, "java/lang/IllegalStateException", ki::describeError(code));
+        return nullptr;
+    }
+    runner.message_buffer.assign(ki::measureMessageCapacity(runner), '\0');
+    jclass string_type = environment->FindClass("java/lang/String");
+    if (string_type == nullptr) {
+        return nullptr;
+    }
+    jobjectArray entries = environment->NewObjectArray(static_cast<jsize>(runner.run_order.size()), string_type, nullptr);
+    environment->DeleteLocalRef(string_type);
+    if (entries == nullptr) {
+        return nullptr;
+    }
+    for (size_t position = 0; position < runner.run_order.size(); ++position) {
+        const ::kt::TestResult& test = runner.tests[runner.run_order[position]];
+        ki::TextOutput output = ki::toBuffer(runner.message_buffer);
+        ki::putText(output, test.kind == ::kt::TestKind::POST_CONDITION ? "POST" : "TEST");
+        ki::putTab(output);
+        ki::putView(output, test.id);
+        ki::putTab(output);
+        ki::putView(output, test.summary);
+        ki::putTab(output);
+        ki::putView(output, test.location.file);
+        ki::putTab(output);
+        ki::putUnsigned(output, test.location.line);
+        jstring entry = environment->NewStringUTF(output.buffer);
+        if (entry == nullptr) {
+            return nullptr;
+        }
+        environment->SetObjectArrayElement(entries, static_cast<jsize>(position), entry);
+        environment->DeleteLocalRef(entry);
+    }
+    return entries;
+}
+
+extern "C" JNIEXPORT jstring JNICALL Java_dev_kiotty_test_KiottyNative_run(JNIEnv* environment, jclass, jint position) {
+    namespace ki = ::kt::implementation;
+    ki::Runner& runner = ki::accessRunner();
+    if (position < 0 || static_cast<size_t>(position) >= runner.run_order.size()) {
+        ki::throwJava(environment, "java/lang/IndexOutOfBoundsException", "position is outside the list");
+        return nullptr;
+    }
+    const uint32_t test_index = runner.run_order[static_cast<size_t>(position)];
+    ki::runOne(runner, test_index);
+    if (runner.tests[test_index].status == ::kt::TestStatus::SUCCESS) {
+        return nullptr;
+    }
+    ki::TextOutput output = ki::toBuffer(runner.message_buffer);
+    ki::putFailureBlock(output, runner, test_index);
+    ki::trimLastNewline(output);
+    const ::kt::SourceLocation location = ki::locateFailure(runner, test_index);
+    ki::putTab(output);
+    ki::putView(output, location.file);
+    ki::putTab(output);
+    ki::putUnsigned(output, location.line);
+    return environment->NewStringUTF(output.buffer);
+}
+
+extern "C" JNIEXPORT void JNICALL Java_dev_kiotty_test_KiottyNative_finish(JNIEnv*, jclass) {
+    ::kt::implementation::releaseEnvironments(::kt::implementation::accessRunner());
+}
+#endif
+
+#define KT_JOIN_TOKENS(left, right) left##right
+#define KT_JOIN(left, right) KT_JOIN_TOKENS(left, right)
+#define KT_EXPAND(tokens) tokens
+#define KT_PICK(_1, _2, _3, _4, _5, _6, _7, _8, NAME, ...) NAME
+
+#define KT_TEST_DECLARE(ID, ...)                                                       \
+    extern const ::kt::implementation::Definition kt_definition_##ID;                  \
+    [[maybe_unused]] ::kt::implementation::Environment<                                \
+        ::kt::implementation::EnvironmentOf<void(__VA_ARGS__)>::Type,                  \
+        &kt_definition_##ID>                                                           \
+    kt_environment_##ID()
+
+#define KT_BODY_TYPE(NAME, DEFINITION, ENVIRONMENT)                                    \
+    struct NAME {                                                                      \
+        using kt_Environment = ENVIRONMENT;                                            \
+        static constexpr const ::kt::implementation::Definition* kt_self = &DEFINITION; \
+        static void run(::kt::implementation::RunContext& kt_context);                 \
+    }
+
+#define KT_BODY_RUN(NAME, DEFINITION)                                                  \
+    KT_SECTION static ::kt::implementation::DefinitionSlot KT_JOIN(NAME, _slot) = &DEFINITION; \
+    [[maybe_unused]] static const bool KT_JOIN(NAME, _kept) = ::kt::implementation::isSlotKept(KT_JOIN(NAME, _slot)); \
+    void NAME::run([[maybe_unused]] ::kt::implementation::RunContext& kt_context)
+
+#define KT_TEST(ID, SUMMARY, ...)                                                      \
+    KT_TEST_DECLARE(ID, __VA_ARGS__);                                                  \
+    KT_BODY_TYPE(kt_body_##ID, kt_definition_##ID,                                     \
+                 ::kt::implementation::EnvironmentOf<void(__VA_ARGS__)>::Type);        \
+    const ::kt::implementation::Definition kt_definition_##ID =                        \
+        ::kt::implementation::nameTest(                                                \
+            ::kt::implementation::defineAt(::kt::implementation::DefinitionKind::TEST, nullptr, __FILE__, __LINE__), \
+            #ID, SUMMARY, nullptr, &kt_body_##ID::run,                                 \
+            !::std::is_void<::kt::implementation::EnvironmentOf<void(__VA_ARGS__)>::Type>::value); \
+    KT_BODY_RUN(kt_body_##ID, kt_definition_##ID)
+
+#define KT_POST_CONDITION(ID, SUMMARY)                                                 \
+    extern const ::kt::implementation::Definition kt_post_definition_##ID;             \
+    KT_BODY_TYPE(kt_post_##ID, kt_post_definition_##ID, void);                         \
+    const ::kt::implementation::Definition kt_post_definition_##ID =                   \
+        ::kt::implementation::nameTest(                                                \
+            ::kt::implementation::defineAt(::kt::implementation::DefinitionKind::POST_CONDITION, nullptr, __FILE__, __LINE__), \
+            #ID, SUMMARY, &kt_definition_##ID, &kt_post_##ID::run, false);             \
+    KT_BODY_RUN(kt_post_##ID, kt_post_definition_##ID)
+
+#define KT_SUITE(NAME, ...)                                                            \
+    static constexpr const char* const kt_suite_patterns_##NAME[] = {__VA_ARGS__};     \
+    static constexpr ::kt::implementation::Definition kt_suite_definition_##NAME =     \
+        ::kt::implementation::nameSuite(                                               \
+            ::kt::implementation::defineAt(::kt::implementation::DefinitionKind::SUITE, nullptr, __FILE__, __LINE__), \
+            #NAME, kt_suite_patterns_##NAME);                                          \
+    KT_SECTION static ::kt::implementation::DefinitionSlot kt_suite_slot_##NAME = &kt_suite_definition_##NAME; \
+    [[maybe_unused]] static const bool kt_suite_kept_##NAME = ::kt::implementation::isSlotKept(kt_suite_slot_##NAME)
+
+// Each node is declared in the init statement of an if that never takes its first branch, so a macro expands to
+// one statement and the user's block becomes the final else.
+#if defined(__clang__) || defined(_MSC_VER)
+#define KT_SLOT(COUNTER) \
+    ::kt::implementation::DefinitionSlot& KT_JOIN(kt_slot_, COUNTER) = \
+        ::kt::implementation::SlotOf<&KT_JOIN(kt_node_, COUNTER)>::keep()
+#else
+#define KT_SLOT(COUNTER) \
+    KT_SECTION static ::kt::implementation::DefinitionSlot KT_JOIN(kt_slot_, COUNTER) = &KT_JOIN(kt_node_, COUNTER)
+#endif
+
+// clang skips code generation for an if branch whose condition is a constant false, leaving static nodes in that
+// branch zero filled. A branch that contains a label must be generated because a goto may enter it, so every node
+// gets a label that an unreachable goto refers to.
+#define KT_NODE(COUNTER, KIND, BUILDER, ...)                                                     \
+    KT_JOIN(kt_label_, COUNTER):                                                                 \
+    if (static constexpr ::kt::implementation::Definition KT_JOIN(kt_node_, COUNTER) =           \
+            ::kt::implementation::BUILDER(                                                       \
+                ::kt::implementation::defineAt(KIND, kt_self, __FILE__, __LINE__), __VA_ARGS__); \
+        false) {                                                                                 \
+    } else if (KT_SLOT(COUNTER); false) {                                                        \
+        goto KT_JOIN(kt_label_, COUNTER);                                                        \
+    } else
+
+#define KT_STEP(...) KT_STEP_AT(__COUNTER__, __VA_ARGS__)
+#define KT_STEP_AT(COUNTER, ...)                                                       \
+    KT_NODE(COUNTER, ::kt::implementation::DefinitionKind::STEP, numberDefinition,     \
+            ::kt::CriteriaType::IS_TRUE, __VA_ARGS__)                                  \
+    if (::kt::implementation::StepScope KT_JOIN(kt_scope_, COUNTER){kt_context, *KT_JOIN(kt_slot_, COUNTER)}) { \
+    } else
+
+#define KT_PRE_CONDITION(ID) decltype(kt_environment_##ID())::acquire()
+
+#define KT_CHECK_PRECONDITION(...) KT_CHECK_PRECONDITION_AT(__COUNTER__, __VA_ARGS__)
+#define KT_CHECK_PRECONDITION_AT(COUNTER, ...)                                         \
+    KT_NODE(COUNTER, ::kt::implementation::DefinitionKind::PRE_CONDITION, numberPreCondition, __VA_ARGS__) \
+    if (::kt::implementation::reportPreCondition(kt_context, *KT_JOIN(kt_slot_, COUNTER), \
+                                                 ::kt::implementation::isSatisfied(__VA_ARGS__))) { \
+    } else                                                                             \
+        return
+
+#define KT_SUCCESS(...)                                                                \
+    do {                                                                               \
+        ::kt::implementation::Success<kt_Environment, kt_self>{}(__VA_ARGS__);         \
+        return;                                                                        \
+    } while (false)
+
+#define KT_CHECK_AT(COUNTER, TYPE, CHECK, VALUES, ...)                                 \
+    KT_NODE(COUNTER, ::kt::implementation::DefinitionKind::CRITERIA, numberDefinition, TYPE, __VA_ARGS__) \
+    if (::kt::implementation::CHECK(kt_context, *KT_JOIN(kt_slot_, COUNTER), VALUES)) { \
+    } else                                                                             \
+        return
+
+#define KT_PARENTHESIZE(...) __VA_ARGS__
+
+#define KT_ONE_VALUE_1(T, C, a, d, v) KT_CHECK_AT(__COUNTER__, T, C, KT_PARENTHESIZE(v), a, d)
+#define KT_ONE_VALUE_2(T, C, a, b, d, v) KT_CHECK_AT(__COUNTER__, T, C, KT_PARENTHESIZE(v), a, b, d)
+#define KT_ONE_VALUE_3(T, C, a, b, c, d, v) KT_CHECK_AT(__COUNTER__, T, C, KT_PARENTHESIZE(v), a, b, c, d)
+#define KT_ONE_VALUE_4(T, C, a, b, c, e, d, v) KT_CHECK_AT(__COUNTER__, T, C, KT_PARENTHESIZE(v), a, b, c, e, d)
+#define KT_TWO_VALUES_1(T, C, a, d, v, w) KT_CHECK_AT(__COUNTER__, T, C, KT_PARENTHESIZE(v, w), a, d)
+#define KT_TWO_VALUES_2(T, C, a, b, d, v, w) KT_CHECK_AT(__COUNTER__, T, C, KT_PARENTHESIZE(v, w), a, b, d)
+#define KT_TWO_VALUES_3(T, C, a, b, c, d, v, w) KT_CHECK_AT(__COUNTER__, T, C, KT_PARENTHESIZE(v, w), a, b, c, d)
+#define KT_TWO_VALUES_4(T, C, a, b, c, e, d, v, w) KT_CHECK_AT(__COUNTER__, T, C, KT_PARENTHESIZE(v, w), a, b, c, e, d)
+#define KT_THREE_VALUES_1(T, C, a, d, v, w, x) KT_CHECK_AT(__COUNTER__, T, C, KT_PARENTHESIZE(v, w, x), a, d)
+#define KT_THREE_VALUES_2(T, C, a, b, d, v, w, x) KT_CHECK_AT(__COUNTER__, T, C, KT_PARENTHESIZE(v, w, x), a, b, d)
+#define KT_THREE_VALUES_3(T, C, a, b, c, d, v, w, x) KT_CHECK_AT(__COUNTER__, T, C, KT_PARENTHESIZE(v, w, x), a, b, c, d)
+#define KT_THREE_VALUES_4(T, C, a, b, c, e, d, v, w, x) KT_CHECK_AT(__COUNTER__, T, C, KT_PARENTHESIZE(v, w, x), a, b, c, e, d)
+
+#define KT_ONE_VALUE(T, C, ...)                                                        \
+    KT_EXPAND(KT_PICK(__VA_ARGS__, KT_TOO_MANY, KT_TOO_MANY, KT_ONE_VALUE_4, KT_ONE_VALUE_3, \
+                      KT_ONE_VALUE_2, KT_ONE_VALUE_1, KT_TOO_FEW, KT_TOO_FEW)(T, C, __VA_ARGS__))
+#define KT_TWO_VALUES(T, C, ...)                                                       \
+    KT_EXPAND(KT_PICK(__VA_ARGS__, KT_TOO_MANY, KT_TWO_VALUES_4, KT_TWO_VALUES_3, KT_TWO_VALUES_2, \
+                      KT_TWO_VALUES_1, KT_TOO_FEW, KT_TOO_FEW, KT_TOO_FEW)(T, C, __VA_ARGS__))
+#define KT_THREE_VALUES(T, C, ...)                                                     \
+    KT_EXPAND(KT_PICK(__VA_ARGS__, KT_THREE_VALUES_4, KT_THREE_VALUES_3, KT_THREE_VALUES_2, \
+                      KT_THREE_VALUES_1, KT_TOO_FEW, KT_TOO_FEW, KT_TOO_FEW, KT_TOO_FEW)(T, C, __VA_ARGS__))
+
+#define KT_CRITERIA_TRUE(...) KT_ONE_VALUE(::kt::CriteriaType::IS_TRUE, checkTrue, __VA_ARGS__)
+#define KT_CRITERIA_FALSE(...) KT_ONE_VALUE(::kt::CriteriaType::IS_FALSE, checkFalse, __VA_ARGS__)
+#define KT_CRITERIA_EQUAL(...) KT_TWO_VALUES(::kt::CriteriaType::IS_EQUAL, checkEqual, __VA_ARGS__)
+#define KT_CRITERIA_NOT_EQUAL(...) KT_TWO_VALUES(::kt::CriteriaType::IS_NOT_EQUAL, checkNotEqual, __VA_ARGS__)
+#define KT_CRITERIA_LARGER_THAN(...) KT_TWO_VALUES(::kt::CriteriaType::IS_LARGER_THAN, checkLargerThan, __VA_ARGS__)
+#define KT_CRITERIA_SMALLER_THAN(...) KT_TWO_VALUES(::kt::CriteriaType::IS_SMALLER_THAN, checkSmallerThan, __VA_ARGS__)
+#define KT_CRITERIA_NO_LESS_THAN(...) KT_TWO_VALUES(::kt::CriteriaType::IS_NO_LESS_THAN, checkNoLessThan, __VA_ARGS__)
+#define KT_CRITERIA_NO_MORE_THAN(...) KT_TWO_VALUES(::kt::CriteriaType::IS_NO_MORE_THAN, checkNoMoreThan, __VA_ARGS__)
+#define KT_CRITERIA_IN_OPEN_RANGE(...) KT_THREE_VALUES(::kt::CriteriaType::IN_OPEN_RANGE, checkInOpenRange, __VA_ARGS__)
+#define KT_CRITERIA_IN_CLOSED_RANGE(...) KT_THREE_VALUES(::kt::CriteriaType::IN_CLOSED_RANGE, checkInClosedRange, __VA_ARGS__)
+#define KT_CRITERIA_IN_HALF_OPEN_RANGE(...) KT_THREE_VALUES(::kt::CriteriaType::IN_HALF_OPEN_RANGE, checkInHalfOpenRange, __VA_ARGS__)
+#define KT_CRITERIA_IN_HALF_CLOSED_RANGE(...) KT_THREE_VALUES(::kt::CriteriaType::IN_HALF_CLOSED_RANGE, checkInHalfClosedRange, __VA_ARGS__)
+#define KT_CRITERIA_NEAR(...) KT_THREE_VALUES(::kt::CriteriaType::IS_NEAR, checkNear, __VA_ARGS__)
+#define KT_CRITERIA_STRICTLY_NEAR(...) KT_THREE_VALUES(::kt::CriteriaType::IS_STRICTLY_NEAR, checkStrictlyNear, __VA_ARGS__)
