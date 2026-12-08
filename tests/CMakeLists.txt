@@ -65,3 +65,5 @@ function(kiotty_add_compile_check NAME EXPECTATION)
 endfunction()
 
 add_subdirectory(unit)
+
+add_subdirectory(system)

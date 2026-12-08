@@ -33,7 +33,7 @@ function Get-BuildDirectory([string]$Name) {
 function Get-CheckNames([string]$BuildDirectory) {
     $listing = & (Join-Path $CMakeBin 'ctest.exe') --test-dir $BuildDirectory -N
     $names = @($listing | Select-String -Pattern 'Test\s+#\d+:\s+(\S+)' | ForEach-Object { $_.Matches[0].Groups[1].Value })
-    return @($names | Where-Object { -not $_.StartsWith('compile_') })
+    return @($names | Where-Object { -not $_.StartsWith('compile_') -and -not $_.StartsWith('ST-') })
 }
 
 function Build-Mingw {
