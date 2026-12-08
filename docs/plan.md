@@ -3,7 +3,7 @@
 - 근거 문서: [requirement.md](requirement.md)
 - 개발 절차: `ks` (kiotty-spec) 12단계. 사양 DB는 `.kiotty/spec.kisp`
 - 작성일: 2026-12-07 (4차 개정: 접두사 치환 방식과 배포 스크립트 확정, exp04 반영)
-- 상태: 초안. `ks`에는 아직 항목을 등록하지 않았다. 공통 수칙 75개를 받아 두었고 편입은 사용자 확정을 기다린다 (7.6절).
+- 상태: 0.1.0 릴리스 (2026-12-08, tag `v0.1.0`). Step 1~9 확정, Step 10~12는 하지 않는다 (사용자 결정). 사양의 원본은 `ks` DB이고, 이 문서는 계획 당시의 기록이다.
 
 이 문서의 item은 `ks`의 Kind(CR, REQ, RULE/PRULE, UI, DSN, UT, MS, ST, E2E)에 맞춰 쪼갰다.
 ID는 문서 안에서 서로 가리키기 위한 임시 번호다. `ks item add`에 `--id`로 넘기거나 발급받은 ID로 바꿔 쓴다.
@@ -609,7 +609,10 @@ CP-0007에 아래 7개를 등록했다. 뷰어는 CR-004를 다시 시작할 때
    - MS-06 끝: JNI 브리지(DSN-12)와 `android/`(`:kiotty`, `:check`, Gradle wrapper). UT-32·33이 실기(SM-X710 arm64)와 로컬 JVM(호스트 DLL)에서 통과 (UTR-032, 033). R6 해소: 같은 CMakeLists를 MinGW와 JDK `include`로 빌드한 DLL을 `java.library.path`로 넘긴다. 실기에서 러너 위치 어긋남 결함을 찾아 고쳤다 (DSN-13).
    - MS-07 끝: `tools/export_header.sh`·`.ps1`(DSN-16)과 자체 검증 `tests/export_check.ps1`. UT-34·35 통과, UT-30을 실제 스크립트 출력으로 다시 확인 (UTR-034~036). README에 버전 0.1.0과 사용법·제약, 헤더 머리에 작성 요령(REQ-037)과 "왜" 주석(RULE-041 해제)을 넣었다. 작성 요령 예제는 `tests/guide_example_check.cpp`가 컴파일·실행하며, 이 예제로 익명 namespace 환경 타입의 clang 경고를 찾아 고쳤다 (DSN-03).
    - 모든 설계(15)와 유닛 테스트(35)가 구현 완료, UTR 36개 모두 PASS.
-2. 사용자: CP-0008 확정 (`ks checkpoint complete --actor user`). 릴리스 tag `v0.1.0`은 커밋 뒤 사용자가 붙인다.
+2. CP-0008 확정.
 3. CP-0009~0013 (CR-007, CR-008): 뷰어 범위 제외(REQ-025~029, UI-500~504 삭제), 설계를 네 가지 뷰로 정리(DSN-18~26 추가, 의존 방향 정리), 기존 UT를 프로세스 뷰에 연결.
-4. CP-0014 (Step 7): 자체 검증을 `tests/unit/`으로 옮기고 GitHub Actions(Linux GCC·clang, macOS clang)를 더했다. 전체 빌드로 다시 확인하고 설계를 구현 완료로 바꾼다.
-5. Step 8: 기능 요구사항 30개마다 ST 하나. 배치 뷰(DSN-23~26) 형태로 빌드한 샘플 프로그램을 `tests/system/`의 드라이버가 밖에서 판정한다. 이미 밖에서 보는 검사(컴파일 실패 검사, export 검사, Gradle 브리지 테스트)는 ST가 그대로 가리킨다.
+4. CP-0014 (Step 7): 자체 검증을 `tests/unit/`으로 옮기고 GitHub Actions(Linux GCC·clang, macOS clang)를 더했다. macOS에서 두 문제를 찾아 고쳤다: Apple clang의 `_FORTIFY_SOURCE` 재정의, Mach-O ASan이 슬롯 섹션에 넣는 redzone(헤더에서 `no_sanitize("address")`). 설계 24개와 UT 35개 구현 완료 (UTR-037).
+5. CP-0015 (Step 8): 기능 요구사항 30개마다 ST 하나 (ST-01~30). 배치 뷰(DSN-23~26) 형태로 빌드한 샘플을 밖에서 판정한다.
+6. CP-0016 (Step 9): `tests/system/`(샘플 5개, `run_case.cmake`, `event_dump`, 케이스 35개)과 `android/sample` + `tests/system/android/judge.ps1`. CTest 69(유닛 34 + 시스템 35)가 MinGW·MSVC·Linux GCC·Linux clang·macOS clang에서 통과, Android는 기기(SM-X710)와 로컬 JVM에서 통과. ST 30개 모두 PASS (STR-001~031). CR-009로 REQ-010 인수 조건의 값 표기(`%.17g`)를 실제 기록에 맞췄다.
+7. 릴리스: tag `v0.1.0` (커밋 f351e1c). CP-0017에서 반영이 끝난 CR-001~003, 005~009를 완료로 닫았다. CR-004(뷰어)는 거부이고, 다시 시작할 때 `docs/viewer_backlog.md`에서 새 CR로 받는다.
+8. 하지 않는 것: Step 10 코드 검사, Step 11~12 E2E (사용자 결정).

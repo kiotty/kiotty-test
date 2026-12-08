@@ -21,6 +21,7 @@ checkpoint	O	13	12	5	done	1796706720	기존 UT를 프로세스 뷰에 연결 (CR
 checkpoint	O	14	13	7	done	1796706882	tests/unit 이동과 CI (CR-008)
 checkpoint	O	15	14	8	done	1796707912	시스템 테스트 계획 (CR-008)
 checkpoint	O	16	15	9	done	1796711342	시스템 테스트 실행
+checkpoint	O	17	16	9	running	1796713593	반영 끝난 CR 닫기
 TABLE	item	O/X	key	id
 item	O	00215c83	UI-501
 item	O	004df3a7	DSN-15
@@ -782,6 +783,7 @@ tag	O	24a8c20d	구현 상태	8	구현 완료
 tag	O	25f2c19d	결과	8	PASS
 tag	O	2722faab	출처	1	초기 요구
 tag	O	2722faab	상태	1	열림
+tag	O	2722faab	상태	17	완료
 tag	O	2722faab	진입 단계	1	Step 2
 tag	O	28756c4d	결과	16	PASS
 tag	O	28f55611	결과	8	PASS
@@ -816,6 +818,7 @@ tag	O	3975b327	구현 상태	6	미구현
 tag	O	3975b327	구현 상태	8	구현 완료
 tag	O	3b09767a	출처	1	초기 요구
 tag	O	3b09767a	상태	1	열림
+tag	O	3b09767a	상태	17	완료
 tag	O	3b09767a	진입 단계	1	Step 2
 tag	O	3b5c0da4	결과	8	PASS
 tag	O	3e2c7c6a	수칙 종류	2	테스트
@@ -898,6 +901,7 @@ tag	O	652a9289	구현 상태	14	구현 완료
 tag	O	654562d2	결과	8	PASS
 tag	O	656e654c	출처	1	초기 요구
 tag	O	656e654c	상태	1	열림
+tag	O	656e654c	상태	17	완료
 tag	O	656e654c	진입 단계	1	Step 2
 tag	O	65d1bd6c	인터페이스 종류	4	C 함수
 tag	O	65e7e176	구현 상태	6	미구현
@@ -906,10 +910,12 @@ tag	O	65f7d4ec	구현 상태	6	미구현
 tag	O	65f7d4ec	구현 상태	8	구현 완료
 tag	O	666deab4	출처	2	공통 수칙
 tag	O	666deab4	상태	2	열림
+tag	O	666deab4	상태	17	완료
 tag	O	666deab4	진입 단계	2	Step 2
 tag	O	67303d02	수칙 종류	2	아키텍처
 tag	O	67c3ca90	출처	9	사용자 피드백
 tag	O	67c3ca90	상태	9	열림
+tag	O	67c3ca90	상태	17	완료
 tag	O	67c3ca90	진입 단계	9	Step 4
 tag	O	67d40eb9	설계 종류	5	모듈
 tag	O	67d40eb9	구현 상태	5	미구현
@@ -977,6 +983,7 @@ tag	O	97a7b380	인터페이스 종류	4	C 타입
 tag	O	97c464fc	수칙 종류	3	코딩 제약
 tag	O	9843246e	출처	9	사용자 피드백
 tag	O	9843246e	상태	9	열림
+tag	O	9843246e	상태	17	완료
 tag	O	9843246e	진입 단계	9	Step 2
 tag	O	98c9b9a9	결과	16	PASS
 tag	O	9948f5de	수칙 종류	2	의존성
@@ -1053,6 +1060,7 @@ tag	O	c1e378ae	구현 상태	12	변경 필요
 tag	O	c1e378ae	구현 상태	14	구현 완료
 tag	O	c5b859ab	출처	1	초기 요구
 tag	O	c5b859ab	상태	1	열림
+tag	O	c5b859ab	상태	17	완료
 tag	O	c5b859ab	진입 단계	1	Step 2
 tag	O	c62d5f82	요구사항 종류	3	환경 요구사항
 tag	O	c641f0e1	수칙 종류	3	아키텍처
