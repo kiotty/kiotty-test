@@ -507,6 +507,9 @@ template <typename Environment> bool isSatisfied(uint32_t, uint32_t, uint32_t, u
 #define KT_SECTION __declspec(allocate("kt_meta$m"))
 #elif defined(_WIN32)
 #define KT_SECTION __attribute__((section("kt_meta$m"), used))
+#elif defined(__APPLE__) && defined(__clang__)
+// AddressSanitizer on Mach-O pads globals of named sections with redzones; walking the section would read them.
+#define KT_SECTION __attribute__((section("__DATA,kt_meta"), used, no_sanitize("address")))
 #elif defined(__APPLE__)
 #define KT_SECTION __attribute__((section("__DATA,kt_meta"), used))
 #else
