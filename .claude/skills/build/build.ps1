@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('mingw', 'msvc', 'android-arm64', 'android-armv7', 'android-gradle', 'export', 'all')]
+    [ValidateSet('mingw', 'msvc', 'android-arm64', 'android-armv7', 'android-gradle', 'system-android', 'export', 'all')]
     [string]$Toolchain = 'all',
     [switch]$NoRun,
     [switch]$Clean
@@ -156,6 +156,53 @@ function Build-AndroidGradle {
     }
 }
 
+# System tests of the Android forms (ST-22, 23, 24, 30): the :sample module is built like a user's module and its
+# JUnit results are judged by tests/system/android/judge.ps1. Two of its seven TESTs fail on purpose, so Gradle's
+# own exit code is not used. Without a device only the local JVM part runs.
+function Build-SystemAndroid {
+    Assert-Path (Join-Path $MingwBin 'g++.exe') 'MinGW g++'
+    $javaHome = if ($env:KIOTTY_GRADLE_JAVA_HOME) { $env:KIOTTY_GRADLE_JAVA_HOME } else { $StudioJava }
+    Assert-Path (Join-Path $javaHome 'bin\java.exe') 'Java for Gradle'
+    $hostDirectory = Join-Path $Root 'build\android-host'
+    $hostBuild = Get-BuildDirectory 'android-sample-host-build'
+    $jniInclude = (Find-JniInclude) -replace '\\', '/'
+    $hasDevice = (Test-Path $Adb) -and (@(& $Adb devices | Select-String -Pattern '\tdevice$').Count -gt 0)
+    $savedPath = $env:PATH
+    $savedJava = $env:JAVA_HOME
+    $savedAndroid = $env:ANDROID_HOME
+    $env:PATH = "$MingwBin;$CMakeBin;$env:PATH"
+    $env:JAVA_HOME = $javaHome
+    $env:ANDROID_HOME = $SdkRoot
+    try {
+        Invoke-Native 'sample host JNI configure' { cmake -S (Join-Path $Root 'android\sample\src\main\cpp') -B $hostBuild -G Ninja -DCMAKE_CXX_COMPILER=g++ -DCMAKE_BUILD_TYPE=Release "-DKIOTTY_JNI_INCLUDE_DIRECTORY=$jniInclude" "-DCMAKE_RUNTIME_OUTPUT_DIRECTORY=$hostDirectory" "-DCMAKE_LIBRARY_OUTPUT_DIRECTORY=$hostDirectory" }
+        Invoke-Native 'sample host JNI build' { cmake --build $hostBuild }
+        if ($NoRun) { return }
+        $results = Join-Path $Root 'android\sample\build'
+        foreach ($directory in @('test-results', 'outputs\androidTest-results')) {
+            $path = Join-Path $results $directory
+            if (Test-Path $path) { Remove-Item -Recurse -Force $path }
+        }
+        $tasks = @(':sample:testDebugUnitTest')
+        if ($hasDevice) { $tasks += ':sample:connectedDebugAndroidTest' }
+        Push-Location (Join-Path $Root 'android')
+        try {
+            & .\gradlew.bat --offline --continue "-Pkiotty.hostLibraryDirectory=$hostDirectory" @tasks
+        } finally {
+            Pop-Location
+        }
+        $judge = Join-Path $Root 'tests\system\android\judge.ps1'
+        if ($hasDevice) {
+            Invoke-Native 'android system checks' { powershell -NoProfile -ExecutionPolicy Bypass -File $judge -Root $Root -WithDevice }
+        } else {
+            Invoke-Native 'android system checks' { powershell -NoProfile -ExecutionPolicy Bypass -File $judge -Root $Root }
+        }
+    } finally {
+        $env:PATH = $savedPath
+        $env:JAVA_HOME = $savedJava
+        $env:ANDROID_HOME = $savedAndroid
+    }
+}
+
 function Build-Export {
     $workDirectory = Get-BuildDirectory 'export-check'
     Invoke-Native 'export check' { powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Root 'tests\unit\export_check.ps1') -Root $Root -WorkDirectory $workDirectory -MingwBin $MingwBin }
@@ -164,7 +211,7 @@ function Build-Export {
 Assert-Path (Join-Path $CMakeBin 'cmake.exe') 'CMake'
 Assert-Path (Join-Path $CMakeBin 'ninja.exe') 'Ninja'
 
-$selected = if ($Toolchain -eq 'all') { @('mingw', 'msvc', 'android-arm64', 'android-armv7', 'android-gradle', 'export') } else { @($Toolchain) }
+$selected = if ($Toolchain -eq 'all') { @('mingw', 'msvc', 'android-arm64', 'android-armv7', 'android-gradle', 'system-android', 'export') } else { @($Toolchain) }
 foreach ($name in $selected) {
     Write-Host "=== $name"
     switch ($name) {
@@ -173,6 +220,7 @@ foreach ($name in $selected) {
         'android-arm64' { Build-Android 'android-arm64' 'arm64-v8a' 'aarch64' }
         'android-armv7' { Build-Android 'android-armv7' 'armeabi-v7a' 'arm' }
         'android-gradle' { Build-AndroidGradle }
+        'system-android' { Build-SystemAndroid }
         'export' { Build-Export }
     }
 }

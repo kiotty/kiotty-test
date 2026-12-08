@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 rootProject.name = "kiotty-test-android"
 include(":kiotty")
 include(":check")
+include(":sample")

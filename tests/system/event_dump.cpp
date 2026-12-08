@@ -328,13 +328,15 @@ int dump(const std::vector<unsigned char>& bytes) {
 
 // Every byte of the file header and the first records, and around every later record boundary: inside the
 // record header, at the body start and just before the next record. Cutting at every byte is quadratic.
+constexpr size_t DELTAS[]{0, 1, 4, 7, 8, 9, 12, 16, 24};
+
 std::set<size_t> choosePositions(const Reader& whole, size_t size) {
     std::set<size_t> positions;
     for (size_t position = 0; position <= size && position < 256; ++position) {
         positions.insert(position);
     }
     for (const size_t boundary : whole.boundaries()) {
-        for (const size_t delta : {0, 1, 4, 7, 8, 9, 12, 16, 24}) {
+        for (const size_t delta : DELTAS) {
             if (boundary + delta <= size) {
                 positions.insert(boundary + delta);
             }
