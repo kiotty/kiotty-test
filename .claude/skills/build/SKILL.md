@@ -12,7 +12,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .claude\skills\build\build.p
 ```
 
 - `-Toolchain mingw|msvc|android-arm64|android-armv7|android-gradle|export|all` (default `all`)
-- `export` runs `tests/export_check.ps1`: both `tools/export_header` scripts in temporary git repositories (failure cases, byte equality of six outputs) and links an exported `ACME_` header with the original using MinGW.
+- `export` runs `tests/unit/export_check.ps1`: both `tools/export_header` scripts in temporary git repositories (failure cases, byte equality of six outputs) and links an exported `ACME_` header with the original using MinGW.
 - `android-gradle` builds the host JNI DLL of `android/check` with MinGW into `build/android-host`, then runs Gradle `:check:testDebugUnitTest` (local JVM, host DLL) and `:check:connectedDebugAndroidTest` (device). `-NoRun` skips the device part. It prints one line per JUnit result file.
 - `-NoRun` builds only. `-Clean` deletes `build/<toolchain>` first.
 - Output goes to `build/<toolchain>/`. Each check program prints `<name>: N passed, M failed` and exits non-zero on failure.
@@ -32,7 +32,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .claude\skills\build\build.p
 
 CMake and Ninja are not on PATH on this PC. Do not call `cmake` directly; use the script, or prepend the CMake directory to PATH.
 
-## Build settings (tests/CMakeLists.txt)
+## Build settings (tests/CMakeLists.txt, shared by every check directory)
 
 - Release (`-O2`/`/O2`) with section garbage collection: `-ffunction-sections -fdata-sections -Wl,--gc-sections`, MSVC `/OPT:REF /OPT:ICF`. Metadata collection must survive this.
 - RULE-023 flags. MSVC `/W4 /WX /GR- /EHs-c-`.
@@ -45,4 +45,4 @@ CMake and Ninja are not on PATH on this PC. Do not call `cmake` directly; use th
 
 ## Adding a check program
 
-Add `kiotty_add_check(<name> <sources>)` to `tests/CMakeLists.txt`. Use `tests/check.hpp` for assertions, not kiotty-test itself.
+Add `kiotty_add_check(<name> SOURCES <sources>)` to `tests/unit/CMakeLists.txt`. Use `tests/unit/check.hpp` for assertions, not kiotty-test itself.

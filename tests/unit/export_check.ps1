@@ -121,11 +121,11 @@ $linkDirectory = Join-Path $WorkDirectory 'link'
 New-Item -ItemType Directory -Force $linkDirectory | Out-Null
 Copy-Item $outputs[0] (Join-Path $linkDirectory 'acme_test.hpp')
 $program = Join-Path $WorkDirectory 'prefix_link_check.exe'
-$sources = @('prefix_check.cpp', 'prefix_kt_tests.cpp', 'prefix_acme_tests.cpp') | ForEach-Object { Join-Path $Root "tests\$_" }
+$sources = @('prefix_check.cpp', 'prefix_kt_tests.cpp', 'prefix_acme_tests.cpp') | ForEach-Object { Join-Path $Root "tests\unit\$_" }
 $compiler = Join-Path $MingwBin 'g++.exe'
 $compileArguments = @('-std=c++17', '-O2', '-Wall', '-Wextra', '-Werror', '-Wconversion', '-Wshadow', '-fno-exceptions', '-fno-rtti', '-static',
     '-ffunction-sections', '-fdata-sections', '-Wl,--gc-sections',
-    "-I$(Join-Path $Root 'include')", "-I$(Join-Path $Root 'tests')", "-I$linkDirectory", '-o', $program) + $sources
+    "-I$(Join-Path $Root 'include')", "-I$(Join-Path $Root 'tests\unit')", "-I$linkDirectory", '-o', $program) + $sources
 $savedPath = $env:PATH
 $env:PATH = "$MingwBin;$env:PATH"
 try {

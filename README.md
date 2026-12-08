@@ -92,7 +92,7 @@ tools/export_header.ps1 -Prefix acme -Output acme_test.hpp
 
 ## 자체 검증
 
-라이브러리는 kiotty-test 자신이 아닌 `tests/check.hpp`로 검증한다. 이 PC의 빌드 절차는 `.claude/skills/build/SKILL.md`에 있다.
+라이브러리는 kiotty-test 자신이 아닌 `tests/unit/check.hpp`로 검증한다. 이 PC의 빌드 절차는 `.claude/skills/build/SKILL.md`에 있다.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .claude\skills\build\build.ps1 -Toolchain all

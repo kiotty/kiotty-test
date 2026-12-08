@@ -103,7 +103,7 @@ function Build-Android([string]$Name, [string]$Abi, [string]$Architecture) {
         Invoke-Native 'adb push runtime' { & $Adb push (Find-AsanRuntime $Architecture) "$target/" | Out-Null }
         $failed = @()
         foreach ($check in (Get-CheckNames $directory)) {
-            Invoke-Native "adb push $check" { & $Adb push (Join-Path $directory "tests\$check") "$target/" | Out-Null }
+            Invoke-Native "adb push $check" { & $Adb push (Join-Path $directory "tests\unit\$check") "$target/" | Out-Null }
             & $Adb shell "cd $target && chmod 755 $check && LD_LIBRARY_PATH=. ./$check"
             if ($LASTEXITCODE -ne 0) { $failed += $check }
         }
@@ -158,7 +158,7 @@ function Build-AndroidGradle {
 
 function Build-Export {
     $workDirectory = Get-BuildDirectory 'export-check'
-    Invoke-Native 'export check' { powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Root 'tests\export_check.ps1') -Root $Root -WorkDirectory $workDirectory -MingwBin $MingwBin }
+    Invoke-Native 'export check' { powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Root 'tests\unit\export_check.ps1') -Root $Root -WorkDirectory $workDirectory -MingwBin $MingwBin }
 }
 
 Assert-Path (Join-Path $CMakeBin 'cmake.exe') 'CMake'
