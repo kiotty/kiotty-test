@@ -11,9 +11,11 @@ Run from the repository root in PowerShell:
 powershell -NoProfile -ExecutionPolicy Bypass -File .claude\skills\build\build.ps1 -Toolchain all
 ```
 
-- `-Toolchain mingw|msvc|android-arm64|android-armv7|android-gradle|export|all` (default `all`)
+- `-Toolchain mingw|msvc|android-arm64|android-armv7|android-gradle|system-android|export|all` (default `all`)
+- `mingw` and `msvc` run every CTest entry: unit checks (`tests/unit`) and system cases (`tests/system`, names `ST-xx-...`). Android device runs push only the unit check programs.
 - `export` runs `tests/unit/export_check.ps1`: both `tools/export_header` scripts in temporary git repositories (failure cases, byte equality of six outputs) and links an exported `ACME_` header with the original using MinGW.
 - `android-gradle` builds the host JNI DLL of `android/check` with MinGW into `build/android-host`, then runs Gradle `:check:testDebugUnitTest` (local JVM, host DLL) and `:check:connectedDebugAndroidTest` (device). `-NoRun` skips the device part. It prints one line per JUnit result file.
+- `system-android` builds the host DLL of `android/sample` into `build/android-host`, runs Gradle `:sample:testDebugUnitTest` and, when `adb devices` lists a device, `:sample:connectedDebugAndroidTest` with `--continue` (two of the seven sample TESTs fail on purpose), then judges the JUnit XML with `tests/system/android/judge.ps1` (ST-22, 23, 24, 30). Without a device it prints `SKIPPED (no device)` for ST-22/23.
 - `-NoRun` builds only. `-Clean` deletes `build/<toolchain>` first.
 - Output goes to `build/<toolchain>/`. Each check program prints `<name>: N passed, M failed` and exits non-zero on failure.
 
@@ -41,8 +43,12 @@ CMake and Ninja are not on PATH on this PC. Do not call `cmake` directly; use th
 
 ## Not covered here
 
-- Linux GCC and macOS are supported targets but have no build environment on this PC (risk R2).
+- Linux (GCC, clang) and macOS (clang) have no build environment on this PC. GitHub Actions (`.github/workflows/checks.yml`) builds and runs the same CTest entries there.
 
 ## Adding a check program
 
 Add `kiotty_add_check(<name> SOURCES <sources>)` to `tests/unit/CMakeLists.txt`. Use `tests/unit/check.hpp` for assertions, not kiotty-test itself.
+
+## Adding a system case
+
+Write `tests/system/cases/<name>.cmake` (variables are described at the top of `tests/system/run_case.cmake`) and register it with `kiotty_add_system_case(<name> <sample>)` in `tests/system/CMakeLists.txt`. Samples use only the public header; judge only exit code, stdout, stderr and the test file read by `event_dump`.
