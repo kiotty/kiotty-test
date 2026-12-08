@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiotty-Test 뷰어 목업 (UI-700~705)</title>
+<style>
+  :root {
+    --gray: #9aa0a6; --black: #1f2328; --red: #d1242f; --blue: #0969da;
+    --line: #d0d7de; --bg: #f6f8fa; --panel: #ffffff; --flash: #fff3b0;
+    --side: 260px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font: 14px/1.45 "Segoe UI", "Malgun Gothic", system-ui, sans-serif; color: var(--black); background: var(--bg); }
+  button { font: inherit; cursor: pointer; }
+  .app { display: grid; grid-template-rows: auto 1fr; height: 100%; }
+
+  /* 상단 막대 */
+  .topbar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #24292f; color: #fff; }
+  .topbar .menu { display: none; background: none; border: 0; color: #fff; font-size: 20px; }
+  .topbar .open { background: #2da44e; color: #fff; border: 0; border-radius: 6px; padding: 5px 12px; }
+  .topbar .path { font-family: Consolas, monospace; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .topbar .lang { background: none; border: 1px solid #57606a; color: #fff; border-radius: 6px; padding: 3px 8px; }
+
+  .main { display: grid; grid-template-columns: var(--side) 1fr; min-height: 0; }
+
+  /* 파일 목록 (UI-701) */
+  .side { background: var(--panel); border-right: 1px solid var(--line); overflow: auto; }
+  .side h2 { font-size: 12px; text-transform: uppercase; color: #57606a; margin: 12px 12px 6px; }
+  .file { display: grid; grid-template-columns: 14px 1fr; gap: 2px 8px; padding: 7px 12px; cursor: pointer; border-left: 3px solid transparent; }
+  .file:hover { background: #f3f4f6; }
+  .file.active { background: #ddf4ff; border-left-color: var(--blue); }
+  .file .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; }
+  .file .name { font-weight: 600; word-break: break-all; }
+  .file .time { grid-column: 2; font-size: 12px; color: #57606a; }
+  .dot.s-gray { background: var(--gray); } .dot.s-black { background: var(--black); }
+  .dot.s-red { background: var(--red); } .dot.s-blue { background: var(--blue); }
+  .side .empty { padding: 12px; color: #57606a; }
+  .side .sim { margin: 16px 12px; padding: 10px; border: 1px dashed var(--line); border-radius: 6px; font-size: 12px; color: #57606a; }
+  .side .sim button { display: block; width: 100%; margin-top: 6px; padding: 4px; border: 1px solid var(--line); background: #fff; border-radius: 4px; }
+
+  /* 탭 영역 (UI-702) */
+  .content { display: grid; grid-template-rows: auto 1fr; min-width: 0; min-height: 0; }
+  .tabs { display: flex; overflow-x: auto; background: #eaeef2; border-bottom: 1px solid var(--line); }
+  .tab { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-right: 1px solid var(--line); cursor: pointer; white-space: nowrap; color: #57606a; }
+  .tab.active { background: var(--panel); color: var(--black); font-weight: 600; }
+  .tab .x { border: 0; background: none; color: #57606a; padding: 0 2px; }
+  .tab .live { color: var(--black); animation: blink 1s infinite; }
+  .tab .err { color: var(--red); font-weight: 700; }
+  .tab.gone .tname { text-decoration: line-through; }
+  @keyframes blink { 50% { opacity: .15; } }
+  .body { overflow: auto; background: var(--panel); padding: 12px 16px; min-height: 0; }
+
+  /* 검색 · 태그 (UI-704) */
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .filters input { flex: 1 1 240px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; font-family: Consolas, monospace; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+  .tagbtn { border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 2px 10px; font-size: 12px; }
+  .tagbtn.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .tags .clear { border: 0; background: none; color: var(--blue); font-size: 12px; }
+  .count { font-size: 12px; color: #57606a; }
+
+  /* 요약 줄 · 띠 (UI-703, 705) */
+  .summary { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; padding: 6px 0 10px; border-bottom: 1px solid var(--line); margin-bottom: 8px; font-size: 13px; }
+  .summary b { font-weight: 600; }
+  .summary .follow { margin-left: auto; font-size: 12px; }
+  .banner { padding: 8px 12px; border-radius: 6px; margin-bottom: 10px; background: #fff8c5; border: 1px solid #d4a72c; }
+
+  /* 테스트 표 (UI-703) */
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th { text-align: left; font-size: 12px; color: #57606a; border-bottom: 2px solid var(--line); padding: 6px; position: sticky; top: -12px; background: var(--panel); }
+  td { vertical-align: top; border-bottom: 1px solid var(--line); padding: 6px; word-break: break-word; }
+  col.c-id { width: 16%; } col.c-sum { width: 18%; } col.c-pre { width: 18%; } col.c-step { width: 24%; } col.c-cri { width: 24%; }
+  .tid { font-family: Consolas, monospace; font-weight: 600; }
+  .post { display: inline-block; font-size: 11px; font-weight: 400; padding: 0 5px; border: 1px solid currentColor; border-radius: 8px; margin-left: 4px; }
+  .ln { display: block; padding: 1px 0; }
+  .ln .sym { display: inline-block; width: 1.2em; }
+  .s-gray { color: var(--gray); } .s-black { color: var(--black); }
+  .s-red { color: var(--red); } .s-blue { color: var(--blue); }
+  .val { display: block; margin-left: 1.2em; font-size: 12px; font-family: Consolas, monospace; }
+  .flash { animation: flash 1.5s ease-out; }
+  @keyframes flash { from { background: var(--flash); } to { background: transparent; } }
+  .none { color: var(--gray); }
+
+  /* 안내 판 (UI-705) */
+  .notice { max-width: 460px; margin: 60px auto; text-align: center; color: #57606a; }
+  .notice .icon { font-size: 40px; }
+  .notice h3 { color: var(--black); margin: 8px 0 4px; }
+
+  .note { font-size: 12px; color: #57606a; margin-top: 18px; border-top: 1px dashed var(--line); padding-top: 8px; }
+  .scrim { display: none; }
+
+  /* 좁은 폭: 서랍 + 카드 */
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; }
+    .topbar .menu { display: block; }
+    .side { position: fixed; top: 0; bottom: 0; left: 0; width: min(80vw, 300px); z-index: 20; transform: translateX(-100%); transition: transform .2s; box-shadow: 2px 0 12px rgba(0,0,0,.2); }
+    .app.drawer .side { transform: none; }
+    .app.drawer .scrim { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.3); z-index: 10; }
+    table, tbody, tr, td { display: block; width: 100%; }
+    colgroup, thead { display: none; }
+    tr { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 10px; padding: 4px 8px; }
+    td { border: 0; padding: 4px 0; }
+    td::before { content: attr(data-label); display: block; font-size: 11px; color: #57606a; text-transform: uppercase; }
+    td.idcell::before { display: none; }
+    .summary .follow { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <button class="menu" id="menu" aria-label="files">☰</button>
+    <button class="open" id="open" data-k="open"></button>
+    <span class="path" id="path"></span>
+    <button class="lang" id="lang">EN</button>
+  </header>
+  <div class="main">
+    <aside class="side" id="side"></aside>
+    <div class="scrim" id="scrim"></div>
+    <section class="content">
+      <nav class="tabs" id="tabs"></nav>
+      <div class="body" id="body"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+// ---------- 화면 문장 (RULE-073: Key → 언어별 값) ----------
+const I18N = {
+  ko: {
+    open: "디렉토리 열기", files: "테스트 파일", noDir: "디렉토리를 여세요.", noFiles: "테스트 파일이 없습니다.",
+    search: "ID 또는 요약 (*, ?)", clearTags: "모두 해제", noSuite: "Suite 없음", shown: "{m} / {n} 개 표시",
+    total: "전체", passed: "성공", failed: "실패", running: "진행 중", notRun: "미실행", started: "시작",
+    follow: "따라가기", post: "후행",
+    hId: "ID", hSum: "요약", hPre: "선행조건", hStep: "과정", hCri: "통과조건",
+    expected: "기대", actual: "실제", range: "범위",
+    noTab: "왼쪽 목록에서 테스트 파일을 여세요.",
+    errCorrupt: "파일이 손상되었습니다 (offset {o})", errGone: "파일이 없어졌습니다. 마지막으로 읽은 내용입니다.",
+    errVersion: "형식 버전 {v}은 지원하지 않습니다", errTitle: "이 파일을 읽을 수 없습니다",
+    sim: "목업 시뮬레이션", simDelete: "app_check.ktf 지우기", simReset: "처음으로",
+    note: "목업입니다. 데이터는 가짜이며 app_check.ktf는 활성 탭일 때만 진행됩니다 (REQ-043)."
+  },
+  en: {
+    open: "Open directory", files: "Test files", noDir: "Open a directory.", noFiles: "No test files.",
+    search: "ID or summary (*, ?)", clearTags: "Clear", noSuite: "No suites", shown: "{m} / {n} shown",
+    total: "Total", passed: "Passed", failed: "Failed", running: "Running", notRun: "Not run", started: "Started",
+    follow: "Follow", post: "post",
+    hId: "ID", hSum: "Summary", hPre: "Pre conditions", hStep: "Steps", hCri: "Criteria",
+    expected: "expected", actual: "actual", range: "range",
+    noTab: "Open a test file from the list.",
+    errCorrupt: "The file is corrupted (offset {o})", errGone: "The file is gone. Showing the last content read.",
+    errVersion: "Format version {v} is not supported", errTitle: "This file cannot be read",
+    sim: "Mockup simulation", simDelete: "Delete app_check.ktf", simReset: "Reset",
+    note: "Mockup with fake data. app_check.ktf advances only while its tab is active (REQ-043)."
+  }
+};
+let lang = "ko";
+const t = (k, a = {}) => I18N[lang][k].replace(/\{(\w+)\}/g, (_, x) => a[x]);
+
+// ---------- 가짜 데이터 ----------
+// 상태: todo(회색) doing(검정) fail(빨강) ok(파랑)
+function T(id, summary, suites, pre, steps, cri, opt = {}) {
+  return { id, summary, suites, post: !!opt.post, state: opt.state || "todo",
+    pre: pre.map(p => ({ target: p, state: opt.state ? "ok" : "todo" })),
+    steps: steps.map(s => ({ no: s[0], desc: s[1], state: "todo" })),
+    cri: cri.map(c => ({ no: c[0], desc: c[1], state: "todo", val: c[2] })) };
+}
+function finish(test, ok = true) {
+  test.state = ok ? "ok" : "fail";
+  test.pre.forEach(p => p.state = "ok");
+  test.steps.forEach(s => s.state = "ok");
+  test.cri.forEach(c => c.state = "ok");
+  return test;
+}
+function failAt(test, criNo, stepNo, val) {
+  finish(test, false);
+  const c = test.cri.find(c => c.no === criNo); c.state = "fail"; c.val = val;
+  const s = test.steps.find(s => s.no === stepNo); s.state = "fail";
+  return test;
+}
+
+function makeFiles() {
+  const app = [
+    T("APP_INIT", "앱을 초기화한다.", ["SMOKE", "CORE"], [],
+      [["1", "설정 파일을 읽는다."], ["2", "로거를 만든다."], ["2.1", "출력 위치를 정한다."]],
+      [["1", "설정이 읽혔다."], ["2", "로거가 있다."]]),
+    T("APP_LOAD_USER", "사용자 목록을 불러온다.", ["CORE"], ["APP_INIT"],
+      [["1", "DB에 연결한다."], ["2", "사용자를 읽는다."], ["2.1", "페이지마다 읽는다."], ["2.1.1", "다음 페이지가 없으면 멈춘다."]],
+      [["1", "사용자가 3명이다."], ["2", "첫 사용자의 이름이 admin이다."]]),
+    T("APP_SUM", "합계를 계산한다.", ["MATH"], [],
+      [["1", "1과 2를 더한다."], ["2", "결과에 1을 더한다."]],
+      [["1", "합이 4다."]]),
+    T("APP_RATIO", "비율이 범위 안에 있다.", ["MATH"], ["APP_SUM"],
+      [["1", "비율을 구한다."]],
+      [["1", "비율이 0.1 근처다."], ["2", "비율이 0과 1 사이다."]]),
+    T("APP_SAVE", "결과를 저장한다.", ["CORE", "IO"], ["APP_LOAD_USER", "APP_SUM"],
+      [["1", "임시 파일을 만든다."], ["2", "결과를 쓴다."]],
+      [["1", "파일 크기가 0보다 크다."]]),
+    T("APP_CLEANUP", "임시 파일을 지운다.", ["IO"], ["APP_SAVE"],
+      [["1", "임시 파일을 지운다."]], [["1", "임시 파일이 없다."]], { post: true }),
+  ];
+  // 실행 각본: 각 원소가 한 번의 갱신(덧붙은 레코드)
+  const script = [];
+  const run = (id, failSpec) => {
+    const k = () => app.find(x => x.id === id);
+    script.push(() => { const x = k(); x.state = "doing"; x.pre.forEach(p => p.state = "ok"); return [x.id]; });
+    const x0 = app.find(x => x.id === id);
+    x0.steps.forEach((s, i) => {
+      script.push(() => { const x = k(); x.steps[i].state = "doing"; return [x.id]; });
+      script.push(() => {
+        const x = k();
+        if (failSpec && failSpec.step === x.steps[i].no) {
+          x.steps[i].state = "fail";
+          const c = x.cri.find(c => c.no === failSpec.cri); c.state = "fail"; c.val = failSpec.val;
+        } else x.steps[i].state = "ok";
+        return [x.id];
+      });
+    });
+    script.push(() => {
+      const x = k();
+      x.cri.forEach(c => { if (c.state !== "fail") c.state = "ok"; });
+      x.state = x.cri.some(c => c.state === "fail") ? "fail" : "ok";
+      return [x.id];
+    });
+  };
+  run("APP_INIT");
+  run("APP_LOAD_USER");
+  run("APP_SUM", { step: "2", cri: "1", val: { kind: "eq", expected: "4", actual: "3" } });
+  run("APP_RATIO", { step: "1", cri: "1", val: { kind: "near", expected: "0.10000000000000001", delta: "0.01", actual: "0.5" } });
+  run("APP_SAVE");
+  run("APP_CLEANUP");
+
+  const io = [
+    finish(T("IO_OPEN", "파일을 연다.", ["IO"], [], [["1", "파일을 연다."]], [["1", "핸들이 유효하다."]])),
+    failAt(T("IO_READ", "4바이트를 읽는다.", ["IO"], ["IO_OPEN"], [["1", "4바이트를 읽는다."], ["1.1", "버퍼를 비운다."]],
+      [["1", "읽은 바이트 수가 4다."], ["2", "첫 바이트가 1~3 사이다."]]), "2", "1", { kind: "range", low: "1", high: "3", actual: "5" }),
+    T("IO_WRITE", "4바이트를 쓴다.", ["IO"], ["IO_READ"], [["1", "4바이트를 쓴다."]], [["1", "쓴 바이트 수가 4다."]]),
+  ];
+  io[2].pre[0].state = "fail";  // 선행조건 실패로 건너뜀
+  const pass = [
+    finish(T("NET_PING", "서버에 핑을 보낸다.", [], [], [["1", "핑을 보낸다."]], [["1", "응답이 왔다."]])),
+    finish(T("NET_ECHO", "에코를 받는다.", [], ["NET_PING"], [["1", "hello를 보낸다."]], [["1", "hello를 받았다."]])),
+  ];
+  const corrupt = [
+    finish(T("DB_OPEN", "DB를 연다.", ["DB"], [], [["1", "DB를 연다."]], [["1", "연결되었다."]])),
+    T("DB_QUERY", "질의한다.", ["DB"], ["DB_OPEN"], [["1", "질의한다."]], [["1", "행이 1개다."]], {}),
+  ];
+  corrupt[1].state = "doing"; corrupt[1].pre[0].state = "ok"; corrupt[1].steps[0].state = "doing";
+  return [
+    { name: "app_check.ktf", time: "14:02:11", started: "14:02:11", tests: app, script, ended: false },
+    { name: "corrupt_run.ktf", time: "13:40:02", started: "13:39:58", tests: corrupt, ended: false, error: { key: "errCorrupt", o: 1288 } },
+    { name: "io_check.ktf", time: "13:55:40", started: "13:55:39", tests: io, ended: true },
+    { name: "net_check.ktf", time: "12:10:05", started: "12:10:04", tests: pass, ended: true },
+    { name: "old_format.ktf", time: "09:01:00", tests: [], ended: true, fatal: { key: "errVersion", v: 2 } },
+  ];
+}
+
+// ---------- 상태 ----------
+let files, tabs, active, timer;
+const filters = {};  // 파일별 { q, tags:Set }
+let follow = true;
+let flashIds = new Set();
+
+function reset() {
+  files = makeFiles(); tabs = []; active = null; flashIds = new Set();
+  for (const k in filters) delete filters[k];
+  render();
+}
+
+function fileDot(f) {
+  if (f.fatal) return "gray";
+  if (f.tests.some(x => x.state === "fail")) return "red";
+  if (!f.ended) return "black";
+  return f.tests.length ? "blue" : "gray";
+}
+
+function openFile(name) {
+  if (!tabs.includes(name)) tabs.push(name);
+  active = name;
+  document.getElementById("app").classList.remove("drawer");
+  render();
+}
+function closeTab(name) {
+  tabs = tabs.filter(x => x !== name);
+  if (active === name) active = tabs[tabs.length - 1] || null;
+  render();
+}
+
+// 활성 탭만 감시: 활성 탭이 app_check.ktf이고 각본이 남았으면 진행
+function tick() {
+  const f = files.find(x => x.name === active);
+  if (!f || !f.script || f.gone) return;
+  if (!f.script.length) { if (!f.ended) { f.ended = true; render(); } return; }
+  const ids = f.script.shift()();
+  ids.forEach(i => flashIds.add(i));
+  f.time = new Date().toTimeString().slice(0, 8);
+  render();
+  flashIds.clear();
+}
+
+// ---------- 그리기 ----------
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const SYM = { todo: "○", doing: "▶", fail: "✕", ok: "✓" };
+const COLOR = { todo: "gray", doing: "black", fail: "red", ok: "blue" };
+
+function wildcard(p) {
+  const re = "^" + p.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$";
+  return new RegExp(re);
+}
+
+function renderSide() {
+  const side = document.getElementById("side");
+  let h = `<h2>${t("files")}</h2>`;
+  if (!files.length) h += `<div class="empty">${t("noFiles")}</div>`;
+  for (const f of files) {
+    if (f.gone) continue;
+    h += `<div class="file ${f.name === active ? "active" : ""}" data-open="${esc(f.name)}">
+      <span class="dot s-${fileDot(f)}"></span><span class="name">${esc(f.name)}</span>
+      <span class="time">${f.time}</span></div>`;
+  }
+  h += `<div class="sim"><b>${t("sim")}</b>
+    <button data-sim="delete">${t("simDelete")}</button>
+    <button data-sim="reset">${t("simReset")}</button></div>`;
+  side.innerHTML = h;
+}
+
+function renderTabs() {
+  document.getElementById("tabs").innerHTML = tabs.map(n => {
+    const f = files.find(x => x.name === n);
+    const mark = f.gone ? "" : f.fatal || f.error ? `<span class="err">!</span>` : !f.ended ? `<span class="live">●</span>` : "";
+    return `<div class="tab ${n === active ? "active" : ""} ${f.gone ? "gone" : ""}" data-tab="${esc(n)}">
+      <span class="tname">${esc(n)}</span>${mark}<button class="x" data-close="${esc(n)}">×</button></div>`;
+  }).join("");
+}
+
+function line(state, label, extra = "", depth = 0) {
+  return `<span class="ln s-${COLOR[state]}" style="padding-left:${depth * 1.2}em"><span class="sym">${SYM[state]}</span>${label}${extra}</span>`;
+}
+
+function valText(v) {
+  if (!v) return "";
+  let s;
+  if (v.kind === "eq") s = `${t("expected")} ${v.expected} · ${t("actual")} ${v.actual}`;
+  else if (v.kind === "range") s = `${t("range")} ${v.low}~${v.high} · ${t("actual")} ${v.actual}`;
+  else s = `${t("expected")} ${v.expected} ± ${v.delta} · ${t("actual")} ${v.actual}`;
+  return `<span class="val">${esc(s)}</span>`;
+}
+
+function renderBody() {
+  const body = document.getElementById("body");
+  const f = files.find(x => x.name === active);
+  if (!f) { body.innerHTML = `<div class="notice"><div class="icon">📂</div><p>${t("noTab")}</p></div>`; return; }
+  if (f.fatal) {
+    body.innerHTML = `<div class="notice"><div class="icon">⚠️</div><h3>${t("errTitle")}</h3><p>${esc(t(f.fatal.key, f.fatal))}</p></div>`;
+    return;
+  }
+  const fl = filters[f.name] || (filters[f.name] = { q: "", tags: new Set() });
+  const suites = [...new Set(f.tests.flatMap(x => x.suites))].sort();
+  const re = fl.q ? wildcard(fl.q) : null;
+  const shown = f.tests.filter(x =>
+    (!re || re.test(x.id) || re.test(x.summary)) &&
+    (!fl.tags.size || x.suites.some(s => fl.tags.has(s))));
+
+  const n = st => f.tests.filter(x => x.state === st).length;
+  let h = "";
+  if (f.gone) h += `<div class="banner">${t("errGone")}</div>`;
+  if (f.error) h += `<div class="banner">${esc(t(f.error.key, f.error))}</div>`;
+  h += `<div class="filters"><input id="q" placeholder="${t("search")}" value="${esc(fl.q)}"><span class="count">${t("shown", { m: shown.length, n: f.tests.length })}</span></div>`;
+  h += `<div class="tags">` + (suites.length
+    ? suites.map(s => `<button class="tagbtn ${fl.tags.has(s) ? "on" : ""}" data-tag="${esc(s)}">${esc(s)}</button>`).join("") + `<button class="clear" data-tag="">${t("clearTags")}</button>`
+    : `<span class="count">${t("noSuite")}</span>`) + `</div>`;
+  h += `<div class="summary"><span>${t("total")} <b>${f.tests.length}</b></span>
+    <span class="s-blue">${t("passed")} <b>${n("ok")}</b></span>
+    <span class="s-red">${t("failed")} <b>${n("fail")}</b></span>
+    <span>${t("running")} <b>${n("doing")}</b></span>
+    <span class="s-gray">${t("notRun")} <b>${n("todo")}</b></span>
+    <span class="count">${t("started")} ${f.started || "-"}</span>
+    <label class="follow"><input type="checkbox" id="follow" ${follow ? "checked" : ""}> ${t("follow")}</label></div>`;
+  h += `<table><colgroup><col class="c-id"><col class="c-sum"><col class="c-pre"><col class="c-step"><col class="c-cri"></colgroup>
+    <thead><tr><th>${t("hId")}</th><th>${t("hSum")}</th><th>${t("hPre")}</th><th>${t("hStep")}</th><th>${t("hCri")}</th></tr></thead><tbody>`;
+  for (const x of shown) {
+    const pre = x.pre.length ? x.pre.map((p, i) => {
+      const target = f.tests.find(y => y.id === p.target);
+      return line(p.state, `${i + 1}. ${esc(target ? target.summary : "")} <span class="tid">(${esc(p.target)})</span>`);
+    }).join("") : `<span class="none">-</span>`;
+    const steps = x.steps.map(s => line(s.state, `${s.no}${s.no.includes(".") ? "" : "."} ${esc(s.desc)}`, "", s.no.split(".").length - 1)).join("");
+    const cri = x.cri.map(c => line(c.state, `${c.no}. ${esc(c.desc)}`, c.state === "fail" ? valText(c.val) : "")).join("");
+    h += `<tr id="row-${x.id}" class="${flashIds.has(x.id) ? "flash" : ""}">
+      <td class="idcell">${line(x.state, `<span class="tid">${esc(x.id)}</span>${x.post ? `<span class="post">${t("post")}</span>` : ""}`)}</td>
+      <td data-label="${t("hSum")}">${esc(x.summary)}</td>
+      <td data-label="${t("hPre")}">${pre}</td>
+      <td data-label="${t("hStep")}">${steps}</td>
+      <td data-label="${t("hCri")}">${cri}</td></tr>`;
+  }
+  h += `</tbody></table><p class="note">${t("note")}</p>`;
+
+  const focused = document.activeElement && document.activeElement.id === "q";
+  const caret = focused ? document.activeElement.selectionStart : 0;
+  body.innerHTML = h;
+  if (focused) { const q = document.getElementById("q"); q.focus(); q.setSelectionRange(caret, caret); }
+  if (follow) {
+    const doing = f.tests.find(x => x.state === "doing");
+    const row = doing && document.getElementById("row-" + doing.id);
+    if (row && flashIds.size) row.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+}
+
+function render() {
+  document.querySelectorAll("[data-k]").forEach(e => e.textContent = t(e.dataset.k));
+  document.getElementById("path").textContent = "D:/work/out";
+  document.getElementById("lang").textContent = lang === "ko" ? "EN" : "KO";
+  document.documentElement.lang = lang;
+  renderSide(); renderTabs(); renderBody();
+}
+
+// ---------- 이벤트 ----------
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-close],[data-open],[data-tab],[data-tag],[data-sim]");
+  if (!el) return;
+  if (el.dataset.close !== undefined) { e.stopPropagation(); closeTab(el.dataset.close); }
+  else if (el.dataset.open !== undefined) openFile(el.dataset.open);
+  else if (el.dataset.tab !== undefined) { active = el.dataset.tab; render(); }
+  else if (el.dataset.tag !== undefined) {
+    const fl = filters[active];
+    if (!el.dataset.tag) fl.tags.clear();
+    else fl.tags.has(el.dataset.tag) ? fl.tags.delete(el.dataset.tag) : fl.tags.add(el.dataset.tag);
+    renderBody();
+  } else if (el.dataset.sim === "delete") {
+    const f = files.find(x => x.name === "app_check.ktf"); f.gone = true; render();
+  } else if (el.dataset.sim === "reset") reset();
+});
+document.addEventListener("input", e => {
+  if (e.target.id === "q") { filters[active].q = e.target.value; renderBody(); }
+});
+document.addEventListener("change", e => { if (e.target.id === "follow") follow = e.target.checked; });
+document.getElementById("menu").onclick = () => document.getElementById("app").classList.toggle("drawer");
+document.getElementById("scrim").onclick = () => document.getElementById("app").classList.remove("drawer");
+document.getElementById("lang").onclick = () => { lang = lang === "ko" ? "en" : "ko"; render(); };
+document.getElementById("open").onclick = () => alert(lang === "ko" ? "실제 앱에서는 OS 디렉토리 선택 창이 열립니다." : "The real app opens the OS directory picker.");
+
+reset();
+openFile("app_check.ktf");
+timer = setInterval(tick, 700);
+</script>
+</body>
+</html>
