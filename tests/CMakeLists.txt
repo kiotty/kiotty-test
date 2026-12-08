@@ -12,7 +12,7 @@ if(MSVC)
 else()
     set(KIOTTY_CHECK_COMPILE_OPTIONS
         -Wall -Wextra -Werror -Wconversion -Wsign-compare -Wshadow -Wswitch
-        -fno-exceptions -fno-rtti -fstack-protector-strong -D_FORTIFY_SOURCE=2
+        -fno-exceptions -fno-rtti -fstack-protector-strong -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2
         -ffunction-sections -fdata-sections)
     if(APPLE)
         set(KIOTTY_CHECK_LINK_OPTIONS -Wl,-dead_strip)
