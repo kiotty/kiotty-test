@@ -51,6 +51,7 @@ item	O	10f14c0d	UI-504
 item	O	115e1433	UI-300
 item	O	131044d6	ST-11
 item	O	132c78a2	STR-001
+item	O	13bbd019	STR-026
 item	O	13d036ad	RULE-049
 item	O	15ba8e7d	UTR-004
 item	O	1653985e	RULE-033
@@ -73,6 +74,7 @@ item	O	24a8c20d	UT-32
 item	O	25f2c19d	UTR-014
 item	O	2722faab	CR-001
 item	O	277b96c7	ST-22
+item	O	28756c4d	STR-031
 item	O	28f55611	UTR-024
 item	O	2a614f5e	UTR-037
 item	O	2a8b8df0	REQ-009
@@ -92,6 +94,7 @@ item	O	3315a120	RULE-040
 item	O	35c6742c	UT-12
 item	O	3689978a	RULE-062
 item	O	3721f8af	RULE-021
+item	O	379500be	STR-029
 item	O	382a3811	STR-025
 item	O	38c7c899	REQ-017
 item	O	391ea013	REQ-030
@@ -103,6 +106,7 @@ item	O	3e2c7c6a	RULE-024
 item	O	3e754817	REQ-006
 item	O	3e895dbd	RULE-015
 item	O	3e99cf72	DSN-25
+item	O	3ee3c23d	STR-028
 item	O	3f0487e4	UTR-023
 item	O	3f95c4f5	PRULE-001
 item	O	3fc1f024	MS-03
@@ -185,6 +189,7 @@ item	O	75c56b25	UT-04
 item	O	763637a8	UT-14
 item	O	76e370d8	UTR-026
 item	O	771fd381	UT-28
+item	O	77ac23fe	CR-009
 item	O	78082443	PRULE-007
 item	O	795ab7b5	RULE-056
 item	O	7b73150b	UI-203
@@ -224,6 +229,7 @@ item	O	95179954	REQ-014
 item	O	97a7b380	UI-301
 item	O	97c464fc	PRULE-003
 item	O	9843246e	CR-007
+item	O	98c9b9a9	STR-027
 item	O	9948f5de	RULE-023
 item	O	9c5dc478	RULE-010
 item	O	9c970174	UTR-008
@@ -322,6 +328,7 @@ item	O	e47ed635	PRULE-013
 item	O	e589ee07	REQ-004
 item	O	e62fd20c	UTR-002
 item	O	e7577277	RULE-061
+item	O	e75f0c3a	STR-030
 item	O	ec65f5ec	UI-100
 item	O	ee3f22bf	RULE-076
 item	O	ef4046db	UT-23
@@ -364,6 +371,7 @@ item_version	O	0b706ef0	3	requirement	-	export 스크립트는 HEAD가 버전 gi
 item_version	O	0bfd27b3	15	system_test_plan	-	STEP에 들어간 직후 그 STEP이 테스트 파일에 DOING으로 남는다		0bda7c70a919df3d
 item_version	O	0c065b14	2	rule	-	5. 에러 처리		77199d626de6fdfa
 item_version	O	0c34f883	3	requirement	-	CRITERIA는 실패 시 종류, actual, expected, expected2, delta를 문자열로 기록한다.		8b91e9aa46d687e4
+item_version	O	0c34f883	16	requirement	-	CRITERIA는 실패 시 종류, actual, expected, expected2, delta를 문자열로 기록한다.		ea330e1109ad207b
 item_version	O	0d27715f	4	external_interface	8d2ba364	kt::runTests, kt::listTests, RunOptions, RunSummary, ErrorCode		a6b3b31559078086
 item_version	O	0e1730fe	12	design	-	배치: 헤더 하나를 넣은 테스트 프로그램		c4c1f3cc417f479d
 item_version	O	0e772ea1	2	rule	47666bf7	2.3 금지 함수와 대체		3982553aa87d418f
@@ -378,6 +386,7 @@ item_version	X	10f14c0d	11	external_interface	d7cfd2d9	wildcard 검색창과 Sui
 item_version	O	115e1433	4	external_interface	-	테스트 파일 포맷		521d031463be3dde
 item_version	O	131044d6	15	system_test_plan	-	SUCCESS로 넘긴 환경을 선행 조건에서 같은 값으로 받고, 끝난 뒤 역순으로 소멸한다		7f43762b82c6cb91
 item_version	O	132c78a2	16	system_test_result	-	ST-01 결과		a4a4cf3ff765714a
+item_version	O	13bbd019	16	system_test_result	-	ST-22 결과		03e8a98fe7f70d5a
 item_version	O	13d036ad	2	rule	56081f65	4.16 const 가 기본이다.	4.16 const 가 기본이다. 바뀌는 변수만 non-const 로 둔다.	853926645cb612e2
 item_version	O	15ba8e7d	8	unit_test_result	-	UT-04 결과		83d58d1e3d4f1ccc
 item_version	O	1653985e	2	rule	56081f65	4.1 수치 한계.	4.1 수치 한계. 넘으면 나눈다.	f8787b24bb8673cc
@@ -386,7 +395,7 @@ item_version	O	175cb6db	6	unit_test_plan	-	NEAR와 STRICTLY_NEAR가 delta 경계
 item_version	O	1775bdc8	8	unit_test_result	-	UT-35 결과		f567ee5353577ae3
 item_version	O	182d8f4c	5	design	-	선행·후행 조건 그래프와 실행 순서		538dff0a0800f2f0
 item_version	O	1b01e8d9	15	system_test_plan	-	실패한 CRITERIA의 종류와 값 문자열이 리포트와 테스트 파일에 남는다		a5e3308498756f3b
-item_version	O	1b01e8d9	16	system_test_plan	-	실패한 CRITERIA의 종류와 값 문자열이 리포트와 테스트 파일에 남는다		969de40c3125cc9d
+item_version	O	1b01e8d9	16	system_test_plan	-	실패한 CRITERIA의 종류와 값 문자열이 리포트와 테스트 파일에 남는다		958aca8513b0a635
 item_version	O	1b93f12b	8	unit_test_result	-	UT-25 결과		528527889ecd7138
 item_version	O	1c41b934	3	requirement	-	실패한 CRITERIA는 STEP, 설명, 기대 값, 실제 값, C++ 소스 위치를 담은 JUnit 실패로 보고된다.		69be3e85274de271
 item_version	O	1f8c960a	16	system_test_result	-	ST-16 결과		22313c4f87a84cad
@@ -401,6 +410,7 @@ item_version	O	24a8c20d	6	unit_test_plan	-	JNI list, run, finish의 결과가 C+
 item_version	O	25f2c19d	8	unit_test_result	-	UT-14 결과		2f5698a571a57cbb
 item_version	O	2722faab	1	change_request	-	테스트 라이브러리 코어를 만든다	TEST·STEP·CRITERIA·선행/후행 조건·Suite·실행기	b44206bf1dfd0edf
 item_version	O	277b96c7	15	system_test_plan	-	Instrumented Test에서 kiotty TEST 7개가 JUnit 테스트 7개로 보고된다		d37ddf26562cddc3
+item_version	O	28756c4d	16	system_test_result	-	ST-27 결과		8973da1b32de9ae2
 item_version	O	28f55611	8	unit_test_result	-	UT-28 결과		79717c31cc784793
 item_version	O	2a614f5e	14	unit_test_result	-	CR-008 이동·CI 후 전체 재실행		f38569c27f3c6674
 item_version	O	2a8b8df0	3	requirement	-	CRITERIA는 delta 이하(NEAR)와 delta 미만(STRICTLY_NEAR) 근접 비교를 제공한다.		9b5fb93dfec8dee4
@@ -420,6 +430,7 @@ item_version	O	3315a120	2	rule	56081f65	4.7 매직 넘버를 쓰지 않는다.	4
 item_version	O	35c6742c	6	unit_test_plan	-	STEP이 TO_DO, DOING, SUCCESS, FAIL로 전이한다		ca9b3d85eed6e33f
 item_version	O	3689978a	2	rule	a3c93021	6.3 한 흐름은 한 맥락만 다룬다.	6.3 한 흐름은 한 맥락만 다룬다. 여러 맥락이 필요하면 상위 맥락 함수가 조합한다.	66d913fa0b2f51a6
 item_version	O	3721f8af	2	rule	47666bf7	2.7 민감 데이터(키, 토큰, 환자 식별자)는 쓰고 나서 secureZero 로 지운다.		fe91645ee77b6e86
+item_version	O	379500be	16	system_test_result	-	ST-10 결과		f856c56312ef69af
 item_version	O	382a3811	16	system_test_result	-	ST-30 결과		55360642b62e188f
 item_version	O	38c7c899	3	requirement	-	테스트 프로그램은 실행 없이 모든 TEST의 요약·선행 조건·과정·통과조건·Suite를 수집한다.		4a52b94438da916d
 item_version	O	391ea013	3	requirement	-	라이브러리는 C++17 single header 하나다.		20c3bc9ce0c7e437
@@ -431,6 +442,7 @@ item_version	O	3e2c7c6a	2	rule	47666bf7	2.10 모든 parse* 함수는 다음 다�
 item_version	O	3e754817	3	requirement	-	CRITERIA는 1~4단계 깊이의 자체 번호와 설명을 갖고, 실패하면 테스트를 즉시 끝낸다.		60b7b2dbc3b4277d
 item_version	O	3e895dbd	2	rule	47666bf7	2.1 신뢰 경계 밖에서 온 값은 parse* 함수 하나를 지나야 내부로 들어온다.		80761de8c0eef938
 item_version	O	3e99cf72	12	design	-	배치: Android 공유 라이브러리와 Kotlin 러너 모듈		13d7cbfc1e4b2290
+item_version	O	3ee3c23d	16	system_test_result	-	ST-24 결과		84fa51762c667f4d
 item_version	O	3f0487e4	8	unit_test_result	-	UT-27 결과		bc110c02ee90e45f
 item_version	O	3f95c4f5	3	private_rule	-	테스트 작성 매크로(KT_*)를 허용하고, 매크로는 선언과 호출만 한다.		147d9c7478f36869
 item_version	O	3fc1f024	7	milestone	-	판정, 실행기, AI 리포트		87df4fb9ea0cb8d1
@@ -525,6 +537,7 @@ item_version	O	75c56b25	6	unit_test_plan	-	if/else 안의 STEP은 실제로 들�
 item_version	O	763637a8	6	unit_test_plan	-	parseArguments가 경계 입력을 거부한다		f682b89ef3c8d835
 item_version	O	76e370d8	8	unit_test_result	-	UT-16 결과		39280636118784da
 item_version	O	771fd381	6	unit_test_plan	-	Suite 선택과 번호, 개수 상한, 같은 이름 합치기가 맞다		bba3246bf98a3822
+item_version	O	77ac23fe	16	change_request	-	REQ-010 인수 조건의 값 표기를 실제 기록에 맞춘다	delta 0.1 → 0.10000000000000001, EQUAL → IS_EQUAL	cf48dacc5a5b6b12
 item_version	O	78082443	3	private_rule	-	테스트 문장은 간결한 한 문장으로 쓰고, CRITERIA_TRUE/FALSE는 boolean 값에만 쓴다.		a2a8cab4fcfcb1c4
 item_version	O	795ab7b5	2	rule	0c065b14	5.3 스택에 담기 큰 결과는 Context 안의 멤버 참조를 Result<Value&, Code> 로 돌려준다.		176723e17f6ae716
 item_version	O	7b73150b	4	external_interface	8d2ba364	결과 조회 타입 Results와 kt::viewResults		82568342ef407e0b
@@ -565,6 +578,7 @@ item_version	O	95179954	3	requirement	-	CHECK_PRECONDITION은 선행 조건이 �
 item_version	O	97a7b380	4	external_interface	115e1433	FileHeader, RecordHeader와 레코드 배치		6d59f830b6f3fde9
 item_version	O	97c464fc	3	private_rule	-	정적 메타데이터와 섹션 슬롯에 한해 raw pointer를 쓴다.		64221e5ddf052131
 item_version	O	9843246e	9	change_request	-	뷰어를 이번 릴리스 범위에서 뺀다	REQ-025~029, UI-500~504 삭제, CR-004 거부	ab69f59f359e97fc
+item_version	O	98c9b9a9	16	system_test_result	-	ST-23 결과		7d1a2bfd2ebb89cb
 item_version	O	9948f5de	2	rule	47666bf7	2.9 빌드 옵션		fe84814ff765e410
 item_version	O	9c5dc478	2	rule	b160c0c4	1.7 스택 지역 버퍼는 1024 바이트 이하다.	1.7 스택 지역 버퍼는 1024 바이트 이하다. 더 크면 호출자가 넘긴 작업 Context 의 버퍼를 쓴다.	b76ec8ec1f82f5b6
 item_version	O	9c970174	8	unit_test_result	-	UT-07 결과		2531ccac09ccc2a2
@@ -682,6 +696,7 @@ item_version	O	e47ed635	3	private_rule	-	헤더가 내는 고정 문장은 영�
 item_version	O	e589ee07	3	requirement	-	STEP은 호출 시 DOING이 되고, 다음 STEP으로 넘어가거나 테스트가 끝나면 SUCCESS가 된다.		865f713c50940fd1
 item_version	O	e62fd20c	8	unit_test_result	-	UT-02 결과		5b80637b3269163b
 item_version	O	e7577277	2	rule	a3c93021	6.2 함수는 인자와 리턴값으로만 세상과 만난다.		9c44d1ee552ead2c
+item_version	O	e75f0c3a	16	system_test_result	-	ST-26 결과		e5bba4e329262376
 item_version	O	ec65f5ec	4	external_interface	-	테스트 작성 매크로		5352392a487fbbf6
 item_version	O	ee3f22bf	2	rule	0c065b14	5.8 C interface 의 소유권 이동은 handle 포인터를 마지막 인자로 받고 성공하면 0 으로 지운다.	C ABI 의 소유권 이동 (std::move 의 C 판)	7f10a4d991374d5f
 item_version	O	ef4046db	6	unit_test_plan	-	선행 TEST가 실패하면 CHECK_PRECONDITION에서 현재 TEST가 실패한다		7139f661acaacebf
@@ -737,6 +752,7 @@ tag	O	10e3ab68	수칙 종류	2	컨벤션
 tag	O	10f14c0d	인터페이스 종류	4	GUI 뷰
 tag	O	115e1433	인터페이스 종류	4	C 타입
 tag	O	132c78a2	결과	16	PASS
+tag	O	13bbd019	결과	16	PASS
 tag	O	13d036ad	수칙 종류	2	컨벤션
 tag	O	15ba8e7d	결과	8	PASS
 tag	O	1653985e	수칙 종류	2	컨벤션
@@ -767,6 +783,7 @@ tag	O	25f2c19d	결과	8	PASS
 tag	O	2722faab	출처	1	초기 요구
 tag	O	2722faab	상태	1	열림
 tag	O	2722faab	진입 단계	1	Step 2
+tag	O	28756c4d	결과	16	PASS
 tag	O	28f55611	결과	8	PASS
 tag	O	2a614f5e	결과	14	PASS
 tag	O	2a8b8df0	요구사항 종류	3	기능 요구사항
@@ -791,6 +808,7 @@ tag	O	35c6742c	구현 상태	6	미구현
 tag	O	35c6742c	구현 상태	8	구현 완료
 tag	O	3689978a	수칙 종류	2	아키텍처
 tag	O	3721f8af	수칙 종류	2	코딩 제약
+tag	O	379500be	결과	16	PASS
 tag	O	382a3811	결과	16	PASS
 tag	O	38c7c899	요구사항 종류	3	기능 요구사항
 tag	O	391ea013	요구사항 종류	3	환경 요구사항
@@ -806,6 +824,7 @@ tag	O	3e895dbd	수칙 종류	2	코딩 제약
 tag	O	3e99cf72	설계 종류	12	디렉토리
 tag	O	3e99cf72	구현 상태	12	변경 필요
 tag	O	3e99cf72	구현 상태	14	구현 완료
+tag	O	3ee3c23d	결과	16	PASS
 tag	O	3f0487e4	결과	8	PASS
 tag	O	3f95c4f5	수칙 종류	3	코딩 제약
 tag	O	40ec87f8	수칙 종류	2	컨벤션
@@ -921,6 +940,9 @@ tag	O	763637a8	구현 상태	8	구현 완료
 tag	O	76e370d8	결과	8	PASS
 tag	O	771fd381	구현 상태	6	미구현
 tag	O	771fd381	구현 상태	8	구현 완료
+tag	O	77ac23fe	출처	16	사용자 피드백
+tag	O	77ac23fe	상태	16	완료
+tag	O	77ac23fe	진입 단계	16	Step 2
 tag	O	78082443	수칙 종류	3	테스트
 tag	O	795ab7b5	수칙 종류	2	아키텍처
 tag	O	7b73150b	인터페이스 종류	4	C 타입
@@ -956,6 +978,7 @@ tag	O	97c464fc	수칙 종류	3	코딩 제약
 tag	O	9843246e	출처	9	사용자 피드백
 tag	O	9843246e	상태	9	열림
 tag	O	9843246e	진입 단계	9	Step 2
+tag	O	98c9b9a9	결과	16	PASS
 tag	O	9948f5de	수칙 종류	2	의존성
 tag	O	9c5dc478	수칙 종류	2	코딩 제약
 tag	O	9c970174	결과	8	PASS
@@ -1091,6 +1114,7 @@ tag	O	e47ed635	수칙 종류	3	컨벤션
 tag	O	e589ee07	요구사항 종류	3	기능 요구사항
 tag	O	e62fd20c	결과	8	PASS
 tag	O	e7577277	수칙 종류	2	아키텍처
+tag	O	e75f0c3a	결과	16	PASS
 tag	O	ec65f5ec	인터페이스 종류	4	C 함수
 tag	O	ee3f22bf	수칙 종류	2	코딩 제약
 tag	O	ef4046db	구현 상태	6	미구현
@@ -1162,6 +1186,7 @@ relation	O	115e1433	external_interface	관련 요구사항	46244676	4
 relation	O	115e1433	external_interface	관련 요구사항	b47fe8e2	4
 relation	O	131044d6	system_test_plan	검증 요구사항	f69678e4	15
 relation	O	132c78a2	system_test_result	대상 시스템 테스트	c9238126	16
+relation	O	13bbd019	system_test_result	대상 시스템 테스트	277b96c7	16
 relation	O	15ba8e7d	unit_test_result	대상 유닛 테스트	75c56b25	8
 relation	O	175cb6db	unit_test_plan	검증 설계 사항	67d40eb9	6
 relation	O	1775bdc8	unit_test_result	대상 유닛 테스트	82879312	8
@@ -1237,6 +1262,7 @@ relation	O	2722faab	change_request	영향 전용 개발 수칙	b7ee850b	3
 relation	O	2722faab	change_request	영향 전용 개발 수칙	c641f0e1	3
 relation	O	2722faab	change_request	영향 전용 개발 수칙	d2f90095	3
 relation	O	277b96c7	system_test_plan	검증 요구사항	8beeac7a	15
+relation	O	28756c4d	system_test_result	대상 시스템 테스트	881cb2d6	16
 relation	O	28f55611	unit_test_result	대상 유닛 테스트	771fd381	8
 relation	O	2a614f5e	unit_test_result	대상 유닛 테스트	06776883	14
 relation	O	2a614f5e	unit_test_result	대상 유닛 테스트	0acc31eb	14
@@ -1302,6 +1328,7 @@ relation	O	3228aa82	external_interface	관련 요구사항	242078cc	4
 relation	O	3228aa82	external_interface	관련 요구사항	3e754817	4
 relation	O	35c6742c	unit_test_plan	검증 설계 사항	a65021c6	13
 relation	O	35c6742c	unit_test_plan	검증 설계 사항	be9314ad	6
+relation	O	379500be	system_test_result	대상 시스템 테스트	1b01e8d9	16
 relation	O	382a3811	system_test_result	대상 시스템 테스트	c5139f4c	16
 relation	O	38c7c899	requirement	관련 요구사항	46244676	3
 relation	O	3975b327	unit_test_plan	검증 설계 사항	182d8f4c	6
@@ -1343,6 +1370,7 @@ relation	O	3e99cf72	design	관련 요구사항	ca4bc042	12
 relation	O	3e99cf72	design	관련 외부 인터페이스	9ecf7566	12
 relation	O	3e99cf72	design	의존 설계 사항	cc284a4d	12
 relation	O	3e99cf72	design	의존 설계 사항	db51b3ed	12
+relation	O	3ee3c23d	system_test_result	대상 시스템 테스트	0f1cc0e7	16
 relation	O	3f0487e4	unit_test_result	대상 유닛 테스트	fcad5ab0	8
 relation	O	3f95c4f5	private_rule	대체 개발 수칙	06dbe5ef	3
 relation	O	3fc1f024	milestone	포함 설계 사항	652a9289	7
@@ -1624,6 +1652,7 @@ relation	O	763637a8	unit_test_plan	검증 설계 사항	be9314ad	6
 relation	O	76e370d8	unit_test_result	대상 유닛 테스트	8d29e930	8
 relation	O	771fd381	unit_test_plan	검증 설계 사항	a0fe7015	6
 relation	O	771fd381	unit_test_plan	검증 설계 사항	c1e378ae	13
+relation	O	77ac23fe	change_request	영향 요구사항	0c34f883	16
 relation	O	7b73150b	external_interface	관련 요구사항	5105ee23	4
 relation	O	7df38405	system_test_plan	검증 요구사항	1c41b934	15
 relation	O	7e9d08dc	external_interface	관련 요구사항	1c41b934	4
@@ -1685,6 +1714,7 @@ relation	O	9843246e	change_request	영향 외부 인터페이스	afdbaf00	9
 relation	X	9843246e	change_request	영향 외부 인터페이스	afdbaf00	11
 relation	O	9843246e	change_request	영향 외부 인터페이스	d7cfd2d9	9
 relation	X	9843246e	change_request	영향 외부 인터페이스	d7cfd2d9	11
+relation	O	98c9b9a9	system_test_result	대상 시스템 테스트	7df38405	16
 relation	O	9c970174	unit_test_result	대상 유닛 테스트	0acc31eb	8
 relation	O	9d8fee52	design	관련 요구사항	391ea013	5
 relation	O	9d8fee52	design	관련 요구사항	c62d5f82	5
@@ -1900,6 +1930,7 @@ relation	O	e1e1f9a0	system_test_result	대상 시스템 테스트	1b01e8d9	16
 relation	O	e47ed635	private_rule	대체 개발 수칙	0eee3b41	3
 relation	O	e589ee07	requirement	관련 요구사항	2ed6d5bd	3
 relation	O	e62fd20c	unit_test_result	대상 유닛 테스트	9f265d4a	8
+relation	O	e75f0c3a	system_test_result	대상 시스템 테스트	ca0cda1a	16
 relation	O	ec65f5ec	external_interface	관련 요구사항	391ea013	4
 relation	O	ec65f5ec	external_interface	관련 요구사항	44507717	4
 relation	O	ec65f5ec	external_interface	관련 요구사항	85581556	4
@@ -1945,7 +1976,7 @@ body	O	0ad685b2	## 대상\nUTF-8 경로 열기\n\n## 전제 조건\n`--output �
 body	O	0b706ef0	## 진술\nexport 스크립트는 HEAD가 버전 git tag 위가 아니거나 입력 헤더가 tag 이후 수정됐으면 실패한다.\n\n## 근거 시나리오\n배포된 헤더가 어느 버전인지 항상 추적할 수 있어야 한다.\n\n## 인수 조건\n- 전제 조건: HEAD에 tag가 없다.\n  행동: 스크립트를 돌린다.\n  기대 결과: 아무것도 쓰지 않고 이유와 함께 0이 아닌 코드로 끝난다.\n- 전제 조건: HEAD의 tag가 `nightly`처럼 버전 꼴이 아니다.\n  행동: 스크립트를 돌린다.\n  기대 결과: 같은 방식으로 실패한다.\n- 전제 조건: HEAD가 `v0.1.0` 위지만 헤더가 수정돼 있다.\n  행동: 스크립트를 돌린다.\n  기대 결과: 같은 방식으로 실패한다.\n
 body	O	0bfd27b3	## 준비\n공통 준비 (DSN-23 형태, `tests/system/`):\n- 샘플 프로그램은 사용자 코드처럼 `include/kiotty_test.hpp` 하나만 include 경로에 두고 빌드한다. `kt::implementation`을 쓰지 않는다.\n- 드라이버 `tests/system/run_case.cmake`가 프로그램을 인자와 함께 실행하고 종료 코드, 표준 출력, 표준 오류를 정규식으로 판정한다. 테스트 파일은 `event_dump`(UI-301·302만 보고 레코드를 한 줄씩 글로 바꾸는 도구)로 읽어 판정한다.\n- 각 ST는 CTest 이름 `ST-xx-…`로 등록하고, MinGW·MSVC·Linux·macOS(CI)에서 같은 절차로 돈다.\n\n- `sample_abort`: STEP 2에 들어간 직후 `std::abort()`로 프로세스를 끝내는 TEST 하나.\n\n## 절차\n1. `sample_abort --output abort.ktf` (비정상 종료를 기대한다)\n2. `event_dump abort.ktf`\n\n## 기대 결과\n1. 종료 코드가 0, 1, 2가 아니다.\n2. 마지막 레코드가 `STEP 2 DOING`이다. 레코드마다 flush하므로 abort 전에 쓴 레코드가 모두 남는다.\n
 body	O	0c065b14	## 수칙\n5. 에러 처리\n
-body	O	0c34f883	## 진술\nCRITERIA는 실패 시 종류, actual, expected, expected2, delta를 문자열로 기록한다.\n\n## 근거 시나리오\nAI와 사람이 실패 리포트만 보고 기대 값과 실제 값을 알아야 한다.\n\n## 인수 조건\n- 전제 조건: `KT_CRITERIA_EQUAL(1, "…", 3, 4)`가 있다.\n  행동: 실행한다.\n  기대 결과: 종류 EQUAL, actual "3", expected "4"가 기록된다.\n- 전제 조건: `KT_CRITERIA_IN_CLOSED_RANGE(1, "…", 5, 1, 3)`가 있다.\n  행동: 실행한다.\n  기대 결과: actual "5", expected "1", expected2 "3"이 기록된다.\n- 전제 조건: `KT_CRITERIA_NEAR(1, "…", 1.5, 1.0, 0.1)`이 있다.\n  행동: 실행한다.\n  기대 결과: delta "0.1"이 기록된다.\n
+body	O	0c34f883	## 진술\nCRITERIA는 실패 시 종류, actual, expected, expected2, delta를 문자열로 기록한다.\n\n## 근거 시나리오\nAI와 사람이 실패 리포트만 보고 기대 값과 실제 값을 알아야 한다.\n\n## 인수 조건\n- 전제 조건: `KT_CRITERIA_EQUAL(1, "…", 3, 4)`가 있다.\n  행동: 실행한다.\n  기대 결과: 종류 IS_EQUAL, actual "3", expected "4"가 기록된다.\n- 전제 조건: `KT_CRITERIA_IN_CLOSED_RANGE(1, "…", 5, 1, 3)`가 있다.\n  행동: 실행한다.\n  기대 결과: actual "5", expected "1", expected2 "3"이 기록된다.\n- 전제 조건: `KT_CRITERIA_NEAR(1, "…", 1.5, 1.0, 0.1)`이 있다.\n  행동: 실행한다.\n  기대 결과: actual "1.5", expected "1", delta "0.10000000000000001"이 기록된다. 부동소수는 되읽어 같은 값이 나오는 17자리 유효숫자(`%.17g`)로 쓴다.\n
 body	O	0d27715f	## 시그니처\n```cpp\nstruct RunOptions { StringView suite_name; StringView test_filter; StringView output_path; };\nstruct RunSummary { uint32_t total_count; uint32_t passed_count; uint32_t failed_count; };\nResult<RunSummary, ErrorCode> kt::runTests(const RunOptions& options);\nResult<Results, ErrorCode> kt::listTests(const RunOptions& options);\nenum class ErrorCode : int32_t { SUCCESS, INVALID_ARGUMENT, UNKNOWN_SUITE, TOO_MANY_SUITES, CYCLIC_PRECONDITION, FILE_OPEN_FAILED, FILE_WRITE_FAILED };\n```\n빈 `StringView`(`pointer == nullptr`)는 조건 없음이다.\n\n## 사전조건\n`kt::run`을 쓰지 않고 직접 실행을 조절할 때 쓴다 (JNI 브리지가 쓴다).\n\n## 사후조건\n- `runTests`는 고른 테스트를 실행하고 개수를 돌려준다. 결과는 `viewResults`로 본다.\n- `listTests`는 실행하지 않고 정적 정의만 모은다. 모든 상태는 NOT_RUN·TO_DO·PENDING이다.\n\n## 에러 코드\n실패는 `Result.code`로만 알린다. 예외를 던지지 않는다.\n\n## 소유권\n`RunOptions`의 문자열은 호출 동안만 읽는다.\n
 body	O	0e1730fe	## 역할\n기본 사용 형태. 사용자가 `kiotty_test.hpp` 한 장을 자기 저장소에 넣고 테스트 실행 파일을 만든다.\n\n## 구성\n- 넣는 것: `include/kiotty_test.hpp` 하나. 빌드 스크립트나 라이브러리 파일이 없다.\n- 빌드: 테스트 소스 여러 개가 헤더를 include하고, 그 가운데 하나가 `main`에서 `kt::run(argc, argv)`를 부른다. C++17, 표준 라이브러리만 쓴다. 예외와 RTTI를 꺼도 된다.\n- 실행 환경: Windows(MSVC, MinGW), Linux(GCC, clang), macOS(clang), Android(NDK, adb로 올린 실행 파일).\n- 밖에서 보이는 것: 종료 코드(0, 1, 2), 표준 출력(리포트, `--list`), 표준 오류(실행 전 오류), `--output` 파일.\n- 테스트가 여러 공유 라이브러리에 나뉘면 실행기는 자기 모듈의 섹션만 본다 (DSN-11).\n\n## 의존\nDSN-01 (헤더 위치), DSN-05 (진입점).\n\n## 이렇게 한 이유\n헤더 하나라 빌드 시스템을 가리지 않는다 (REQ-030). 시스템 테스트는 이 형태를 밖에서 본다.\n
 body	O	0e772ea1	| 쓰지 않음 | 대신 |\n| --- | --- |\n| `strcpy` `strcat` `strlen` `gets` `sprintf` | `FixedString::assign/append`, `Span.length` |\n| 비상수 포맷의 `printf` 계열 | 상수 포맷 + `core/format` (`{0}` 치환) |\n| `atoi` `atol` `strtol` | `core/parseInteger` → `Result` |\n| 직접 `memcpy` `memset` | `Span::copyFrom`, `Span::fill` |\n| `new` `delete` `malloc` `free` | 초기화 함수 안의 `std::vector`, `unique_ptr` |\n| C 스타일 캐스트, `reinterpret_cast` | `static_cast`. `reinterpret_cast` 는 `infra/*/backend` 만 |\n| `rand` | `infra/random` (OS CSPRNG) |\n
@@ -1959,6 +1990,7 @@ body	O	10f14c0d	## 시그니처\n표 위에 검색창 하나와 Suite 태그 목
 body	O	115e1433	## 시그니처\n`--output PATH`로 쓰는 append 전용 이진 파일. 헤더의 `namespace kt::file`에 정의한다 (UI-301, 302).\n\n## 사전조건\n쓰는 쪽은 테스트 프로그램 하나다. 읽는 쪽(뷰어)은 동시에 읽는다.\n\n## 사후조건\nUI-301, 302 참고.\n\n## 에러 코드\nUI-301 참고.\n\n## 소유권\n파일은 테스트 프로그램이 만들고 덮어쓴다. 지우는 것은 사용자다.\n
 body	O	131044d6	## 준비\n공통 준비 (DSN-23 형태, `tests/system/`):\n- 샘플 프로그램은 사용자 코드처럼 `include/kiotty_test.hpp` 하나만 include 경로에 두고 빌드한다. `kt::implementation`을 쓰지 않는다.\n- 드라이버 `tests/system/run_case.cmake`가 프로그램을 인자와 함께 실행하고 종료 코드, 표준 출력, 표준 오류를 정규식으로 판정한다. 테스트 파일은 `event_dump`(UI-301·302만 보고 레코드를 한 줄씩 글로 바꾸는 도구)로 읽어 판정한다.\n- 각 ST는 CTest 이름 `ST-xx-…`로 등록하고, MinGW·MSVC·Linux·macOS(CI)에서 같은 절차로 돈다.\n\n- `sample_app`의 `ST_ENV_A`(`Context{7}`), `ST_ENV_B`(`Context{8}`), 둘을 선행 조건으로 쓰는 `ST_ENV_USER`. Context의 소멸자는 표준 오류에 `RELEASE <id>`를 쓴다. `ST_ENV_USER`는 받은 id를 CRITERIA로 7과 비교한다.\n\n## 절차\n1. `sample_app --filter ST_ENV_*`\n\n## 기대 결과\n1. 종료 코드 0. 표준 오류에서 `RELEASE` 줄은 두 줄뿐이고, 만든 순서의 역순이다. 리포트(`RESULT` 줄)보다 먼저 나오고 TEST 실행 중에는 나오지 않는다 (`ST_ENV_USER`가 성공했으므로 그때 환경이 살아 있었다).\n
 body	O	132c78a2	## 실행 명령\r\n- `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/build/build.ps1 -Toolchain mingw` 와 `-Toolchain msvc` (CTest `ST-01-list, ST-01-run, ST-01-non-identifier-id`)\r\n- GitHub Actions `checks` 실행 48004267770 (커밋 54a5416, ubuntu-latest g++·clang++, macos-latest clang++)\r\n\r\n## 실패 내용\r\n없음. MinGW·MSVC·Linux GCC·Linux clang·macOS clang에서 모두 통과 (CTest 69/69).\n
+body	O	13bbd019	## 실행 명령\n- `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/build/build.ps1 -Toolchain system-android` (`ANDROID_SERIAL=R54W7047RLM`, SM-X710 arm64; 판정: `tests/system/android/judge.ps1 -WithDevice`)\n\n## 실패 내용\n없음. `:sample:connectedDebugAndroidTest`의 JUnit 결과에 TEST마다 한 줄씩 7개가 나왔고, 이름은 `ID 요약`, 성공 5·실패 2(기대한 ST_ANDROID_03, 07)다.\n
 body	O	13d036ad	## 수칙\r\r\n4.16 `const` 가 기본이다. 바뀌는 변수만 non-const 로 둔다.\r\r\n
 body	O	15ba8e7d	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: branch_step_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\n들어간 분기의 STEP은 SUCCESS, 다른 분기의 STEP은 TO_DO.\n
 body	O	1653985e	| 대상 | 한계 |\n| --- | --- |\n| 함수 본문 | 30 줄 |\n| 중첩 깊이 | 2 단 |\n| 인자 | 4 개 |\n| 파일 | 400 줄 |\n| 한 줄 | 100 자 |\n| 클래스 public 메서드 | 7 개 |\n\n- 예외: `core/` 의 템플릿 헤더는 파일 길이 제한을 두지 않는다.\n
@@ -1966,7 +1998,7 @@ body	O	175278cd	## 진술\nSTEP은 1~4단계 깊이의 번호와 설명으로 �
 body	O	175cb6db	## 대상\n`checkNear`, `checkStrictlyNear`\n\n## 전제 조건\n차이가 정확히 delta인 값, `uint32_t` actual 3과 expected 5(delta 2), NaN이 낀 값.\n\n## 행동\n두 함수를 부른다.\n\n## 기대 결과\n차이 = delta: NEAR 통과, STRICTLY_NEAR 실패. 부호 없는 정수는 넘치지 않고 NEAR 통과. NaN은 둘 다 실패.\n
 body	O	1775bdc8	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain export`\n\n대상: tests/export_check.ps1\n\n## 실패 내용\n없음.\n\n## 확인한 것\n`acme`, `ACME_`, `Acme`을 `.sh`(Git for Windows sh)와 `.ps1`로 각각 만든 여섯 파일이 바이트 단위로 모두 같고 CR이 없다.\n
 body	O	182d8f4c	## 역할\nPRE 정의에서 TEST 사이의 필요 관계를 만들고, 고른 TEST와 그 선행 TEST, 해당 POST만 남겨 실행 순서를 정한다.\n\n## 구성\n- 간선: PRE 정의마다 `owner → target`.\n- POST: 대상 TEST와, 대상을 직접·간접으로 쓰는 모든 TEST에 의존한다. 간접 사용자는 바뀌는 것이 없을 때까지 반복해 넓힌다.\n- 선택: 고른 TEST에서 필요한 TEST를 반복해 넓히고, 고른 TEST가 대상인 POST를 더한다.\n- 순서: 필요한 것이 모두 끝난 TEST를 정의 순서대로 고르는 일을 반복한다. 고를 것이 없는데 남은 TEST가 있으면 순환이다.\n- 모두 고정 크기 배열과 index로 하고 재귀를 쓰지 않는다 (RULE-011, RULE-027).\n- 실행되지 않는 분기의 `KT_CHECK_PRECONDITION`도 간선이 된다 (사용자가 감수하기로 함).\n\n## 의존\nDSN-02 (PRE 정의).\n\n## 이렇게 한 이유\nexp02에서 정의 순서와 무관한 순서, 간접 사용자 뒤의 POST, 대상 실패 시 POST 건너뛰기를 세 컴파일러와 실기에서 확인했다.\n
-body	O	1b01e8d9	## 준비\n공통 준비 (DSN-23 형태, `tests/system/`):\n- 샘플 프로그램은 사용자 코드처럼 `include/kiotty_test.hpp` 하나만 include 경로에 두고 빌드한다. `kt::implementation`을 쓰지 않는다.\n- 드라이버 `tests/system/run_case.cmake`가 프로그램을 인자와 함께 실행하고 종료 코드, 표준 출력, 표준 오류를 정규식으로 판정한다. 테스트 파일은 `event_dump`(UI-301·302만 보고 레코드를 한 줄씩 글로 바꾸는 도구)로 읽어 판정한다.\n- 각 ST는 CTest 이름 `ST-xx-…`로 등록하고, MinGW·MSVC·Linux·macOS(CI)에서 같은 절차로 돈다.\n\n- `sample_app`의 `ST_VALUE_EQUAL`(`EQUAL`, 3, 4), `ST_VALUE_RANGE`(`IN_CLOSED_RANGE`, 5, 1, 3), `ST_VALUE_NEAR`(`NEAR`, 1.5, 1.0, 0.1).\n\n## 절차\n1. `sample_app --filter ST_VALUE_* --output value.ktf`\n2. `event_dump value.ktf`\n\n## 기대 결과\n1. 리포트: EQUAL 블록에 `CRITERIA 1 IS_EQUAL`과 `expected=4 actual=3`, 범위 블록에 `low=1 high=3 actual=5`, NEAR 블록에 `expected=1 delta=0.10000000000000001 actual=1.5`.\n2. CHANGE_CRITERIA_STATUS 레코드의 값 문자열 4개(actual, expected, expected2, delta)가 차례로 (3, 4, 빈, 빈), (5, 1, 3, 빈), (1.5, 1, 빈, 0.10000000000000001)이다.\n\n부동소수는 되읽어 같은 값이 나오는 `%.17g`로 쓴다 (DSN-04). 그래서 REQ-010 인수 조건의 delta "0.1"은 `0.10000000000000001`로 기록된다.\n
+body	O	1b01e8d9	## 준비\n공통 준비 (DSN-23 형태, `tests/system/`):\n- 샘플 프로그램은 사용자 코드처럼 `include/kiotty_test.hpp` 하나만 include 경로에 두고 빌드한다. `kt::implementation`을 쓰지 않는다.\n- 드라이버 `tests/system/run_case.cmake`가 프로그램을 인자와 함께 실행하고 종료 코드, 표준 출력, 표준 오류를 정규식으로 판정한다. 테스트 파일은 `event_dump`(UI-301·302만 보고 레코드를 한 줄씩 글로 바꾸는 도구)로 읽어 판정한다.\n- 각 ST는 CTest 이름 `ST-xx-…`로 등록하고, MinGW·MSVC·Linux·macOS(CI)에서 같은 절차로 돈다.\n\n- `sample_app`의 `ST_VALUE_EQUAL`(`EQUAL`, 3, 4), `ST_VALUE_RANGE`(`IN_CLOSED_RANGE`, 5, 1, 3), `ST_VALUE_NEAR`(`NEAR`, 1.5, 1.0, 0.1).\n\n## 절차\n1. `sample_app --filter ST_VALUE_* --output value.ktf`\n2. `event_dump value.ktf`\n\n## 기대 결과\n1. 리포트: EQUAL 블록에 `CRITERIA 1 IS_EQUAL`과 `expected=4 actual=3`, 범위 블록에 `low=1 high=3 actual=5`, NEAR 블록에 `expected=1 delta=0.10000000000000001 actual=1.5`.\n2. CHANGE_CRITERIA_STATUS 레코드의 값 문자열 4개(actual, expected, expected2, delta)가 차례로 (3, 4, 빈, 빈), (5, 1, 3, 빈), (1.5, 1, 빈, 0.10000000000000001)이다.\n\n부동소수는 되읽어 같은 값이 나오는 `%.17g`로 쓴다 (DSN-04, REQ-010 인수 조건, CR-009).\n
 body	O	1b93f12b	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: post_skip_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\nA가 실패하면 POST 본문은 돌지 않고 FAIL이며, 리포트에 `SKIPPED target failed`가 나온다.\n
 body	O	1c41b934	## 진술\n실패한 CRITERIA는 STEP, 설명, 기대 값, 실제 값, C++ 소스 위치를 담은 JUnit 실패로 보고된다.\n\n## 근거 시나리오\n개발자가 Android Studio의 실패 메시지만 보고 C++ 코드의 실패 지점을 찾는다.\n\n## 인수 조건\n- 전제 조건: expected 4, actual 3으로 실패하는 CRITERIA가 있다.\n  행동: Instrumented Test를 실행한다.\n  기대 결과: JUnit 실패 메시지에 STEP 번호와 설명, CRITERIA 설명, expected 4, actual 3이 있고 스택 트레이스에 `파일:줄`이 있다.\n
 body	O	1f8c960a	## 실행 명령\r\n- `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/build/build.ps1 -Toolchain mingw` 와 `-Toolchain msvc` (CTest `ST-16-suite, ST-16-limit`)\r\n- GitHub Actions `checks` 실행 48004267770 (커밋 54a5416, ubuntu-latest g++·clang++, macos-latest clang++)\r\n\r\n## 실패 내용\r\n없음. MinGW·MSVC·Linux GCC·Linux clang·macOS clang에서 모두 통과 (CTest 69/69).\n
@@ -1981,6 +2013,7 @@ body	O	24a8c20d	## 대상\nJNI 브리지\n\n## 전제 조건\nUT-29의 실패 �
 body	O	25f2c19d	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: argument_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\n4096바이트 인자는 받아들인다. 빈 인자, 4097바이트, 잘못된 UTF-8, `--x`, 값 없는 `--suite`는 테스트를 실행하지 않고 종료 코드 2와 이유 한 줄(`kiotty-test: invalid argument at position N`)을 낸다.\n
 body	O	2722faab	## 목적\nC++ 프로젝트가 테스트 ID, 요약, 과정(STEP), 통과조건(CRITERIA), 선행·후행 조건을 코드에 적고 실행할 수 있게 한다.\n\n## 결정\n- 고른 안: C++17 single header 하나(`include/kiotty_test.hpp`). 매크로는 얇은 껍데기이고 로직은 namespace 안 함수에 둔다. 매크로 접두사 기본값은 `KT_`다.\n- 고른 안: Test ID는 C++ 식별자다. 환경 타입은 TEST 정의에서 선언하고, `KT_PRE_CONDITION(ID)`는 타입 지정 없이 환경을 돌려준다 (exp02).\n- 고른 안: 실행 순서는 링커 섹션에 남은 선행 조건 참조로 실행 전에 정한다. 순환은 실행 전 오류다 (exp02).\n- 고른 안: 후행 조건은 대상 TEST를 직접·간접으로 쓰는 모든 테스트가 끝난 뒤, 그 성패와 무관하게 실행한다. 대상 TEST가 실패했으면 실행하지 않고 실패 처리한다.\n- 다른 안: 문자열 ID와 `environment.value<T>()` — 타입 오류를 실행 시점에야 알 수 있어 버렸다.\n- 다른 안: `PRE_CONDITION` 호출 시 선행 TEST를 그 자리에서 실행 — 재귀가 생겨 공통 수칙 RULE-011과 맞지 않아 버렸다.\n\n## 범위\n- TEST, STEP(깊이 1~4), CRITERIA(TRUE/FALSE, 비교 6종, 범위 4종, NEAR, STRICTLY_NEAR), SUCCESS\n- PRE_CONDITION, CHECK_PRECONDITION, POST_CONDITION, SUITE\n- 실행기, 결과 자료구조 (Test, PreCondition, Step, Criteria)\n- 단일 스레드만 지원한다.\n\n## 단계 계획\nStep 2부터 12까지 모두 밟는다. 근거: docs/plan.md 7.1절, 3.1·3.2절.\n
 body	O	277b96c7	## 준비\n공통 준비 (DSN-25·26 형태, `tests/system/android/`):\n- 샘플 Android 모듈 `:sample`이 `tests/system/android/sample_tests.cpp`(TEST 7개: 성공 5, 실패 2)를 공유 라이브러리로 빌드하고, 테스트 클래스는 `@RunWith(KiottyTestRunner::class)`와 `@KiottyLibrary`만 단 빈 클래스다.\n- 드라이버는 build 스킬의 `system-android` 단계다. Gradle을 돌린 뒤 JUnit XML 결과(`androidTest-results/connected`, `test-results/testDebugUnitTest`)를 읽어 판정한다. 실패 2건은 기대한 것이므로 Gradle 실패 자체는 판정에 쓰지 않는다.\n\n- 기기 연결.\n\n## 절차\n1. `:sample:connectedDebugAndroidTest`\n2. JUnit XML을 읽는다.\n\n## 기대 결과\n1~2. 샘플 클래스의 testcase가 7개이고, 이름이 TEST ID와 같으며, 5개 성공·2개 실패다.\n
+body	O	28756c4d	## 실행 명령\n- `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/build/build.ps1 -Toolchain export` (`tests/unit/export_check.ps1`: 임시 git 저장소에서 `tools/export_header.sh`와 `.ps1`을 밖에서 실행)\n- GitHub Actions `checks` 실행 48004267770의 Linux 단계 (tag 없는 HEAD에서 `export_header.sh` 거부)\n\n## 실패 내용\n없음. tag 없음, `nightly` tag, `v0.1.0` 뒤 헤더 수정의 세 저장소에서 두 스크립트 모두 종료 코드 1과 이유 한 줄을 내고 출력 파일을 만들지 않았다.\n
 body	O	28f55611	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: suite_check, suite_limit_63_check, suite_limit_64_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\nB_SUITE를 먼저 정의해도 이름 순으로 A_SUITE=0, B_SUITE=1. 두 파일의 A_SUITE 패턴이 합쳐지고, A_SUITE를 고르면 X, Y1, 선행 BASE, X의 POST만 실행된다. Suite 63개는 실행되고(마스크 63비트), 64개는 runTests·listTests 모두 TOO_MANY_SUITES.\n
 body	O	2a614f5e	## 실행 명령\n- `powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skillsuilduild.ps1 -Toolchain mingw|msvc|export` (이 PC)\n- GitHub Actions `checks` 실행 47993702543 (커밋 8a97fbe, ubuntu-latest g++·clang++, macos-latest clang++)\n- Android arm64·armv7·Gradle: `tests/unit` 이동 직후 같은 세션에서 `-Toolchain android-arm64|android-armv7|android-gradle` (기기 R54W7047RLM)\n\n## 실패 내용\n최종 실행에서는 없음. 진행 중 macOS에서 두 번 실패해 고쳤다.\n1. Apple clang이 `_FORTIFY_SOURCE`를 미리 정의해 `-D_FORTIFY_SOURCE=2`가 `-Werror`로 빌드 실패 → `-U` 후 정의 (DSN-17).\n2. Mach-O ASan이 슬롯 사이 redzone을 넣어 섹션 순회가 global-buffer-overflow로 중단(27/34) → 슬롯에 `no_sanitize("address")` (DSN-11).\n\n## 확인한 것\n- MinGW 34/34, MSVC 34/34, export_check 49/0, prefix_check 10/0.\n- Linux GCC 34/34, Linux clang 34/34(ASan+UBSan), macOS clang 34/34(ASan+UBSan). Linux에서 export_header.sh가 tag 없는 HEAD를 거부.\n- Android: arm64·armv7 기기 실행, Gradle BridgeTest 기기 4/0, 로컬 JVM 3+1/0 (이동 직후). 이후 헤더 변경은 `__APPLE__` 구역뿐이라 Android 빌드에 영향이 없다. 최종 재실행 때는 기기가 연결되어 있지 않았다.\n
 body	O	2a8b8df0	## 진술\nCRITERIA는 delta 이하(NEAR)와 delta 미만(STRICTLY_NEAR) 근접 비교를 제공한다.\n\n## 근거 시나리오\n개발자가 부동소수 결과를 기대 값과 허용 오차로 비교한다. 두 매크로는 모두 (actual, expected, delta)를 받는다.\n\n## 인수 조건\n- 전제 조건: actual과 expected의 차이가 정확히 delta다.\n  행동: NEAR와 STRICTLY_NEAR를 실행한다.\n  기대 결과: NEAR는 통과하고 STRICTLY_NEAR는 실패한다.\n
@@ -2000,6 +2033,7 @@ body	O	3315a120	## 수칙\r\r\n4.7 매직 넘버를 쓰지 않는다. `constexpr
 body	O	35c6742c	## 대상\n`StepScope`, TEST 종료 처리\n\n## 전제 조건\nSTEP 1, 2, 3이 있고 STEP 2의 CRITERIA가 실패하는 TEST와, 모두 통과하는 TEST.\n\n## 행동\n실행하고, 테스트 파일의 STEP 상태 레코드 순서도 읽는다.\n\n## 기대 결과\n통과 TEST: 각 STEP이 DOING 뒤 SUCCESS. 실패 TEST: STEP 1 SUCCESS, STEP 2 FAIL, STEP 3 TO_DO. TEST는 각각 SUCCESS, FAIL.\n
 body	O	3689978a	## 수칙\n6.3 한 흐름은 한 맥락만 다룬다. 여러 맥락이 필요하면 상위 맥락 함수가 조합한다.\n
 body	O	3721f8af	- 로그·에러 메시지에 넣지 않는다.\n- 비교는 상수 시간 `constantTimeEquals` 를 쓴다.\n
+body	O	379500be	## 실행 명령\n- `ctest --test-dir build/mingw -R ST-10` (CR-009로 REQ-010 인수 조건을 고친 뒤 다시 실행)\n\n## 실패 내용\n없음. 고친 인수 조건(종류 IS_EQUAL, delta "0.10000000000000001")대로 기록된다.\n
 body	O	382a3811	## 실행 명령\n- `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/build/build.ps1 -Toolchain system-android` (판정: `tests/system/android/judge.ps1`)\n\n## 실패 내용\n없음. `:sample:testDebugUnitTest`에 JUnit 테스트 7개, 실패 2개가 기대대로 나왔고, `android/sample`에 JNI·라이브러리 로딩 코드가 없으며 Kotlin 쪽은 빈 클래스 하나다.\n
 body	O	38c7c899	## 진술\n테스트 프로그램은 테스트를 실행하지 않고 모든 TEST의 ID, 요약, 선행 조건, 과정, 통과조건, Suite를 수집한다.\n\n## 근거 시나리오\nGUI가 테스트를 시작하기 전에 전체 표를 그려야 한다.\n\n## 인수 조건\n- 전제 조건: `if/else`의 두 분기에 서로 다른 STEP과 CRITERIA가 있는 TEST가 있다.\n  행동: 정적 목록을 뽑는다.\n  기대 결과: 테스트 본문은 실행되지 않고, 두 분기의 STEP과 CRITERIA가 모두 목록에 나온다.\n
 body	O	391ea013	## 진술\n라이브러리는 C++17 single header 하나다.\n\n## 근거 시나리오\n사용자가 헤더 파일 하나를 복사해 바로 쓴다.\n\n## 인수 조건\n- 전제 조건: C++17 컴파일러와 `include/kiotty_test.hpp` 하나가 있다.\n  행동: 그 헤더만 include한 테스트 프로그램을 빌드한다.\n  기대 결과: 빌드된다.\n
@@ -2011,6 +2045,7 @@ body	O	3e2c7c6a	빈 입력, 최대 길이, 최대 길이 + 1, 중간 null 바이
 body	O	3e754817	## 진술\nCRITERIA는 1~4단계 깊이의 자체 번호와 설명을 갖고, 실패하면 테스트를 즉시 끝낸다.\n\n## 근거 시나리오\n개발자가 다른 프레임워크의 ASSERT 대신 `KT_CRITERIA_EQUAL(1, 1, "…", actual, expected)`를 쓴다. 번호는 통과조건 자체의 번호다.\n\n## 인수 조건\n- 전제 조건: 실패하는 CRITERIA 뒤에 부수 효과가 있는 코드가 있는 TEST가 있다.\n  행동: 실행한다.\n  기대 결과: 그 코드는 실행되지 않는다.\n- 전제 조건: `KT_CRITERIA_EQUAL(1, 1, "…", a, b)`가 있는 TEST가 있다.\n  행동: 정적 목록을 뽑는다.\n  기대 결과: 그 통과조건의 번호가 `1.1`로 나온다.\n
 body	O	3e895dbd	- 경계: C interface, 파일, 소켓, DB, 환경 변수.\n- `parse*` 는 `Span<const char>` 를 받아 Entity 를 `Result` 로 돌려준다. 내부 함수는 검증이 끝난 Entity 만 받고 다시 검증하지 않는다.\n\n```cpp\nResult<Configuration, ErrorCode> parseConfiguration(Span<const char> input);                     // 경계: 검증\nResult<ServerHandle, ErrorCode> createServer(Context& context, const Configuration& configuration); // 내부: 검증 없음\n```\n
 body	O	3e99cf72	## 역할\nAndroid Instrumented Test에서 TEST 하나를 JUnit 테스트 하나로 실행하는 형태.\n\n## 구성\n- 네이티브: 사용자 앱(또는 라이브러리) 모듈의 CMake가 테스트 소스를 공유 라이브러리(`.so`)로 만든다. 소스 하나가 `KT_ENABLE_JNI`를 정의하고 헤더를 include한다. `main`은 없다.\n- Kotlin: `android/kiotty` 모듈(`dev.kiotty.test`)을 `androidTestImplementation`으로 넣는다. 처음에는 소스 포함(`includeBuild`), 첫 버전부터 JitPack.\n- 테스트 클래스: `@RunWith(KiottyTestRunner::class)`와 `@KiottyLibrary("라이브러리 이름", suite = …)`만 단 빈 클래스.\n- 실행: 기기에서 AndroidJUnitRunner가 러너를 만들고, 러너가 `.so`를 읽어 `list` → `run` → `finish`를 부른다.\n- 밖에서 보이는 것: JUnit 결과(TEST별 성공·실패, 실패 메시지, 스택 첫 줄의 C++ `파일:줄`).\n\n## 의존\nDSN-12 (JNI 브리지), DSN-13 (Kotlin 러너).\n\n## 이렇게 한 이유\nAndroid Studio와 Gradle이 JUnit 결과만 읽으므로 그 형식에 맞춘다 (REQ-022, REQ-023). 사용자는 JNI 코드를 쓰지 않는다 (REQ-040).\n
+body	O	3ee3c23d	## 실행 명령\n- `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/build/build.ps1 -Toolchain system-android` (`ANDROID_SERIAL=R54W7047RLM`, SM-X710 arm64; 판정: `tests/system/android/judge.ps1 -WithDevice`)\n\n## 실패 내용\n없음. `:sample:testDebugUnitTest`(호스트 `kiotty_sample.dll`)가 기기와 같은 TEST 7개, 같은 성패, 같은 실패 메시지와 위치를 냈다.\n\n처음 비교는 실패했다: 기기의 JUnit 보고가 메시지 각 줄의 앞 공백을 지워 글자가 달랐다. 내용 차이가 아니므로 판정에서 줄마다 앞뒤 공백을 무시하게 고쳤다 (`judge.ps1`의 `Get-Message`).\n
 body	O	3f0487e4	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: wildcard_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\n명세의 여섯 쌍(앞 넷 일치, 뒤 둘 불일치)과 빈 패턴·`?`·연속 별표·끝 리터럴 경계까지 맞다.\n
 body	O	3f95c4f5	## 수칙\n- `KT_` 매크로는 정적 메타데이터 선언, 소스 위치 전달, 함수 호출, 조기 return만 한다. 판정·기록·문자열화는 namespace 안 함수에 둔다.\n- `KT_` 매크로 펼침 결과에는 RULE-036(한 줄에 한 동작)을 적용하지 않는다.\n- `KT_PRE_CONDITION`의 결과는 `auto`로 받는다. RULE-039의 예외다.\n- 그 밖의 매크로는 RULE-046대로 쓰지 않는다. 예외: 플랫폼 선택 `#ifdef`, `#pragma once`.\n\n## 범위\n`include/kiotty_test.hpp`의 `KT_` 매크로와, 그 매크로를 쓰는 테스트 코드.\n\n## 공통 수칙과 다른 이유\n호출 위치별 정적 메타데이터, `__FILE__`·`__LINE__`, 호출한 함수에서의 조기 return은 C++17에서 매크로로만 할 수 있다. `KT_PRE_CONDITION`의 반환 타입은 라이브러리 내부 템플릿이라 사용자가 적을 수 없다.\n\n## 대체하는 공통 수칙\nRULE-046\n
 body	O	3fc1f024	## 목표\n선행 조건이 없는 TEST를 실행하고 판정 결과와 AI 리포트를 낸다.\n\n## 순서\n1. DSN-04 판정 함수와 문자열화\n2. DSN-05 실행기 (인자 해석, STEP 상태, 종료 판정)\n3. DSN-10 결과 모델과 리포트\n4. UT-06~15, UT-29\n\n## 끝났다는 기준\nUT-06~15와 UT-29가 통과하고, 예제 테스트 프로그램이 성공 한 줄 또는 실패 블록을 출력한다.\n
@@ -2093,6 +2128,7 @@ body	O	75c56b25	## 대상\n`KT_STEP` 펼침과 `StepScope`\n\n## 전제 조건\n
 body	O	763637a8	## 대상\n`parseArguments` (RULE-024)\n\n## 전제 조건\n빈 인자, 4096바이트 인자, 4097바이트 인자, 잘못된 UTF-8 인자, 모르는 옵션 `--x`, 값 없는 `--suite`.\n\n## 행동\n각 인자로 `kt::run`을 부른다.\n\n## 기대 결과\n4096바이트는 받아들이고, 나머지는 테스트를 실행하지 않고 종료 코드 2와 이유 한 줄을 낸다.\n
 body	O	76e370d8	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: file_format_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\nKTEV, 버전 1, 머리 길이 8. 모든 record_length가 8의 배수이고 레코드가 파일을 정확히 채운다. 순서는 BEGIN_RUN → 정의(2~6) → 상태(7~10) → END_RUN. 잘못된 magic과 더 높은 버전은 거부한다.\n
 body	O	771fd381	## 대상\nSuite 처리\n\n## 전제 조건\nSuite `B_SUITE`, `A_SUITE`(두 파일에 나뉘어 정의), 선행 TEST와 POST가 걸린 TEST들. 별도로 Suite 64개짜리 프로그램.\n\n## 행동\n`A_SUITE`를 골라 실행하고, 64개짜리를 실행한다.\n\n## 기대 결과\n`A_SUITE`의 번호는 0, `B_SUITE`는 1. 두 파일의 패턴이 합쳐진 TEST와 그 선행 TEST, 해당 POST만 실행된다. 64개짜리는 `TOO_MANY_SUITES`.\n
+body	O	77ac23fe	## 목적\nST-10을 구현하면서 REQ-010 인수 조건과 실제 기록이 다른 것을 찾았다. 부동소수 값은 되읽어 같은 값이 나오는 `%.17g`로 기록하므로(DSN-04, UT-10) `KT_CRITERIA_NEAR(1, "…", 1.5, 1.0, 0.1)`의 delta는 `"0.10000000000000001"`이다. 인수 조건은 `"0.1"`이라고 적었다. 종류도 실제 이름은 `IS_EQUAL`이다.\n\n## 결정\n- 고른 안: 현재 동작을 유지하고 REQ-010 인수 조건의 예시를 실제 기록에 맞춘다 (사용자 결정, CP-0016). 값을 손실 없이 남기는 것이 AI 리포트의 목적에 맞다.\n- 다른 안: 짧은 표기(`0.1`)로 바꾼다 — 헤더와 UT-10 기대값이 바뀌고, 서로 다른 두 값이 같은 글자로 보일 수 있다.\n\n## 범위\n- Step 2: REQ-010 인수 조건 고침 (종류 `IS_EQUAL`, delta `"0.10000000000000001"`).\n- Step 8~9: ST-10 본문은 이미 실제 값을 기대한다. 다시 돌려 결과를 남긴다.\n
 body	O	78082443	## 수칙\n- 요약은 간결한 한 문장이다. 한 문장으로 짧게 안 되면 짧은 두 문장으로 나눈다.\n- 과정·통과조건은 간결한 문장이다.\n- `KT_CRITERIA_TRUE/FALSE`에는 비교식을 넣지 않는다. 비교는 비교 CRITERIA를 쓴다.\n\n## 범위\n이 저장소의 테스트 코드와 문서 예제, 헤더의 작성 요령.\n\n## 공통 수칙과 다른 이유\n요구사항 문서 비기능 2와 사용자 결정 Q4. 비교 CRITERIA를 써야 실패 시 기대 값과 실제 값이 남는다. 더하는 수칙이다.\n\n## 대체하는 공통 수칙\n없음 (더하는 수칙)\n
 body	O	795ab7b5	## 수칙\n5.3 스택에 담기 큰 결과는 Context 안의 멤버 참조를 `Result<Value&, Code>` 로 돌려준다.\n
 body	O	7b73150b	## 시그니처\n```cpp\nResults kt::viewResults();\nstruct Results { Span<TestResult> tests; Span<PreConditionResult> pre_conditions; Span<StepResult> steps; Span<CriteriaResult> criterias; Span<SuiteResult> suites; };\nstruct TestResult { SourceLocation location; StringView id; StringView summary; uint64_t suite_mask; uint32_t target_test_index; uint32_t first_pre_condition_index, pre_condition_count, first_step_index, step_count, first_criteria_index, criteria_count; TestKind kind; TestStatus status; };\nstruct PreConditionResult { Number number; uint32_t test_index, target_test_index, parent_index; CriteriaStatus status; };\nstruct StepResult { SourceLocation location; StringView description; Number number; uint32_t test_index, parent_index; StepStatus status; };\nstruct CriteriaResult { ValueText actual, expected, expected2, delta; SourceLocation location; StringView description; Number number; uint32_t test_index, step_index, parent_index; CriteriaType type; CriteriaStatus status; };\nenum class StepStatus { TO_DO, DOING, SUCCESS, FAIL };\nenum class CriteriaStatus { PENDING, SUCCESS, FAIL };\nenum class CriteriaType { IS_TRUE, IS_FALSE, IS_EQUAL, IS_NOT_EQUAL, IS_LARGER_THAN, IS_SMALLER_THAN, IS_NO_LESS_THAN, IS_NO_MORE_THAN, IN_OPEN_RANGE, IN_CLOSED_RANGE, IN_HALF_OPEN_RANGE, IN_HALF_CLOSED_RANGE, IS_NEAR, IS_STRICTLY_NEAR };\n```\n- Use-case 15의 `subs`는 `parent_index`로 나타낸다 (RULE-027). 최상위는 `INVALID_INDEX`.\n- 한 TEST의 항목은 배열에서 연속이고 `first_*_index`와 `*_count`로 가리킨다.\n- `ValueText`는 64바이트 고정 버퍼다. 더 긴 값은 잘리고 끝에 `...`가 붙는다.\n- enum 멤버는 `IS_`/`IN_`으로 시작한다. Windows 헤더의 `TRUE`, `FALSE`, `NEAR` 매크로와 겹치지 않게 하려는 것이다.\n\n## 사전조건\n`runTests`·`listTests`·`run`을 부른 뒤에 부른다.\n\n## 사후조건\n같은 실행의 결과를 가리키는 읽기 전용 view를 돌려준다.\n\n## 에러 코드\n실행 전에 부르면 모든 Span이 비어 있다.\n\n## 소유권\n실행기가 소유한다. view는 다음 `runTests`/`listTests` 호출 전까지 유효하다.\n
@@ -2132,6 +2168,7 @@ body	O	95179954	## 진술\nCHECK_PRECONDITION은 선행 조건이 실패했으�
 body	O	97a7b380	## 시그니처\n```cpp\nconstexpr char MAGIC[4]{'K','T','E','V'};\nconstexpr uint16_t FORMAT_VERSION{1};\nconstexpr uint32_t RECORD_ALIGNMENT{8};\nstruct FileHeader { char magic[4]; uint16_t format_version; uint16_t record_header_length; };  // 8바이트\nstruct RecordHeader { uint32_t record_length; RecordKind kind; uint16_t _reserved; };          // 8바이트\n```\n- 파일 = `FileHeader` + 레코드의 연속. 모든 정수는 little-endian이다.\n- 레코드 = `RecordHeader` + 고정 본문(UI-302) + 문자열들 + 0 채움. `record_length`는 머리를 포함한 전체 길이이고 8의 배수다.\n- 문자열 = `uint32_t` 바이트 길이 + UTF-8 바이트 (null 없음).\n\n## 사전조건\n읽는 쪽은 마지막으로 읽은 offset을 기억한다.\n\n## 사후조건\n- 쓰는 쪽은 레코드 하나를 한 번의 쓰기로 덧붙인다.\n- 읽는 쪽은 남은 바이트가 8보다 짧거나 `record_length`보다 짧으면 그 레코드를 아직 읽지 않고 기다린다. 그래서 끝이 잘린 파일도 마지막 완전한 레코드까지 읽힌다.\n- 모르는 `RecordKind`는 `record_length`만큼 건너뛴다.\n\n## 에러 코드\n`magic`이 다르거나 `format_version`이 더 크면 읽는 쪽은 그 파일을 열지 않는다.\n\n## 소유권\n없음.\n
 body	O	97c464fc	## 수칙\n- 메타데이터는 문자열 리터럴, 소유 TEST, 참조 TEST를 `const` raw pointer로 가리킨다. 이 포인터들은 프로그램 수명 동안 유효한 정적 데이터만 가리킨다.\n- 링커 섹션에는 메타데이터 포인터만 둔다.\n- 실행기 안의 관계는 index로 다룬다 (RULE-027).\n- 그 밖의 코드는 RULE-013대로 raw pointer를 쓰지 않는다. 비소유 참조는 `&` 멤버로 두고 생성자에서 받는다.\n\n## 범위\n`constexpr` 메타데이터 구조체, 링커 섹션 슬롯, 섹션 시작·끝 표식.\n\n## 공통 수칙과 다른 이유\n링커 섹션과 `constexpr` 초기화에는 포인터만 둘 수 있다. 정적 데이터라 소유권과 수명 문제가 없다.\n\n## 대체하는 공통 수칙\nRULE-013\n
 body	O	9843246e	## 목적\nStep 8 확정 조건(기능 요구사항마다 시스템 테스트 하나)에 백로그 뷰어 요구사항이 걸린다 (plan R13, 사본 DB로 확인). 뷰어는 새 CR로 다시 받으므로 이번 릴리스 범위에서 뺀다.\n\n## 결정\n- 고른 안: REQ-025~029와 UI-500~504를 지운다. CR-004는 거부로 닫고, 뷰어를 다시 시작할 때 새 CR이 요구사항과 외부 인터페이스를 새로 쓴다. 지운 항목의 요약은 `docs/viewer_backlog.md`에 남기고, 전문은 CP-0003·CP-0004와 git 기록에 남는다. UI-500~504는 사용자 검토를 받은 적이 없다.\n- 다른 안: 요구사항을 남기고 종류 태그만 바꾼다 — 뜻과 다른 태그라 추적이 흐려진다. CR-004를 백로그로 둔다 — 사용자가 새 CR로 처리하기로 했다.\n\n## 범위\n- Step 2: REQ-025~029 삭제. DSN-09의 REQ-028 관계도 함께 사라진다.\n- Step 3: UI-500~504 삭제.\n- 개발 수칙 RULE-070·073, PRULE-011·013은 그대로 둔다 (뷰어가 돌아오면 다시 적용).\n\n## 단계 계획\nStep 2, 3을 밟고 Step 8로 간다. 설계에 뷰어 항목(DSN-14·15)은 없다. DSN-01의 `app/viewer/` 줄은 CR-008의 Step 4에서 함께 고친다.\n
+body	O	98c9b9a9	## 실행 명령\n- `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/build/build.ps1 -Toolchain system-android` (`ANDROID_SERIAL=R54W7047RLM`, SM-X710 arm64; 판정: `tests/system/android/judge.ps1 -WithDevice`)\n\n## 실패 내용\n없음. ST_ANDROID_03의 JUnit 실패 메시지에 `STEP 2 "계산한다."`, `CRITERIA 1 IS_EQUAL "합이 4다."`, `expected=4 actual=3`이 있고 스택 트레이스 첫 줄이 `kiotty.ST_ANDROID_03(sample_tests.cpp:30)`이다.\n
 body	O	9948f5de	```\n-Wall -Wextra -Werror -Wconversion -Wsign-compare -Wshadow -Wswitch\n-fno-exceptions -fno-rtti -fstack-protector-strong -D_FORTIFY_SOURCE=2\n```\n\n- 테스트 빌드는 ASan + UBSan 을 켠다. `parse*` 함수는 fuzz 테스트를 붙인다.\n
 body	O	9c5dc478	```cpp\nvoid doSomething(WorkContext& work, int32_t parameter)\n{\n    Span<char> buffer = work.scratch();  // 초기화 때 확보된 영역\n}\n```\n
 body	O	9c970174	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: comparison_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\nlow=1, high=3에서 값 0~4의 네 범위 판정이 표대로다.\n
@@ -2230,6 +2267,7 @@ body	O	e47ed635	## 수칙\n- 헤더가 내는 고정 문장(요약 줄, 리포�
 body	O	e589ee07	## 진술\nSTEP은 호출 시 DOING이 되고, 다음 STEP으로 넘어가거나 테스트가 끝나면 SUCCESS가 된다.\n\n## 근거 시나리오\nGUI가 현재 진행 중인 STEP을 검정, 끝난 STEP을 파랑으로 보여 줘야 한다.\n\n## 인수 조건\n- 전제 조건: STEP 1, STEP 2를 차례로 실행하는 TEST가 있다.\n  행동: STEP 2에 들어간 시점의 상태를 읽는다.\n  기대 결과: STEP 1은 SUCCESS, STEP 2는 DOING이다.\n- 전제 조건: 같은 TEST가 STEP 2 뒤에 끝난다.\n  행동: TEST가 끝난 뒤 상태를 읽는다.\n  기대 결과: STEP 2는 SUCCESS다.\n- 전제 조건: 어떤 STEP에도 도달하기 전인 TEST가 있다.\n  행동: 상태를 읽는다.\n  기대 결과: 모든 STEP이 TO_DO다.\n
 body	O	e62fd20c	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: multi_file_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\n네 툴체인 모두 TEST 3개와 각자의 STEP·CRITERIA가 나오고, 실행하면 3개 모두 통과한다.\n
 body	O	e7577277	- 전역 상태를 읽거나 쓰지 않는다.\n- 인자는 `const&` 가 기본이다.\n- 상태 변경이 목적인 함수는 그 객체를 유일한 non-const 인자로 받고, 이름이 동사로 그것을 말한다 (`appendToStream(Stream&, Span<const char>)`).\n
+body	O	e75f0c3a	## 실행 명령\n- `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/build/build.ps1 -Toolchain export` (`tests/unit/export_check.ps1`: 임시 git 저장소에서 `tools/export_header.sh`와 `.ps1`을 밖에서 실행)\n- GitHub Actions `checks` 실행 48004267770의 Linux 단계 (tag 없는 HEAD에서 `export_header.sh` 거부)\n\n## 실패 내용\n없음. export_check 49/0, prefix_check 10/0. `acme`·`ACME_`·`Acme` × 두 스크립트의 출력 6개가 바이트로 같고 `ACME_STEP`·`namespace acme`·`acme_meta`를 쓴다. 원본과 `acme_test.hpp`를 함께 링크한 프로그램에서 각 실행기가 자기 TEST·Suite만 실행했다. `9abc`·`ac-me`는 종료 코드 2, 출력 없음.\n
 body	O	ec65f5ec	## 시그니처\n`include/kiotty_test.hpp`를 include한 C++17 소스에서 쓰는 `KT_` 매크로 묶음 (UI-101~106).\n\n## 사전조건\nC++17 컴파일러. RULE-023의 빌드 옵션(`-fno-exceptions -fno-rtti` 포함)에서도 컴파일된다.\n\n## 사후조건\n매크로가 펼쳐진 자리에 정적 정의가 링커 섹션에 남는다. 테스트는 `kt::run`이 실행한다.\n\n## 에러 코드\n잘못된 사용은 컴파일 오류다 (번호 5개 이상, 없는 ID 참조, 환경 타입 불일치).\n\n## 소유권\n정적 정의는 프로그램 수명 동안 산다. 사용자는 아무것도 해제하지 않는다.\n
 body	O	ee3f22bf	C++ 에서 `std::unique_ptr` 을 `std::move` 로 넘기는 자리는 C 에서 다음 꼴로 쓴다. handle 이 `{ index, generation, type }` 값이라 소유권이 넘어간 뒤에도 호출자 손에 멀쩡해 보이는 복사본이 남는데, 코드만 봐서는 어느 호출에서 죽었는지 알 수 없다. 시그니처의 포인터 유무가 곧 이동 여부가 되게 한다.\n\n1. 소유권을 가져가는 함수는 handle 을 **포인터로, 마지막 인자** 에 받는다. 소유권을 가져가지 않는 함수는 handle 을 값으로 받는다.\n2. 성공하면 `*handle` 을 0 으로 지운다. 실패하면 손대지 않는다 (호출자가 그대로 다시 쓰거나 release 한다).\n3. 0 handle 은 어떤 함수에서도 `INVALID_HANDLE` 이다. handle 의 `type` 0 은 NONE 으로 예약한다.\n4. 가져간 실체는 새 소유자를 통해서만 본다. 옛 handle 로 조회하는 함수를 두지 않는다.\n5. 라이브러리는 그 포인터를 호출 동안만 쓰고 보관하지 않는다 (2.5 유지).\n\n지키는 예\n```c\n/* 소유권을 가져간다 — 포인터, 마지막 인자. 성공하면 *frame == 0 */\nAcmeImageResult Acme_appendImage(AcmeContext* context, AcmeRequest request, AcmeCineFrame* frame);\n/* 가져가지 않는다 — 값 */\nAcmeFrameInfoResult Acme_getCineFrameInfo(AcmeContext* context, AcmeCineFrame frame);\n\nAcmeCineFrame frame = Acme_createCineFrame(context, 33.3).frame;\nAcmeImageResult image = Acme_appendImage(context, request, &frame);   /* 여기서 죽는다 */\nAcme_releaseCineFrame(context, frame);                                 /* frame 은 0 — INVALID_HANDLE */\n```\n\n어기는 예\n```c\nAcmeImageResult Acme_appendImage(AcmeContext* context, AcmeRequest request, AcmeCineFrame frame);   /* 값으로 받아 가져감 — 읽는 사람이 모른다 */\nAcmeFrameInfoResult Acme_getFrameInfo(AcmeContext* context, AcmeCineFrame sealed_frame);         /* 옛 handle 로 조회 */\n```\n\n예외: 값을 **복사** 해 넣는 함수(예: Queue 의 push)는 가져가지 않으므로 값으로 받는다.\n
 body	O	ef4046db	## 대상\n`reportPreCondition`\n\n## 전제 조건\n실패하는 선행 TEST와 그것을 `KT_CHECK_PRECONDITION(1, …)`으로 쓰는 TEST.\n\n## 행동\n실행한다.\n\n## 기대 결과\n쓰는 TEST는 그 줄에서 FAIL로 끝나고, 선행 조건 1은 FAIL이며 대상 ID와 요약이 결과에 있다.\n

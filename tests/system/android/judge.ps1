@@ -30,10 +30,12 @@ function Read-Cases([string]$Directory) {
     return ,$cases
 }
 
-# The message without directories, so that host and device builds compare equal.
+# The message and the first stack line without directories and indentation: the device's result reporter
+# strips leading spaces of each line, the local JVM's does not.
 function Get-Message([string]$Text) {
-    $first = ($Text -split "`n")[0..3] -join "`n"
-    return ($first -replace ' at [^\n]*[\\/]', ' at ').Trim()
+    $lines = @($Text -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' })
+    $first = $lines[0..([Math]::Min(4, $lines.Count) - 1)] -join "`n"
+    return $first -replace ' at [^\n]*[\\/]', ' at '
 }
 
 $source = Join-Path $Root 'tests\system\android\sample_tests.cpp'
