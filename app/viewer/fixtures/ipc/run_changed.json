@@ -1,0 +1,69 @@
+{
+  "location": "fixtures/failed.ktf",
+  "rows": [
+    {
+      "criteria": [
+        {
+          "actual": "false",
+          "delta": "",
+          "description": "The flag is set.",
+          "expected": "true",
+          "expected2": "",
+          "line": 19,
+          "number": [
+            1
+          ],
+          "status": "FAIL",
+          "type": "IS_TRUE"
+        }
+      ],
+      "file": "failed.cpp",
+      "id": "FX_FAIL_TRUE",
+      "index": 0,
+      "kind": "TEST",
+      "line": 17,
+      "preConditions": [],
+      "status": "FAIL",
+      "steps": [],
+      "suites": [],
+      "summary": "IS_TRUE fails."
+    },
+    {
+      "criteria": [
+        {
+          "actual": "true",
+          "delta": "",
+          "description": "The flag is clear.",
+          "expected": "false",
+          "expected2": "",
+          "line": 24,
+          "number": [
+            1
+          ],
+          "status": "FAIL",
+          "type": "IS_FALSE"
+        }
+      ],
+      "file": "failed.cpp",
+      "id": "FX_FAIL_FALSE",
+      "index": 1,
+      "kind": "TEST",
+      "line": 22,
+      "preConditions": [],
+      "status": "FAIL",
+      "steps": [],
+      "suites": [],
+      "summary": "IS_FALSE fails."
+    }
+  ],
+  "summary": {
+    "failed": 16,
+    "isEnded": true,
+    "notRun": 0,
+    "passed": 3,
+    "running": 0,
+    "startedAtMilliseconds": 0,
+    "state": "HAS_FAILURE",
+    "total": 19
+  }
+}

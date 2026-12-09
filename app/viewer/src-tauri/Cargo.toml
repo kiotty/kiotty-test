@@ -1,0 +1,32 @@
+[package]
+name = "kiotty-test-viewer"
+version = "0.0.0"
+description = "Kiotty-Test viewer"
+authors = ["kiotty"]
+publish = false
+edition = "2024"
+
+[lib]
+name = "kiotty_test_viewer_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-saf = { path = "../plugins/tauri-plugin-saf" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+notify = "8"
+tauri-plugin-dialog = "2"
+
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

@@ -1,0 +1,13 @@
+[
+  {
+    "index": 2,
+    "result": "ADDED"
+  },
+  {
+    "index": 0,
+    "result": "DUPLICATE"
+  },
+  {
+    "result": "CANCELLED"
+  }
+]

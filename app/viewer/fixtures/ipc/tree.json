@@ -1,0 +1,35 @@
+{
+  "directories": [
+    {
+      "displayName": "fixtures",
+      "error": null,
+      "files": [
+        {
+          "location": "fixtures/failed.ktf",
+          "modifiedMilliseconds": 0,
+          "name": "failed.ktf",
+          "size": 0,
+          "state": "HAS_FAILURE"
+        },
+        {
+          "location": "fixtures/passed.ktf",
+          "modifiedMilliseconds": 0,
+          "name": "passed.ktf",
+          "size": 0,
+          "state": "ALL_PASSED"
+        }
+      ],
+      "isExpanded": true,
+      "location": "fixtures"
+    },
+    {
+      "displayName": "gone",
+      "error": {
+        "code": "DIRECTORY_NOT_FOUND"
+      },
+      "files": [],
+      "isExpanded": false,
+      "location": "gone"
+    }
+  ]
+}

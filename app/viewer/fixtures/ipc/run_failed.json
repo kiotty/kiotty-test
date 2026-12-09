@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "CORRUPTED_RECORD",
+    "offset": 200
+  },
+  "location": "fixtures/failed.ktf"
+}

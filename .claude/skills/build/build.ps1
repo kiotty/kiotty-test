@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('mingw', 'msvc', 'android-arm64', 'android-armv7', 'android-gradle', 'system-android', 'export', 'all')]
+    [ValidateSet('mingw', 'msvc', 'android-arm64', 'android-armv7', 'android-gradle', 'system-android', 'export', 'viewer', 'viewer-android', 'all')]
     [string]$Toolchain = 'all',
     [switch]$NoRun,
     [switch]$Clean
@@ -13,7 +13,10 @@ $NdkRoot = if ($env:ANDROID_NDK_ROOT) { $env:ANDROID_NDK_ROOT } else { Join-Path
 $MingwBin = if ($env:MINGW_BIN) { $env:MINGW_BIN } else { 'C:\msys64\mingw64\bin' }
 $Adb = Join-Path $SdkRoot 'platform-tools\adb.exe'
 $DeviceRoot = '/data/local/tmp/kiotty_test'
-$StudioJava = Join-Path $env:ProgramFiles 'Android\Android Studio\jbr'
+$StudioJava = Get-ChildItem (Join-Path $env:ProgramFiles 'Android') -Directory -Filter 'Android Studio*' -ErrorAction SilentlyContinue |
+    ForEach-Object { Join-Path $_.FullName 'jbr' } |
+    Where-Object { Test-Path (Join-Path $_ 'lib\jvm.cfg') } |
+    Select-Object -First 1
 
 function Assert-Path([string]$Path, [string]$What) {
     if (-not (Test-Path $Path)) { throw "$What not found: $Path" }
@@ -208,10 +211,93 @@ function Build-Export {
     Invoke-Native 'export check' { powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Root 'tests\unit\export_check.ps1') -Root $Root -WorkDirectory $workDirectory -MingwBin $MingwBin }
 }
 
+function Get-ProductVersion {
+    $line = Get-Content -Encoding UTF8 (Join-Path $Root 'README.md') | Where-Object { $_ -match '^\d+\.\d+\.\d+$' } | Select-Object -First 1
+    if (-not $line) { throw 'No version line (x.y.z) in README.md' }
+    return $line
+}
+
+function Write-VersionConfig {
+    $directory = Join-Path $Root 'build\viewer'
+    New-Item -ItemType Directory -Force $directory | Out-Null
+    $path = Join-Path $directory 'version.json'
+    Set-Content -Path $path -Value ('{"version":"' + (Get-ProductVersion) + '"}') -Encoding ASCII
+    return $path
+}
+
+function Invoke-InViewer([scriptblock]$Command) {
+    Push-Location (Join-Path $Root 'app\viewer')
+    try { & $Command } finally { Pop-Location }
+}
+
+# Fixture test files (DSN-67): each fixture program writes <name>.ktf, its stdout report and its --list output.
+function New-ViewerFixtures {
+    Assert-Path (Join-Path $MingwBin 'g++.exe') 'MinGW g++'
+    $directory = Join-Path $Root 'build\viewer\fixtures'
+    New-Item -ItemType Directory -Force $directory | Out-Null
+    $env:PATH = "$MingwBin;$env:PATH"
+    $expected = @{ passed = 0; failed = 1; running = 3; suites = 0 }
+    foreach ($name in $expected.Keys) {
+        $program = Join-Path $directory "$name.exe"
+        $source = Join-Path $Root "app\viewer\fixtures\$name.cpp"
+        Invoke-Native "fixture $name build" { g++ -std=c++17 -O2 -Wall -Wextra -Werror -I (Join-Path $Root 'include') $source -o $program }
+        $output = Join-Path $directory $name
+        Invoke-Native "fixture $name list" { cmd /c "`"$program`" --list > `"$output.list.txt`"" }
+        Remove-Item -Force -ErrorAction SilentlyContinue "$output.ktf"
+        cmd /c "`"$program`" --output `"$output.ktf`" > `"$output.report.txt`""
+        if ($LASTEXITCODE -ne $expected[$name]) { throw "fixture $name ended with $LASTEXITCODE" }
+    }
+    $env:KIOTTY_VIEWER_FIXTURES = $directory
+}
+
+# Viewer for Windows (DSN-65, 67): frontend tests, backend tests, release exe and NSIS installer.
+function Build-Viewer {
+    $config = Write-VersionConfig
+    Invoke-InViewer {
+        Invoke-Native 'viewer npm install' { npm install --no-audit --no-fund }
+        if (-not $NoRun) { Invoke-Native 'viewer node tests' { npm test } }
+        if (-not $NoRun) { New-ViewerFixtures }
+        Push-Location 'src-tauri'
+        try {
+            if (-not $NoRun) { Invoke-Native 'viewer cargo tests' { cargo test } }
+        } finally {
+            Pop-Location
+        }
+        Invoke-Native 'viewer windows build' { npx tauri build --ci --config $config }
+    }
+    Write-Host "viewer: $(Join-Path $Root 'app\viewer\src-tauri\target\release\kiotty-test-viewer.exe')"
+}
+
+# Viewer for Android (DSN-66): arm64 and armv7 debug APK, installed and started when a device is connected.
+function Build-ViewerAndroid {
+    $javaHome = if ($env:KIOTTY_GRADLE_JAVA_HOME) { $env:KIOTTY_GRADLE_JAVA_HOME } else { $StudioJava }
+    Assert-Path (Join-Path $javaHome 'lib\jvm.cfg') 'Java for Gradle'
+    Assert-Path $NdkRoot 'Android NDK'
+    $config = Write-VersionConfig
+    $saved = @($env:JAVA_HOME, $env:ANDROID_HOME, $env:NDK_HOME)
+    $env:JAVA_HOME = $javaHome
+    $env:ANDROID_HOME = $SdkRoot
+    $env:NDK_HOME = $NdkRoot
+    try {
+        Invoke-InViewer {
+            Invoke-Native 'viewer npm install' { npm install --no-audit --no-fund }
+            Invoke-Native 'viewer android build' { npx tauri android build --apk --target aarch64 --target armv7 --debug --ci --config $config }
+        }
+    } finally {
+        $env:JAVA_HOME, $env:ANDROID_HOME, $env:NDK_HOME = $saved
+    }
+    $apk = Join-Path $Root 'app\viewer\src-tauri\gen\android\app\build\outputs\apk\universal\debug\app-universal-debug.apk'
+    Write-Host "viewer apk: $apk"
+    $hasDevice = (Test-Path $Adb) -and (@(& $Adb devices | Select-String -Pattern '\tdevice$').Count -gt 0)
+    if ($NoRun -or -not $hasDevice) { return }
+    Invoke-Native 'viewer install' { & $Adb install -r $apk }
+    Invoke-Native 'viewer start' { & $Adb shell monkey -p dev.kiotty.viewer -c android.intent.category.LAUNCHER 1 }
+}
+
 Assert-Path (Join-Path $CMakeBin 'cmake.exe') 'CMake'
 Assert-Path (Join-Path $CMakeBin 'ninja.exe') 'Ninja'
 
-$selected = if ($Toolchain -eq 'all') { @('mingw', 'msvc', 'android-arm64', 'android-armv7', 'android-gradle', 'system-android', 'export') } else { @($Toolchain) }
+$selected = if ($Toolchain -eq 'all') { @('mingw', 'msvc', 'android-arm64', 'android-armv7', 'android-gradle', 'system-android', 'export', 'viewer') } else { @($Toolchain) }
 foreach ($name in $selected) {
     Write-Host "=== $name"
     switch ($name) {
@@ -222,6 +308,8 @@ foreach ($name in $selected) {
         'android-gradle' { Build-AndroidGradle }
         'system-android' { Build-SystemAndroid }
         'export' { Build-Export }
+        'viewer' { Build-Viewer }
+        'viewer-android' { Build-ViewerAndroid }
     }
 }
 Write-Host "=== done: $($selected -join ', ')"
