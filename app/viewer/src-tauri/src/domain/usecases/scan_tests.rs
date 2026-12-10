@@ -13,7 +13,7 @@ fn state_with(names: &[&str]) -> AppState {
         display_name: name.to_string(),
         is_expanded: true,
     });
-    AppState::new(Settings { directories: directories.collect() })
+    AppState::new(Settings::with_directories(directories.collect()))
 }
 
 fn listed(state: &AppState, index: usize) -> Vec<(&str, FileState)> {
@@ -54,4 +54,19 @@ fn ut54_scan_keeps_test_files_and_summarizes_only_changed_files() {
     assert!(scan_directory(&mut state, &files, 0).is_changed);
     assert_eq!(files.open_count(), opened + 1);
     assert_eq!(listed(&state, 0)[2], ("running.ktf", FileState::AllPassed));
+}
+
+#[test]
+fn ut54_scan_lists_only_files_named_ktf() {
+    let files = MockFileSource::default();
+    let passed = read_fixture("passed.ktf");
+    files.write("X/passed.ktf", &passed);
+    files.write("X/upper.KTF", &passed);
+    files.write("X/passed.bin", &passed);
+    files.write("X/ktf", &passed);
+    let mut state = state_with(&["X"]);
+    scan_directory(&mut state, &files, 0);
+    let names: Vec<_> = listed(&state, 0).into_iter().map(|(name, _)| name).collect();
+    assert_eq!(names, ["passed.ktf", "upper.KTF"]);
+    assert_eq!(files.open_count(), 2);
 }

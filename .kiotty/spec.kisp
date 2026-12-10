@@ -27,7 +27,15 @@ checkpoint	O	19	18	2	done	1796719600	뷰어 요구사항 (CR-004)
 checkpoint	O	20	19	3	done	1796719822	뷰어 GUI 뷰 (CR-004)
 checkpoint	O	21	20	4	done	1796781014	뷰어 설계 (CR-004)
 checkpoint	O	22	21	5	done	1796784145	뷰어 유닛 테스트 (CR-004)
-checkpoint	O	23	22	6	running	1796787224	뷰어 개발 계획 (CR-004)
+checkpoint	O	23	22	6	done	1796787224	뷰어 개발 계획 (CR-004)
+checkpoint	O	24	23	1	done	1796882347	뷰어 화면 피드백과 구현 중 바뀐 설계 (CR-011)
+checkpoint	O	25	24	2	running	1796882466	뷰어 화면 피드백 요구사항 (CR-011)
+checkpoint	O	26	25	3	done	1796882639	뷰어 화면 피드백 외부 인터페이스 (CR-011)
+checkpoint	O	27	26	3	done	1796882870	뷰어 화면 피드백 외부 인터페이스 본문 (CR-011)
+checkpoint	O	28	27	4	done	1796883005	뷰어 화면 피드백 설계 (CR-011)
+checkpoint	O	29	28	5	done	1796883481	뷰어 화면 피드백 유닛 테스트 (CR-011)
+checkpoint	O	30	29	6	done	1796883619	뷰어 화면 피드백 개발 계획 (CR-011)
+checkpoint	O	31	30	7	running	1796883645	뷰어 화면 피드백 구현 (CR-011)
 TABLE	item	O/X	key	id
 item	O	00215c83	UI-501
 item	O	004df3a7	DSN-15
@@ -181,6 +189,7 @@ item	O	52815879	UTR-034
 item	O	52b14053	STR-023
 item	O	53e68484	RULE-004
 item	O	5494e1f5	UI-703
+item	O	54ba5acc	UT-69
 item	O	54d60399	DSN-31
 item	O	55ca837c	STR-014
 item	O	55e5bdf5	REQ-024
@@ -209,6 +218,7 @@ item	O	607eb599	UTR-009
 item	O	61353ed7	RULE-067
 item	O	61fc7fe3	ST-25
 item	O	620aa980	UTR-036
+item	O	6215eb48	MS-13
 item	O	637a062d	DSN-61
 item	O	648e5679	UTR-022
 item	O	652a9289	DSN-10
@@ -280,6 +290,7 @@ item	O	8deaabe5	DSN-64
 item	O	8fac6baf	RULE-028
 item	O	903f3c53	REQ-002
 item	O	907113be	STR-003
+item	O	907bd87c	UT-68
 item	O	92cd7662	RULE-034
 item	O	92f2114a	UTR-015
 item	O	95179954	REQ-014
@@ -326,6 +337,7 @@ item	O	aded2448	UTR-012
 item	O	afdbaf00	UI-503
 item	O	b0bd7050	UTR-028
 item	O	b0ea0ec0	UT-30
+item	O	b1283e2b	REQ-054
 item	O	b160c0c4	RULE-003
 item	O	b177af92	RULE-065
 item	O	b26e1b10	DSN-18
@@ -339,6 +351,7 @@ item	O	b90ba1de	RULE-058
 item	O	b948fce8	MS-08
 item	O	b952a07c	DSN-65
 item	O	b9b3b90d	REQ-013
+item	O	bb1d49c9	REQ-055
 item	O	bda57c7b	DSN-62
 item	O	be1d8949	RULE-005
 item	O	be9314ad	DSN-05
@@ -361,6 +374,7 @@ item	O	c98e81cc	RULE-041
 item	O	c9a3e428	UTR-003
 item	O	ca09df60	RULE-054
 item	O	ca0cda1a	ST-26
+item	O	ca3070ef	CR-011
 item	O	ca4bc042	REQ-040
 item	O	caa76f63	ST-29
 item	O	cbb1ce3f	UI-712
@@ -419,6 +433,7 @@ item	O	eb342b96	MS-09
 item	O	ec65f5ec	UI-100
 item	O	ee3f22bf	RULE-076
 item	O	ef4046db	UT-23
+item	O	f06b3d37	UT-67
 item	O	f0f64af3	UT-17
 item	O	f1253195	ST-07
 item	O	f1dcaa96	UT-24
@@ -435,6 +450,7 @@ item	O	f7c19b60	REQ-051
 item	O	f85cdbcd	UTR-017
 item	O	f94e267c	ST-12
 item	O	f99161e2	RULE-012
+item	O	fae1f29c	UTR-038
 item	O	fc4a0279	STR-004
 item	O	fc715552	RULE-075
 item	O	fcad5ab0	UT-27
@@ -448,8 +464,10 @@ item_version	O	008cabe2	22	unit_test_plan	-	활성 파일만 읽고, 지우면 �
 item_version	O	0205b93e	3	requirement	-	선행 조건이 순환하면 실행기는 아무 테스트도 실행하지 않고 오류로 알린다.		9c62da17c2c25347
 item_version	O	0224b4cf	3	requirement	-	CRITERIA는 boolean 값 하나를 판정하는 TRUE, FALSE를 제공한다.		6bd4330a73472587
 item_version	O	026cb328	22	unit_test_plan	-	검색과 Suite 태그가 수칙대로 행을 추린다		f9f379a130bd1208
+item_version	O	026cb328	29	unit_test_plan	-	검색과 Suite 태그가 수칙대로 행을 추린다		b9dc1300aadf0ebb
 item_version	O	02cda7e1	8	unit_test_result	-	UT-09 결과		0d448e921464f0d9
 item_version	O	03a92831	21	design	-	프런트엔드 화면 구성		13181a89c6b158d0
+item_version	O	03a92831	28	design	-	프런트엔드 화면 구성		7ae90c86274ffd41
 item_version	O	03dcd214	4	external_interface	ec65f5ec	KT_SUCCESS, KT_PRE_CONDITION, KT_CHECK_PRECONDITION		deec1f4c67940d7b
 item_version	O	03e09479	2	rule	a3c93021	6.5 같은 층위의 흐름은 서로 호출하지 않는다.		29dbca219ea297b6
 item_version	O	053a7eb8	22	unit_test_plan	-	지우기, 빼기, 순서 바꾸기가 끝나면 트리와 설정이 같다		dbdd1c66432b460f
@@ -458,6 +476,7 @@ item_version	O	06776883	6	unit_test_plan	-	실행되지 않는 분기의 정의�
 item_version	O	06dbe5ef	2	rule	56081f65	4.13 매크로를 쓰지 않는다.	4.13 매크로를 쓰지 않는다. 예외: 플랫폼 선택 #ifdef, #pragma once.	a35cc46bbdbf4ad3
 item_version	O	08f5a225	19	requirement	-	사용자는 디렉토리를 열어 깊이 1의 테스트 파일 목록을 본다.		5d2f68c615ea8fd2
 item_version	O	08f5a225	20	requirement	-	사용자는 디렉토리를 여러 개 추가해 디렉토리마다 깊이 1의 테스트 파일을 트리로 본다.		eeb2e34b539f5b18
+item_version	O	08f5a225	25	requirement	-	사용자는 디렉토리를 여러 개 추가해 디렉토리마다 깊이 1의 테스트 파일을 트리로 본다.		c49ee0de95f883d3
 item_version	O	0982f6d2	15	system_test_plan	-	차이가 정확히 delta면 NEAR는 통과하고 STRICTLY_NEAR는 실패한다		7d6f9d4543e8e3fa
 item_version	O	0982f6d2	16	system_test_plan	-	차이가 정확히 delta면 NEAR는 통과하고 STRICTLY_NEAR는 실패한다		e6dd14b50af0345f
 item_version	O	0acc31eb	6	unit_test_plan	-	범위 4종이 양 끝 경계값에서 맞게 판정한다		84f58a9efb406d03
@@ -471,6 +490,7 @@ item_version	O	0d27715f	4	external_interface	8d2ba364	kt::runTests, kt::listTest
 item_version	O	0e1730fe	12	design	-	배치: 헤더 하나를 넣은 테스트 프로그램		c4c1f3cc417f479d
 item_version	O	0e675db1	21	design	-	디렉토리 설정 저장소		d0bcffcb5e5aced9
 item_version	O	0e675db1	22	design	-	디렉토리 설정 저장소		c8623778474b622d
+item_version	O	0e675db1	28	design	-	디렉토리 설정 저장소		9660b9c711f9976d
 item_version	O	0e772ea1	2	rule	47666bf7	2.3 금지 함수와 대체		3982553aa87d418f
 item_version	O	0e822a49	3	requirement	-	CRITERIA는 열린·닫힌·반열린·반닫힌 범위 비교를 제공한다.		0fc5cf7e173d4839
 item_version	O	0eb391d6	16	system_test_result	-	ST-15 결과		d691eaffaae59633
@@ -497,8 +517,10 @@ item_version	O	175278cd	3	requirement	-	STEP은 1~4단계 깊이의 번호와 �
 item_version	O	175cb6db	6	unit_test_plan	-	NEAR와 STRICTLY_NEAR가 delta 경계와 NaN, 부호 없는 정수에서 맞게 판정한다		d319e26bb4849670
 item_version	O	1775bdc8	8	unit_test_result	-	UT-35 결과		f567ee5353577ae3
 item_version	O	178edb49	20	external_interface	-	GUI 테스트 뷰어		c81370dde0adc8eb
+item_version	O	178edb49	27	external_interface	-	GUI 테스트 뷰어		ad8b9a2b6a33629c
 item_version	O	182d8f4c	5	design	-	선행·후행 조건 그래프와 실행 순서		538dff0a0800f2f0
 item_version	O	1947c093	23	milestone	-	화면과 i18n		3685683a5dfd8049
+item_version	O	1947c093	30	milestone	-	화면과 i18n		449c36c59e9cc86d
 item_version	O	1b01e8d9	15	system_test_plan	-	실패한 CRITERIA의 종류와 값 문자열이 리포트와 테스트 파일에 남는다		a5e3308498756f3b
 item_version	O	1b01e8d9	16	system_test_plan	-	실패한 CRITERIA의 종류와 값 문자열이 리포트와 테스트 파일에 남는다		958aca8513b0a635
 item_version	O	1b93f12b	8	unit_test_result	-	UT-25 결과		528527889ecd7138
@@ -515,6 +537,7 @@ item_version	O	24457a34	16	system_test_result	-	ST-08 결과		35c9de63de7e482a
 item_version	O	24a8c20d	6	unit_test_plan	-	JNI list, run, finish의 결과가 C++ 실행기와 같다		9433f169371d7821
 item_version	O	24e95844	20	external_interface	178edb49	탭 막대와 파일 감시		a5407a63ad37f3bf
 item_version	O	24f821dc	22	unit_test_plan	-	디렉토리 훑기가 테스트 파일만 남기고 바뀐 파일만 다시 훑는다		bea61713cf9104af
+item_version	O	24f821dc	29	unit_test_plan	-	디렉토리 훑기가 테스트 파일만 남기고 바뀐 파일만 다시 훑는다		49a718d361ce8824
 item_version	O	25f2c19d	8	unit_test_result	-	UT-14 결과		2f5698a571a57cbb
 item_version	O	2722faab	1	change_request	-	테스트 라이브러리 코어를 만든다	TEST·STEP·CRITERIA·선행/후행 조건·Suite·실행기	b44206bf1dfd0edf
 item_version	O	276a498c	22	unit_test_plan	-	디렉토리 추가, 빼기, 옮기기, 펼침이 상태와 설정을 바꾼다		918eee4942796dcf
@@ -529,6 +552,7 @@ item_version	O	2b7088d7	16	system_test_result	-	ST-05 결과		d50fcac7e526d318
 item_version	O	2bad6186	22	unit_test_plan	-	다시 읽기, 손상 위치, 요약과 상태 점이 맞다		a7b4b742c5c34b07
 item_version	O	2baed657	4	external_interface	115e1433	RecordKind와 레코드 본문		43e9809c10bc2408
 item_version	O	2bbeac2f	20	external_interface	e6e6067c	Android Phone		c07deb35b07ad5f7
+item_version	O	2bbeac2f	27	external_interface	e6e6067c	Android Phone		939c35817e275388
 item_version	O	2beed5d8	2	rule	21f3b6a6	3.2 포인터로 연결된 자료구조는 쓰지 않는다.	3.2 포인터로 연결된 자료구조는 쓰지 않는다. 배열 + index 로 만든다.	74393a711ace59f2
 item_version	O	2c1b10cf	22	unit_test_plan	-	build 스킬이 Windows 실행 파일과 Android APK를 만든다		a41033e0b08b2eb3
 item_version	O	2c2bdd4f	2	rule	-	0. 원칙		404a8c496d054546
@@ -555,6 +579,7 @@ item_version	O	391ea013	3	requirement	-	라이브러리는 C++17 single header �
 item_version	O	3975b327	6	unit_test_plan	-	아래에 정의된 선행 TEST가 먼저, 한 번만 실행된다		13075a34c20a7a78
 item_version	O	3b09767a	1	change_request	-	테스트 진행 상황을 파일과 리포트로 내보낸다	정적 메타데이터 수집, 이벤트 파일, AI 리포트	24c235b965a960db
 item_version	O	3b3d1163	20	requirement	-	뷰어는 Windows와 Android에서 실행되고 데스크톱, 태블릿, 폰 화면에 맞춘다.		b94a12f5a5af6c1f
+item_version	O	3b3d1163	25	requirement	-	뷰어는 Windows와 Android에서 실행되고 데스크톱, 태블릿, 폰 화면에 맞춘다.		afdb95894b0d5f53
 item_version	O	3b5c0da4	8	unit_test_result	-	UT-17 결과		d7350c62fb85114d
 item_version	O	3b95cb8d	7	milestone	-	정적 메타데이터와 매크로		28dd1b8a6bcae8c3
 item_version	O	3e2c7c6a	2	rule	47666bf7	2.10 모든 parse* 함수는 다음 다섯 입력을 테스트한다.		a3a27d1206cc21a0
@@ -563,11 +588,14 @@ item_version	O	3e895dbd	2	rule	47666bf7	2.1 신뢰 경계 밖에서 온 값은 p
 item_version	O	3e99cf72	12	design	-	배치: Android 공유 라이브러리와 Kotlin 러너 모듈		13d7cbfc1e4b2290
 item_version	O	3ee3c23d	16	system_test_result	-	ST-24 결과		84fa51762c667f4d
 item_version	O	3eef1851	20	external_interface	e6e6067c	Desktop (Windows)		37369d20ca8d576d
+item_version	O	3eef1851	27	external_interface	e6e6067c	Desktop (Windows)		a8c826586247c5b8
 item_version	O	3f0487e4	8	unit_test_result	-	UT-27 결과		bc110c02ee90e45f
 item_version	O	3f893461	21	design	-	백엔드-프런트엔드 IPC 계약		cca3a9e26103a20d
+item_version	O	3f893461	28	design	-	백엔드-프런트엔드 IPC 계약		12f51ecdf646b7ed
 item_version	O	3f95c4f5	3	private_rule	-	테스트 작성 매크로(KT_*)를 허용하고, 매크로는 선언과 호출만 한다.		147d9c7478f36869
 item_version	O	3fc1f024	7	milestone	-	판정, 실행기, AI 리포트		87df4fb9ea0cb8d1
 item_version	O	405c4c95	22	unit_test_plan	-	표 viewModel이 요약, 실패 값 문장, 후행 표시, 바뀐 행을 만든다		dbc3a14b51d1d792
+item_version	O	405c4c95	29	unit_test_plan	-	표 viewModel이 요약, 실패 값 문장, 후행 표시, 바뀐 행을 만든다		41670fc93d7082c7
 item_version	O	40ec87f8	2	rule	56081f65	4.3 한 줄에 한 동작이다.	4.3 한 줄에 한 동작이다. 조건식 안에서 대입·호출을 하지 않는다. 선언·계산·호출을 한 줄에 섞지 않는다.	8f2f9815f744c3b3
 item_version	O	40fedd43	6	unit_test_plan	-	64바이트를 넘는 값은 UTF-8 문자 경계에서 잘리고 ...로 끝난다		8e5ab13ad48c582a
 item_version	O	411faebd	8	unit_test_result	-	UT-24 결과		c320ed3c1876e066
@@ -588,6 +616,7 @@ item_version	O	48dbf869	5	design	-	정적 정의와 링커 섹션 슬롯		ba8d3f
 item_version	O	48dbf869	8	design	-	정적 정의와 링커 섹션 슬롯		d859a6b88e7aa236
 item_version	O	48dbf869	12	design	-	정적 정의와 링커 섹션 슬롯		456781e69a271203
 item_version	O	492f09f5	21	design	-	흐름 V3: 활성 탭 증분 읽기		f49a9544e95922b1
+item_version	O	492f09f5	28	design	-	흐름 V3: 활성 탭 증분 읽기		1e77f62f15ba8e26
 item_version	O	494bdacf	4	external_interface	9ecf7566	KT_ENABLE_JNI와 JNI 함수 3개		078ed04cee3f769d
 item_version	O	4957e9ab	3	requirement	-	환경이 없는 TEST는 SUCCESS 없이 끝나도 성공이고, 환경을 선언한 TEST가 환경 없이 끝나면 실패다.		025decd2072399d6
 item_version	O	4a934253	4	external_interface	8d2ba364	kt::run과 명령행 옵션, 종료 코드		6ab73d2bf0694073
@@ -596,6 +625,7 @@ item_version	O	4c09fc78	3	requirement	-	export 스크립트는 대소문자 구�
 item_version	O	4e3c2a11	1	change_request	-	GUI 테스트 어플리케이션을 만든다	Tauri 뷰어 app/viewer	a679af39f994d7e4
 item_version	O	4e3c2a11	18	change_request	-	GUI 테스트 어플리케이션을 만든다	Tauri 뷰어 app/viewer, 0.1.0 뒤 다시 수행	29308ecdfc1429ef
 item_version	O	4e3c2a11	20	change_request	-	GUI 테스트 어플리케이션을 만든다	Tauri 뷰어 app/viewer, 0.1.0 뒤 다시 수행	688d46aa34a8f17f
+item_version	O	4e3c2a11	24	change_request	-	GUI 테스트 어플리케이션을 만든다	Tauri 뷰어 app/viewer, 0.1.0 뒤 다시 수행	0331b1eae88c318a
 item_version	O	4ec85186	5	design	-	테스트 환경 저장소		0c2ea48109711e56
 item_version	O	4ef1daf6	15	system_test_plan	-	CRITERIA가 실패한 STEP은 FAIL, 뒤 STEP은 TO_DO로 남는다		980eede624c93dcf
 item_version	O	4f8a1475	2	rule	0c065b14	5.2 C interface 는 <Organization><Project>_ 접두사를 붙인다.		11a770dd2abb8471
@@ -607,6 +637,8 @@ item_version	O	52815879	8	unit_test_result	-	UT-34 결과		4768ab47b2ed8eeb
 item_version	O	52b14053	16	system_test_result	-	ST-28 결과		2fbdb92f22818991
 item_version	O	53e68484	2	rule	b160c0c4	1.1 힙 할당은 초기화 함수 안에서만 한다.		6efb3553cb19d916
 item_version	O	5494e1f5	20	external_interface	178edb49	테스트 표와 상태 색		38a335c0398f8331
+item_version	O	5494e1f5	27	external_interface	178edb49	테스트 표와 상태 색		fbc7f5128fd7fdb9
+item_version	O	54ba5acc	29	unit_test_plan	-	설정 위치를 실행 파일 옆으로 정하고 못 쓰면 앱 데이터로 물러선다		79fc9ccd59758ff9
 item_version	X	54d60399	21	design	-	테스트 파일 레코드 해석기		c96825270c0bd7b2
 item_version	O	55ca837c	16	system_test_result	-	ST-14 결과		bdc49189fae75616
 item_version	O	55e5bdf5	3	requirement	-	Android Unit Test(로컬 JVM)는 호스트용 공유 라이브러리로 같은 테스트를 실행한다.		ee85d006a67af043
@@ -631,22 +663,27 @@ item_version	O	5cb0546b	23	milestone	-	파일 원천, SAF, 설정, 감시		4323a
 item_version	O	5d0a9ffc	8	unit_test_result	-	UT-30 결과		7562fac0c57a96ab
 item_version	O	5e670490	2	rule	b160c0c4	1.8 재귀는 쓰지 않는다.	1.8 재귀는 쓰지 않는다. 깊이 제한이 있는 명시적 스택(FixedVector)으로 바꾼다.	c0cfdf1156b2cc3c
 item_version	O	5ecc26ba	21	design	-	앱 상태와 usecase		ab027465fea466d7
+item_version	O	5ecc26ba	28	design	-	앱 상태와 usecase		605c6ad760ee40b4
 item_version	O	5f096e79	15	system_test_plan	-	POST_CONDITION은 간접 사용자까지 끝난 뒤 실행되고, 대상이 실패하면 본문 없이 실패한다		9e2af0da3d321df3
 item_version	O	5f89838c	21	design	-	SAF 플러그인 tauri-plugin-saf		dbb646f843765c3e
 item_version	O	601993b7	3	requirement	-	탭은 테스트를 ID, 요약, 선행조건, 과정, 통과조건 열의 표로 보여 준다.		7c6e6fa7a4ac6c5c
 item_version	X	601993b7	10	requirement	-	탭은 테스트를 ID, 요약, 선행조건, 과정, 통과조건 열의 표로 보여 준다.		7c6e6fa7a4ac6c5c
 item_version	O	602dbff4	20	external_interface	e6e6067c	Android Tablet		ec01f9469b299484
+item_version	O	602dbff4	27	external_interface	e6e6067c	Android Tablet		fc7a8e2a74e6562c
 item_version	O	607eb599	8	unit_test_result	-	UT-08 결과		653cb93f00a8b71e
 item_version	O	61353ed7	2	rule	a3c93021	6.8 외부와 주고받는 문자열은 UTF-8 이다.	6.8 외부와 주고받는 문자열은 UTF-8 이다. 다른 인코딩은 presentation 의 변환기에서 UTF-8 로 바꾼다.	9cf867734774d237
 item_version	O	61fc7fe3	15	system_test_plan	-	결과 조회 API가 Test·PreCondition·Step·Criteria 트리를 돌려준다		80eb41a89d2cfad0
 item_version	O	620aa980	8	unit_test_result	-	UT-30 결과		151b99cdb55ebb48
+item_version	O	6215eb48	30	milestone	-	화면 피드백 마무리와 설정 저장		19a21cb8e35302bc
 item_version	O	637a062d	21	design	-	흐름 V1: 시작과 디렉토리 복원		e1849d0d13814b18
+item_version	O	637a062d	28	design	-	흐름 V1: 시작과 디렉토리 복원		073d5354d2a0ebdb
 item_version	O	648e5679	8	unit_test_result	-	UT-26 결과		4d3271a204785d7e
 item_version	O	652a9289	5	design	-	결과 모델과 AI 리포트		25835a1356a34ba7
 item_version	O	652a9289	8	design	-	결과 모델과 AI 리포트		899343cdb9c78787
 item_version	O	652a9289	12	design	-	결과 모델과 AI 리포트		44fa428cceb99d9d
 item_version	O	654562d2	8	unit_test_result	-	UT-22 결과		e8b8e2ebad5e64e3
 item_version	O	6558da19	20	external_interface	178edb49	디렉토리 트리와 파일 목록		bc0097b439af94c8
+item_version	O	6558da19	27	external_interface	178edb49	디렉토리 트리와 파일 목록		9ae42e7f914ff9c6
 item_version	O	656e654c	1	change_request	-	Android 테스트 프레임워크에 연동한다	JNI 브리지, Kotlin JUnit 러너, 호스트 빌드	36b845fddd6e5ae4
 item_version	O	65d1bd6c	4	external_interface	897298f3	export_header.ps1		7e65c9a1dd34f6c9
 item_version	O	65dd931c	19	requirement	-	사용자는 ID 또는 요약에 대한 wildcard 검색으로 표의 행을 추린다.		dccaa80ff6484e98
@@ -671,6 +708,7 @@ item_version	O	70b797da	8	unit_test_result	-	UT-19 결과		23a099fb61e599bd
 item_version	O	71640675	2	rule	47666bf7	2.5 외부에는 포인터를 내보내지 않는다.	2.5 외부에는 포인터를 내보내지 않는다. 외부는 Context 와 Handle 만 가진다.	db2ba193cd4cdb32
 item_version	O	71ab5127	22	unit_test_plan	-	덧붙는 파일을 활성 탭으로 보면 바뀐 행만 오고, 손상과 사라짐을 알린다		df89c323df0a1183
 item_version	O	72c48906	19	requirement	-	탭은 TEST를 ID, 요약, 선행조건, 과정, 통과조건 열의 표로 보여 준다.		4c6e571c5b756080
+item_version	O	72c48906	25	requirement	-	탭은 TEST를 ID, 요약, Suite, 선행조건, 과정, 통과조건 열의 표로 보여 준다.		3197460c620da772
 item_version	O	732639cf	16	system_test_result	-	ST-21 결과		937e7c88318ceeec
 item_version	O	745ebbbc	4	external_interface	8d2ba364	AI 리포트 출력 형식		8a6e9c53a1b5f9c1
 item_version	O	75c56b25	6	unit_test_plan	-	if/else 안의 STEP은 실제로 들어간 분기만 실행된다		660eb132ac5cb80e
@@ -716,6 +754,7 @@ item_version	O	8deaabe5	21	design	-	흐름 V4: 지우기, 빼기, 순서 바꾸�
 item_version	O	8fac6baf	2	rule	21f3b6a6	3.3 순회는 index 순서로 풀 전체를 훑는다.		0f4c1a429e8adbc2
 item_version	O	903f3c53	3	requirement	-	같은 Test ID가 두 번 정의되면 빌드가 실패한다.		d2e5b500391a4c3a
 item_version	O	907113be	16	system_test_result	-	ST-03 결과		e1174a4daef13fa5
+item_version	O	907bd87c	29	unit_test_plan	-	설정 파일의 열 설정을 검증하고 틀리면 열만 기본값으로 둔다		085e24983ae682b5
 item_version	O	92cd7662	2	rule	56081f65	4.2 한 함수는 한 추상 수준이다.	4.2 한 함수는 한 추상 수준이다. 흐름 함수는 호출과 에러 검사만 나열한다.	3ca0e902ef97efdd
 item_version	O	92f2114a	8	unit_test_result	-	UT-15 결과		568279bed6bbee0b
 item_version	O	95179954	3	requirement	-	CHECK_PRECONDITION은 선행 조건이 실패하면 현재 테스트를 실패로 끝낸다.		1508ccf368c19414
@@ -732,6 +771,7 @@ item_version	O	9c970174	8	unit_test_result	-	UT-07 결과		2531ccac09ccc2a2
 item_version	O	9d8fee52	5	design	-	저장소 디렉토리 구조		f21f99102d6bb553
 item_version	O	9d8fee52	12	design	-	저장소 디렉토리 구조		73f2c244c4597d55
 item_version	O	9d8fee52	21	design	-	저장소 디렉토리 구조		914a8a8a88c6f655
+item_version	O	9d8fee52	28	design	-	저장소 디렉토리 구조		9fe3fb2db5e0f151
 item_version	O	9d925315	2	rule	56081f65	4.4 이름		4e23cbfc965c4e98
 item_version	O	9e3fb635	3	requirement	-	헤더는 AI가 읽을 테스트 작성 요령을 담는다.		0c1aae55edc7a6a8
 item_version	O	9e457d6b	4	external_interface	ec65f5ec	KT_STEP		16505649b59782d7
@@ -743,6 +783,7 @@ item_version	O	a16bccf0	6	unit_test_plan	-	환경이 마지막 테스트 뒤 생
 item_version	O	a2e94d70	20	external_interface	178edb49	테스트 파일 지우기		415e961e2d1404b7
 item_version	O	a353cff6	2	rule	56081f65	4.6 auto 는 우변에 타입이 보일 때(생성자 호출, Result 반환)만 쓴다.	4.6 auto 는 우변에 타입이 보일 때(생성자 호출, Result 반환)만 쓴다. 숫자·bool 은 타입을 적는다.	221040699431c056
 item_version	O	a383c7c2	20	external_interface	178edb49	wildcard 검색창과 Suite 태그 필터		03dbbd4332adde33
+item_version	O	a383c7c2	27	external_interface	178edb49	wildcard 검색창과 Suite 태그 필터		1f62d717e00f367c
 item_version	O	a3c93021	2	rule	-	6. 설계		3b8cfe84c784e226
 item_version	O	a5bd15c2	3	requirement	-	사용자는 식별자인 Test ID와 요약을 명시해 테스트를 정의한다.		d10ed97325100a03
 item_version	O	a5d8b62e	4	external_interface	d7cfd2d9	탭 뷰		8c02af8146e9fe6c
@@ -766,6 +807,7 @@ item_version	O	afdbaf00	4	external_interface	d7cfd2d9	테스트 표 뷰와 상�
 item_version	X	afdbaf00	11	external_interface	d7cfd2d9	테스트 표 뷰와 상태 색		20fffa27a3d84d4f
 item_version	O	b0bd7050	8	unit_test_result	-	UT-18 결과		398f02f903bbdb32
 item_version	O	b0ea0ec0	6	unit_test_plan	-	섹션 순회가 자기 접두사의 정의만 본다		f34bd2a5d077c2d8
+item_version	O	b1283e2b	25	requirement	-	사용자는 요약 줄의 상태 버튼으로 그 상태의 TEST만 추린다.		01ecf7ea5e8a9113
 item_version	O	b160c0c4	2	rule	-	1. 메모리 예측 가능성		3e8f9db50ae766d2
 item_version	O	b177af92	2	rule	a3c93021	6.6 C interface 로 여러 인스턴스를 내보내는 조회는 커서로 한다.	6.6 C interface 로 여러 인스턴스를 내보내는 조회는 커서를 열고, 고정 크기 페이지를 가져오고, 닫는다. implementation 안은 index 로 바로 읽는다.	a82ab2ffe96e9791
 item_version	O	b26e1b10	12	design	-	흐름 1: 정적 초기화		8c9bc5cd6d8e9b13
@@ -782,7 +824,9 @@ item_version	O	b90ba1de	2	rule	0c065b14	5.5 에러 코드를 문장으로 바꾸
 item_version	O	b948fce8	23	milestone	-	뷰어 뼈대와 빌드		b01b4bd460f6e33e
 item_version	O	b952a07c	21	design	-	배치: Windows 뷰어		b34ec694dc39959c
 item_version	O	b9b3b90d	3	requirement	-	PRE_CONDITION은 다른 TEST의 환경을 타입 지정 없이 얻고, 그 TEST가 먼저 한 번 실행된다.		7ab9b658d732aa0a
+item_version	O	bb1d49c9	25	requirement	-	Windows 뷰어는 설정을 실행 파일 옆 kiotty_test 디렉토리에 저장한다.		3d3bcd11c69fc6f4
 item_version	O	bda57c7b	21	design	-	흐름 V2: 디렉토리 훑기와 상태 점		a2ab9ef70d9a54e8
+item_version	O	bda57c7b	28	design	-	흐름 V2: 디렉토리 훑기와 상태 점		3b9e45b0425ea699
 item_version	O	be1d8949	2	rule	b160c0c4	1.2 전역 Context 가 모든 인스턴스를 소유하고, 소멸자가 전부 해제한다.		067f2b1103276917
 item_version	O	be9314ad	5	design	-	실행기 흐름		c2fea0a5c6b014c1
 item_version	O	be9314ad	8	design	-	실행기 흐름		ad89915be2b06099
@@ -809,9 +853,11 @@ item_version	O	c98e81cc	2	rule	56081f65	4.8 작업을 완료하여 Release 를 �
 item_version	O	c9a3e428	8	unit_test_result	-	UT-03 결과		034ed4351922ba1d
 item_version	O	ca09df60	2	rule	0c065b14	5.6 에러 코드는 include/ 에서만 정의한다.		e7fd9bb3475ab965
 item_version	O	ca0cda1a	15	system_test_plan	-	대소문자가 다른 접두사로 같은 헤더가 나오고, 원본과 함께 링크돼 각자 자기 TEST만 실행한다		bc4cd079ebae1b87
+item_version	O	ca3070ef	24	change_request	-	뷰어 화면 피드백과 구현 중 바뀐 설계를 명세에 맞춘다	Suite 열·팝업, 열 접기·순서, 상태 버튼, .ktf, 설정 위치	84bfb878f60b2555
 item_version	O	ca4bc042	3	requirement	-	사용자는 JNI 코드 없이 매크로 하나와 Kotlin 클래스 하나로 Android 테스트를 연동한다.		859deb24c2670aa7
 item_version	O	caa76f63	15	system_test_plan	-	선행 조건이 순환하면 아무 TEST도 실행하지 않고 오류로 끝난다		811482e40b7205ef
 item_version	O	cbb1ce3f	20	external_interface	178edb49	Android 공유 저장소 접근		baca3aee738b638d
+item_version	O	cbb1ce3f	27	external_interface	178edb49	Android 공유 저장소 접근		78ce63e2451b9c69
 item_version	O	cbbc6459	6	unit_test_plan	-	offset 뒤만 나눠 읽어도 한 번에 읽은 것과 같다		73c1f891c5dd739a
 item_version	O	cc153576	4	external_interface	ec65f5ec	KT_TEST, KT_TEST_DECLARE, KT_POST_CONDITION		d7a031453b3a744d
 item_version	O	cc284a4d	5	design	-	Kotlin JUnit 러너 Android 모듈		91fee6988e73686b
@@ -826,6 +872,7 @@ item_version	O	cf0420fd	2	rule	-	7. 디렉토리 구조와 의존 방향		159fda
 item_version	O	d2f90095	3	private_rule	-	라이브러리는 예외를 던지지 않고, 예외를 켠 빌드에서만 TEST의 예외를 실패로 바꾼다.		9ccb1ab940f83048
 item_version	O	d3cbada1	16	system_test_result	-	ST-25 결과		4e36547b08fd7e02
 item_version	O	d400d594	21	design	-	i18n과 문장 조립		9965c155a4a44089
+item_version	O	d400d594	28	design	-	i18n과 문장 조립		85d1e794fe08632d
 item_version	O	d4b82d3a	3	requirement	-	테스트 프로그램은 종료 시 전체·성공·실패 수와 실패 항목을 짧은 텍스트로 출력한다.		3b2565c757f1db5d
 item_version	O	d4c5c486	6	unit_test_plan	-	실패한 값이 타입별 규칙대로 문자열이 된다		2f6e0dac690c6bfc
 item_version	O	d4def30b	2	rule	47666bf7	2.8 enum 분기는 switch 로 전수 처리하고 default 를 두지 않는다.		c576d631e2a333e7
@@ -842,6 +889,7 @@ item_version	O	d91a914c	19	requirement	-	활성 탭은 실행 중인 테스트 �
 item_version	O	db51b3ed	5	design	-	JNI 브리지		25882175f06bb516
 item_version	O	db51b3ed	8	design	-	JNI 브리지		85e53e4cbe135fe9
 item_version	O	db776ae5	19	requirement	-	사용자는 Suite 태그를 여러 개 골라 표의 행을 추린다.		7942376e503216ce
+item_version	O	db776ae5	25	requirement	-	사용자는 Suite 팝업에서 Suite를 여러 개 골라 표의 행을 추린다.		4248aad8e4b6ff18
 item_version	O	dd99a559	2	rule	56081f65	4.10 멤버 변수를 쓰는 계산은 멤버를 인자로 받는 보조 함수로 뺀다.	4.10 멤버 변수를 쓰는 계산은 멤버를 인자로 받는 보조 함수로 뺀다. 메서드는 멤버를 모아 넘기고 결과를 저장하는 일만 한다.	e4e1edf96f836f3c
 item_version	O	ddd163ce	2	rule	56081f65	4.9 읽는 순서 = 호출 순서.	4.9 읽는 순서 = 호출 순서. 상위 흐름 함수가 위, 보조 함수가 아래.	c9c313d7e1deada5
 item_version	O	de504b72	19	requirement	-	표는 상태를 색으로 보여 준다: 미도달 회색, 진행 중 검정, 실패 빨강, 성공 파랑.		041d0142f9400701
@@ -867,6 +915,7 @@ item_version	O	e589ee07	3	requirement	-	STEP은 호출 시 DOING이 되고, 다�
 item_version	O	e5c3a88e	21	design	-	배치: Android 뷰어 APK		b753659f9d7fb3d1
 item_version	O	e62fd20c	8	unit_test_result	-	UT-02 결과		5b80637b3269163b
 item_version	O	e6e6067c	20	external_interface	178edb49	대상 장비 화면 지원		86e09ea1ab78ce4f
+item_version	O	e6e6067c	27	external_interface	178edb49	대상 장비 화면 지원		a953be05a03a01e2
 item_version	O	e7577277	2	rule	a3c93021	6.2 함수는 인자와 리턴값으로만 세상과 만난다.		9c44d1ee552ead2c
 item_version	O	e75f0c3a	16	system_test_result	-	ST-26 결과		e5bba4e329262376
 item_version	X	ea229024	21	design	-	뷰어 디렉토리 구조		735b28755e1917db
@@ -875,6 +924,7 @@ item_version	O	eb342b96	23	milestone	-	테스트 파일 해석기와 실행 모�
 item_version	O	ec65f5ec	4	external_interface	-	테스트 작성 매크로		5352392a487fbbf6
 item_version	O	ee3f22bf	2	rule	0c065b14	5.8 C interface 의 소유권 이동은 handle 포인터를 마지막 인자로 받고 성공하면 0 으로 지운다.	C ABI 의 소유권 이동 (std::move 의 C 판)	7f10a4d991374d5f
 item_version	O	ef4046db	6	unit_test_plan	-	선행 TEST가 실패하면 CHECK_PRECONDITION에서 현재 TEST가 실패한다		7139f661acaacebf
+item_version	O	f06b3d37	29	unit_test_plan	-	열 viewModel이 열 설정을 되살리고 바꿀 때마다 저장한다		0122968a7c350b17
 item_version	O	f0f64af3	6	unit_test_plan	-	기록한 파일을 다시 읽으면 viewResults와 같은 모델이 나온다		55d82aeea0f5494b
 item_version	O	f1253195	15	system_test_plan	-	비교 6종이 같은 값과 1 큰 값에서 맞게 통과·실패한다		6f7baca1b9e94cce
 item_version	O	f1dcaa96	6	unit_test_plan	-	POST_CONDITION은 간접 사용자까지 끝난 뒤, 사용자 성패와 무관하게 실행된다		93ebb20df5f6029e
@@ -891,6 +941,7 @@ item_version	O	f7c19b60	20	requirement	-	사용자는 확인을 거쳐 목록의
 item_version	O	f85cdbcd	8	unit_test_result	-	UT-21 결과		307892946c7aaf59
 item_version	O	f94e267c	15	system_test_plan	-	환경 없는 TEST는 SUCCESS 없이 성공, 환경을 선언하고 안 넘기면 실패한다		32a7d8d12db369ec
 item_version	O	f99161e2	2	rule	b160c0c4	1.9 모든 변수는 선언과 동시에 {} 로 초기화한다.		d4934d9819e25b55
+item_version	O	fae1f29c	31	unit_test_result	-	뷰어 MS-08~13 전체 실행 (CR-011)		c9545aa55a302804
 item_version	O	fc4a0279	16	system_test_result	-	ST-04 결과		3e616c06db4fcb1f
 item_version	O	fc715552	2	rule	0c065b14	5.7 C interface 의 출력 메모리는 union 없이 순차로 두고, bool 대신 <Organization><Project>Bool 을 쓴다.		a457cc97ece657c5
 item_version	O	fcad5ab0	6	unit_test_plan	-	wildcard 매칭이 별표·물음표·되돌아가기에서 맞다		6f2cf646ef7504f0
@@ -901,16 +952,21 @@ tag	O	00215c83	인터페이스 종류	4	GUI 뷰
 tag	O	004df3a7	설계 종류	5	모듈
 tag	O	004df3a7	구현 상태	5	미구현
 tag	O	008cabe2	구현 상태	22	미구현
+tag	O	008cabe2	구현 상태	31	구현 완료
 tag	O	0205b93e	요구사항 종류	3	기능 요구사항
 tag	O	0224b4cf	요구사항 종류	3	기능 요구사항
 tag	O	026cb328	구현 상태	22	미구현
+tag	O	026cb328	구현 상태	31	구현 완료
 tag	O	02cda7e1	결과	8	PASS
 tag	O	03a92831	설계 종류	21	모듈
 tag	O	03a92831	구현 상태	21	미구현
+tag	O	03a92831	구현 상태	31	구현 완료
 tag	O	03dcd214	인터페이스 종류	4	C 함수
 tag	O	03e09479	수칙 종류	2	아키텍처
 tag	O	053a7eb8	구현 상태	22	미구현
+tag	O	053a7eb8	구현 상태	31	구현 완료
 tag	O	05856ffe	구현 상태	22	미구현
+tag	O	05856ffe	구현 상태	31	구현 완료
 tag	O	06776883	구현 상태	6	미구현
 tag	O	06776883	구현 상태	8	구현 완료
 tag	O	06dbe5ef	수칙 종류	2	컨벤션
@@ -928,6 +984,7 @@ tag	O	0e1730fe	구현 상태	12	변경 필요
 tag	O	0e1730fe	구현 상태	14	구현 완료
 tag	O	0e675db1	설계 종류	21	모듈
 tag	O	0e675db1	구현 상태	21	미구현
+tag	O	0e675db1	구현 상태	31	구현 완료
 tag	O	0e772ea1	수칙 종류	2	코딩 제약
 tag	O	0e822a49	요구사항 종류	3	기능 요구사항
 tag	O	0eb391d6	결과	16	PASS
@@ -940,10 +997,12 @@ tag	O	1292780c	인터페이스 종류	20	GUI 뷰
 tag	O	132c78a2	결과	16	PASS
 tag	O	13922cf4	설계 종류	21	모듈
 tag	O	13922cf4	구현 상태	21	미구현
+tag	O	13922cf4	구현 상태	31	구현 완료
 tag	O	13bbd019	결과	16	PASS
 tag	O	13d036ad	수칙 종류	2	컨벤션
 tag	O	15ba8e7d	결과	8	PASS
 tag	O	15e454fd	구현 상태	22	미구현
+tag	O	15e454fd	구현 상태	31	구현 완료
 tag	O	1653985e	수칙 종류	2	컨벤션
 tag	O	166e7f86	요구사항 종류	19	기능 요구사항
 tag	O	175278cd	요구사항 종류	3	기능 요구사항
@@ -968,18 +1027,21 @@ tag	O	23850611	구현 상태	6	미구현
 tag	O	23850611	구현 상태	8	구현 완료
 tag	O	23ad0811	설계 종류	21	디렉토리
 tag	O	23ad0811	구현 상태	21	미구현
+tag	O	23ad0811	구현 상태	31	구현 완료
 tag	O	242078cc	요구사항 종류	3	기능 요구사항
 tag	O	24457a34	결과	16	PASS
 tag	O	24a8c20d	구현 상태	6	미구현
 tag	O	24a8c20d	구현 상태	8	구현 완료
 tag	O	24e95844	인터페이스 종류	20	GUI 뷰
 tag	O	24f821dc	구현 상태	22	미구현
+tag	O	24f821dc	구현 상태	31	구현 완료
 tag	O	25f2c19d	결과	8	PASS
 tag	O	2722faab	출처	1	초기 요구
 tag	O	2722faab	상태	1	열림
 tag	O	2722faab	상태	17	완료
 tag	O	2722faab	진입 단계	1	Step 2
 tag	O	276a498c	구현 상태	22	미구현
+tag	O	276a498c	구현 상태	31	구현 완료
 tag	O	28756c4d	결과	16	PASS
 tag	O	28f55611	결과	8	PASS
 tag	O	2a614f5e	결과	14	PASS
@@ -990,12 +1052,15 @@ tag	O	2abae3b5	구현 상태	14	구현 완료
 tag	O	2ac4857a	수칙 종류	2	컨벤션
 tag	O	2b7088d7	결과	16	PASS
 tag	O	2bad6186	구현 상태	22	미구현
+tag	O	2bad6186	구현 상태	31	구현 완료
 tag	O	2baed657	인터페이스 종류	4	C 타입
 tag	O	2bbeac2f	인터페이스 종류	20	GUI 뷰
 tag	O	2beed5d8	수칙 종류	2	코딩 제약
 tag	O	2c1b10cf	구현 상태	22	미구현
+tag	O	2c1b10cf	구현 상태	31	구현 완료
 tag	O	2c2bdd4f	수칙 종류	2	코딩 제약
 tag	O	2d9bd63c	구현 상태	22	미구현
+tag	O	2d9bd63c	구현 상태	31	구현 완료
 tag	O	2ecc1998	결과	8	PASS
 tag	O	2ed6d5bd	요구사항 종류	3	기능 요구사항
 tag	O	2f587f30	설계 종류	12	디렉토리
@@ -1009,7 +1074,9 @@ tag	O	3243d580	설계 종류	21	모듈
 tag	O	3243d580	구현 상태	21	미구현
 tag	O	3315a120	수칙 종류	2	컨벤션
 tag	O	335791ac	구현 상태	22	미구현
+tag	O	335791ac	구현 상태	31	구현 완료
 tag	O	3483a764	구현 상태	22	미구현
+tag	O	3483a764	구현 상태	31	구현 완료
 tag	O	35c6742c	구현 상태	6	미구현
 tag	O	35c6742c	구현 상태	8	구현 완료
 tag	O	3689978a	수칙 종류	2	아키텍처
@@ -1037,8 +1104,10 @@ tag	O	3eef1851	인터페이스 종류	20	GUI 뷰
 tag	O	3f0487e4	결과	8	PASS
 tag	O	3f893461	설계 종류	21	모듈
 tag	O	3f893461	구현 상태	21	미구현
+tag	O	3f893461	구현 상태	31	구현 완료
 tag	O	3f95c4f5	수칙 종류	3	코딩 제약
 tag	O	405c4c95	구현 상태	22	미구현
+tag	O	405c4c95	구현 상태	31	구현 완료
 tag	O	40ec87f8	수칙 종류	2	컨벤션
 tag	O	40fedd43	구현 상태	6	미구현
 tag	O	40fedd43	구현 상태	8	구현 완료
@@ -1051,6 +1120,7 @@ tag	O	42f121fd	구현 상태	8	구현 완료
 tag	O	43384447	수칙 종류	2	아키텍처
 tag	O	43a88e93	결과	8	PASS
 tag	O	43e0cb7c	구현 상태	22	미구현
+tag	O	43e0cb7c	구현 상태	31	구현 완료
 tag	O	44507717	요구사항 종류	3	품질 요구사항
 tag	O	44f9781e	결과	8	PASS
 tag	O	45749e95	수칙 종류	2	컨벤션
@@ -1066,6 +1136,7 @@ tag	O	494bdacf	인터페이스 종류	4	C 함수
 tag	O	4957e9ab	요구사항 종류	3	기능 요구사항
 tag	O	4a934253	인터페이스 종류	4	C 함수
 tag	O	4b94d535	구현 상태	22	미구현
+tag	O	4b94d535	구현 상태	31	구현 완료
 tag	O	4c09fc78	요구사항 종류	3	기능 요구사항
 tag	O	4e3c2a11	출처	1	초기 요구
 tag	O	4e3c2a11	상태	1	열림
@@ -1073,6 +1144,7 @@ tag	O	4e3c2a11	상태	5	백로그
 tag	O	4e3c2a11	상태	9	거부
 tag	O	4e3c2a11	상태	18	열림
 tag	O	4e3c2a11	상태	19	반영 중
+tag	O	4e3c2a11	상태	28	완료
 tag	O	4e3c2a11	진입 단계	1	Step 2
 tag	O	4ec85186	설계 종류	5	메모리 정책
 tag	O	4ec85186	구현 상태	5	미구현
@@ -1086,10 +1158,13 @@ tag	O	51077e0c	구현 상태	6	미구현
 tag	O	51077e0c	구현 상태	8	구현 완료
 tag	O	513bd8cc	설계 종류	21	모듈
 tag	O	513bd8cc	구현 상태	21	미구현
+tag	O	513bd8cc	구현 상태	31	구현 완료
 tag	O	52815879	결과	8	PASS
 tag	O	52b14053	결과	16	PASS
 tag	O	53e68484	수칙 종류	2	코딩 제약
 tag	O	5494e1f5	인터페이스 종류	20	GUI 뷰
+tag	O	54ba5acc	구현 상태	29	미구현
+tag	O	54ba5acc	구현 상태	31	구현 완료
 tag	O	54d60399	설계 종류	21	모듈
 tag	O	54d60399	구현 상태	21	미구현
 tag	O	55ca837c	결과	16	PASS
@@ -1111,6 +1186,7 @@ tag	O	5d0a9ffc	결과	8	PASS
 tag	O	5e670490	수칙 종류	2	코딩 제약
 tag	O	5ecc26ba	설계 종류	21	모듈
 tag	O	5ecc26ba	구현 상태	21	미구현
+tag	O	5ecc26ba	구현 상태	31	구현 완료
 tag	O	5f89838c	설계 종류	21	모듈,디렉토리
 tag	O	5f89838c	구현 상태	21	미구현
 tag	O	601993b7	요구사항 종류	3	기능 요구사항
@@ -1166,9 +1242,11 @@ tag	O	6f935153	구현 상태	14	구현 완료
 tag	O	702f0134	결과	16	PASS
 tag	O	704bef4c	설계 종류	21	모듈,디렉토리
 tag	O	704bef4c	구현 상태	21	미구현
+tag	O	704bef4c	구현 상태	31	구현 완료
 tag	O	70b797da	결과	8	PASS
 tag	O	71640675	수칙 종류	2	코딩 제약
 tag	O	71ab5127	구현 상태	22	미구현
+tag	O	71ab5127	구현 상태	31	구현 완료
 tag	O	72c48906	요구사항 종류	19	기능 요구사항
 tag	O	732639cf	결과	16	PASS
 tag	O	745ebbbc	인터페이스 종류	4	C 함수
@@ -1209,19 +1287,24 @@ tag	O	8d29e930	구현 상태	6	미구현
 tag	O	8d29e930	구현 상태	8	구현 완료
 tag	O	8d2ba364	인터페이스 종류	4	C 함수
 tag	O	8da41061	구현 상태	22	미구현
+tag	O	8da41061	구현 상태	31	구현 완료
 tag	O	8deaabe5	설계 종류	21	동작 흐름
 tag	O	8deaabe5	구현 상태	21	미구현
 tag	O	8fac6baf	수칙 종류	2	코딩 제약
 tag	O	903f3c53	요구사항 종류	3	기능 요구사항
 tag	O	907113be	결과	16	PASS
+tag	O	907bd87c	구현 상태	29	미구현
+tag	O	907bd87c	구현 상태	31	구현 완료
 tag	O	92cd7662	수칙 종류	2	컨벤션
 tag	O	92f2114a	결과	8	PASS
 tag	O	95179954	요구사항 종류	3	기능 요구사항
 tag	O	9521d738	설계 종류	21	모듈
 tag	O	9521d738	구현 상태	21	미구현
+tag	O	9521d738	구현 상태	31	구현 완료
 tag	O	97a7b380	인터페이스 종류	4	C 타입
 tag	O	97c464fc	수칙 종류	3	코딩 제약
 tag	O	9802a4e1	구현 상태	22	미구현
+tag	O	9802a4e1	구현 상태	31	구현 완료
 tag	O	9843246e	출처	9	사용자 피드백
 tag	O	9843246e	상태	9	열림
 tag	O	9843246e	상태	17	완료
@@ -1237,6 +1320,7 @@ tag	O	9d8fee52	구현 상태	8	구현 완료
 tag	O	9d8fee52	구현 상태	12	변경 필요
 tag	O	9d8fee52	구현 상태	14	구현 완료
 tag	O	9d8fee52	구현 상태	21	변경 필요
+tag	O	9d8fee52	구현 상태	31	구현 완료
 tag	O	9d925315	수칙 종류	2	컨벤션
 tag	O	9e3fb635	요구사항 종류	3	품질 요구사항
 tag	O	9e457d6b	인터페이스 종류	4	C 함수
@@ -1262,6 +1346,7 @@ tag	O	a65021c6	구현 상태	12	변경 필요
 tag	O	a65021c6	구현 상태	14	구현 완료
 tag	O	a6ff2ea8	설계 종류	21	모듈
 tag	O	a6ff2ea8	구현 상태	21	미구현
+tag	O	a6ff2ea8	구현 상태	31	구현 완료
 tag	O	a73c35f9	인터페이스 종류	4	C 함수
 tag	O	a852755a	수칙 종류	2	컨벤션
 tag	O	a866f66a	구현 상태	6	미구현
@@ -1281,6 +1366,7 @@ tag	O	afdbaf00	인터페이스 종류	4	GUI 뷰
 tag	O	b0bd7050	결과	8	PASS
 tag	O	b0ea0ec0	구현 상태	6	미구현
 tag	O	b0ea0ec0	구현 상태	8	구현 완료
+tag	O	b1283e2b	요구사항 종류	25	기능 요구사항
 tag	O	b160c0c4	수칙 종류	2	코딩 제약
 tag	O	b177af92	수칙 종류	2	아키텍처
 tag	O	b26e1b10	설계 종류	12	동작 흐름
@@ -1298,9 +1384,12 @@ tag	O	b85827f8	수칙 종류	2	코딩 제약
 tag	O	b90ba1de	수칙 종류	2	아키텍처
 tag	O	b952a07c	설계 종류	21	디렉토리
 tag	O	b952a07c	구현 상태	21	미구현
+tag	O	b952a07c	구현 상태	31	구현 완료
 tag	O	b9b3b90d	요구사항 종류	3	기능 요구사항
+tag	O	bb1d49c9	요구사항 종류	25	기능 요구사항
 tag	O	bda57c7b	설계 종류	21	동작 흐름
 tag	O	bda57c7b	구현 상태	21	미구현
+tag	O	bda57c7b	구현 상태	31	구현 완료
 tag	O	be1d8949	수칙 종류	2	코딩 제약
 tag	O	be9314ad	설계 종류	5	동작 흐름
 tag	O	be9314ad	설계 종류	12	모듈
@@ -1320,12 +1409,17 @@ tag	O	c5b859ab	진입 단계	1	Step 2
 tag	O	c62d5f82	요구사항 종류	3	환경 요구사항
 tag	O	c641f0e1	수칙 종류	3	아키텍처
 tag	O	c67282fe	구현 상태	22	미구현
+tag	O	c67282fe	구현 상태	31	구현 완료
 tag	O	c88383bd	요구사항 종류	3	기능 요구사항
 tag	O	c95aa8ca	요구사항 종류	3	기능 요구사항
 tag	O	c96ae784	결과	8	PASS
 tag	O	c98e81cc	수칙 종류	2	컨벤션
 tag	O	c9a3e428	결과	8	PASS
 tag	O	ca09df60	수칙 종류	2	컨벤션
+tag	O	ca3070ef	출처	24	사용자 피드백
+tag	O	ca3070ef	상태	24	열림
+tag	O	ca3070ef	상태	28	반영 중
+tag	O	ca3070ef	진입 단계	24	Step 2
 tag	O	ca4bc042	요구사항 종류	3	기능 요구사항
 tag	O	cbb1ce3f	인터페이스 종류	20	GUI 뷰
 tag	O	cbbc6459	구현 상태	6	미구현
@@ -1346,11 +1440,13 @@ tag	O	d2f90095	수칙 종류	3	코딩 제약
 tag	O	d3cbada1	결과	16	PASS
 tag	O	d400d594	설계 종류	21	모듈
 tag	O	d400d594	구현 상태	21	미구현
+tag	O	d400d594	구현 상태	31	구현 완료
 tag	O	d4b82d3a	요구사항 종류	3	기능 요구사항
 tag	O	d4c5c486	구현 상태	6	미구현
 tag	O	d4c5c486	구현 상태	8	구현 완료
 tag	O	d4def30b	수칙 종류	2	코딩 제약
 tag	O	d544a234	구현 상태	22	미구현
+tag	O	d544a234	구현 상태	31	구현 완료
 tag	O	d5939538	요구사항 종류	3	환경 요구사항
 tag	O	d69ea0da	설계 종류	5	모듈
 tag	O	d69ea0da	구현 상태	5	미구현
@@ -1378,20 +1474,27 @@ tag	O	df4b03c7	수칙 종류	2	코딩 제약
 tag	O	df7b0d7b	결과	16	PASS
 tag	O	e1167da8	결과	16	PASS
 tag	O	e11d4d66	구현 상태	22	미구현
+tag	O	e11d4d66	구현 상태	31	구현 완료
 tag	O	e14ccf3b	구현 상태	6	미구현
 tag	O	e14ccf3b	구현 상태	8	구현 완료
 tag	O	e15eac69	구현 상태	22	미구현
+tag	O	e15eac69	구현 상태	31	구현 완료
 tag	O	e1e1f9a0	결과	16	PASS
 tag	O	e293ed30	구현 상태	22	미구현
+tag	O	e293ed30	구현 상태	31	구현 완료
 tag	O	e2e5e602	구현 상태	22	미구현
+tag	O	e2e5e602	구현 상태	31	구현 완료
 tag	O	e2f3455d	구현 상태	22	미구현
+tag	O	e2f3455d	구현 상태	31	구현 완료
 tag	O	e33164d1	수칙 종류	2	코딩 제약
 tag	O	e3387629	구현 상태	22	미구현
+tag	O	e3387629	구현 상태	31	구현 완료
 tag	O	e47ed635	수칙 종류	3	컨벤션
 tag	O	e50e9456	요구사항 종류	19	기능 요구사항
 tag	O	e589ee07	요구사항 종류	3	기능 요구사항
 tag	O	e5c3a88e	설계 종류	21	디렉토리
 tag	O	e5c3a88e	구현 상태	21	미구현
+tag	O	e5c3a88e	구현 상태	31	구현 완료
 tag	O	e62fd20c	결과	8	PASS
 tag	O	e6e6067c	인터페이스 종류	20	GUI 뷰
 tag	O	e7577277	수칙 종류	2	아키텍처
@@ -1403,6 +1506,8 @@ tag	O	ec65f5ec	인터페이스 종류	4	C 함수
 tag	O	ee3f22bf	수칙 종류	2	코딩 제약
 tag	O	ef4046db	구현 상태	6	미구현
 tag	O	ef4046db	구현 상태	8	구현 완료
+tag	O	f06b3d37	구현 상태	29	미구현
+tag	O	f06b3d37	구현 상태	31	구현 완료
 tag	O	f0f64af3	구현 상태	6	미구현
 tag	O	f0f64af3	구현 상태	8	구현 완료
 tag	O	f1dcaa96	구현 상태	6	미구현
@@ -1418,6 +1523,7 @@ tag	O	f6ec8a32	구현 상태	8	구현 완료
 tag	O	f7c19b60	요구사항 종류	20	기능 요구사항
 tag	O	f85cdbcd	결과	8	PASS
 tag	O	f99161e2	수칙 종류	2	코딩 제약
+tag	O	fae1f29c	결과	31	PASS
 tag	O	fc4a0279	결과	16	PASS
 tag	O	fc715552	수칙 종류	2	코딩 제약
 tag	O	fcad5ab0	구현 상태	6	미구현
@@ -1443,6 +1549,7 @@ relation	O	03a92831	design	관련 요구사항	3b3d1163	21
 relation	O	03a92831	design	관련 요구사항	65dd931c	21
 relation	O	03a92831	design	관련 요구사항	72c48906	21
 relation	O	03a92831	design	관련 요구사항	9a859230	21
+relation	O	03a92831	design	관련 요구사항	b1283e2b	28
 relation	O	03a92831	design	관련 요구사항	db776ae5	21
 relation	O	03a92831	design	관련 요구사항	de504b72	21
 relation	O	03a92831	design	관련 요구사항	e50e9456	21
@@ -1489,8 +1596,11 @@ relation	O	0e1730fe	design	관련 외부 인터페이스	ec65f5ec	12
 relation	O	0e1730fe	design	의존 설계 사항	9d8fee52	12
 relation	O	0e1730fe	design	의존 설계 사항	be9314ad	12
 relation	O	0e675db1	design	관련 요구사항	9a859230	21
+relation	O	0e675db1	design	관련 요구사항	bb1d49c9	28
 relation	O	0e675db1	design	관련 외부 인터페이스	1292780c	21
 relation	O	0e675db1	design	관련 외부 인터페이스	178edb49	21
+relation	O	0e675db1	design	관련 외부 인터페이스	3eef1851	28
+relation	O	0e675db1	design	관련 외부 인터페이스	5494e1f5	28
 relation	O	0e675db1	design	관련 외부 인터페이스	cbb1ce3f	21
 relation	O	0e675db1	design	의존 설계 사항	23ad0811	21
 relation	O	0eb391d6	system_test_result	대상 시스템 테스트	5f096e79	16
@@ -1525,6 +1635,8 @@ relation	O	178edb49	external_interface	관련 요구사항	3b3d1163	20
 relation	O	178edb49	external_interface	관련 요구사항	65dd931c	20
 relation	O	178edb49	external_interface	관련 요구사항	72c48906	20
 relation	O	178edb49	external_interface	관련 요구사항	9a859230	20
+relation	O	178edb49	external_interface	관련 요구사항	b1283e2b	27
+relation	O	178edb49	external_interface	관련 요구사항	bb1d49c9	27
 relation	O	178edb49	external_interface	관련 요구사항	d91a914c	20
 relation	O	178edb49	external_interface	관련 요구사항	db776ae5	20
 relation	O	178edb49	external_interface	관련 요구사항	de504b72	20
@@ -1575,6 +1687,7 @@ relation	O	24e95844	external_interface	관련 요구사항	166e7f86	20
 relation	O	24e95844	external_interface	관련 요구사항	2f7a7eb9	20
 relation	O	24e95844	external_interface	관련 요구사항	d91a914c	20
 relation	O	24f821dc	unit_test_plan	검증 설계 사항	5ecc26ba	22
+relation	O	24f821dc	unit_test_plan	검증 설계 사항	bda57c7b	29
 relation	O	25f2c19d	unit_test_result	대상 유닛 테스트	763637a8	8
 relation	O	2722faab	change_request	영향 요구사항	0205b93e	3
 relation	O	2722faab	change_request	영향 요구사항	0224b4cf	3
@@ -1750,6 +1863,7 @@ relation	O	3e99cf72	design	의존 설계 사항	cc284a4d	12
 relation	O	3e99cf72	design	의존 설계 사항	db51b3ed	12
 relation	O	3ee3c23d	system_test_result	대상 시스템 테스트	0f1cc0e7	16
 relation	O	3eef1851	external_interface	관련 요구사항	3b3d1163	20
+relation	O	3eef1851	external_interface	관련 요구사항	bb1d49c9	27
 relation	O	3f0487e4	unit_test_result	대상 유닛 테스트	fcad5ab0	8
 relation	O	3f893461	design	관련 요구사항	166e7f86	21
 relation	O	3f893461	design	관련 요구사항	2f7a7eb9	21
@@ -1758,6 +1872,7 @@ relation	O	3f893461	design	관련 요구사항	e50e9456	21
 relation	O	3f893461	design	관련 외부 인터페이스	1292780c	21
 relation	O	3f893461	design	관련 외부 인터페이스	178edb49	21
 relation	O	3f893461	design	관련 외부 인터페이스	24e95844	21
+relation	O	3f893461	design	관련 외부 인터페이스	3eef1851	28
 relation	O	3f893461	design	관련 외부 인터페이스	5494e1f5	21
 relation	O	3f893461	design	관련 외부 인터페이스	6558da19	21
 relation	O	3f893461	design	관련 외부 인터페이스	a2e94d70	21
@@ -1923,8 +2038,10 @@ relation	O	513bd8cc	design	의존 설계 사항	a6ff2ea8	21
 relation	O	52815879	unit_test_result	대상 유닛 테스트	65e7e176	8
 relation	O	52b14053	system_test_result	대상 시스템 테스트	58fe0126	16
 relation	O	5494e1f5	external_interface	관련 요구사항	72c48906	20
+relation	O	5494e1f5	external_interface	관련 요구사항	b1283e2b	27
 relation	O	5494e1f5	external_interface	관련 요구사항	de504b72	20
 relation	O	5494e1f5	external_interface	관련 요구사항	e50e9456	20
+relation	O	54ba5acc	unit_test_plan	검증 설계 사항	0e675db1	29
 relation	O	55ca837c	system_test_result	대상 시스템 테스트	aca750a4	16
 relation	O	55e5bdf5	requirement	관련 요구사항	8beeac7a	3
 relation	O	566ea28a	requirement	관련 요구사항	601993b7	3
@@ -1993,6 +2110,18 @@ relation	O	602dbff4	external_interface	관련 요구사항	3b3d1163	20
 relation	O	607eb599	unit_test_result	대상 유닛 테스트	175cb6db	8
 relation	O	61fc7fe3	system_test_plan	검증 요구사항	5105ee23	15
 relation	O	620aa980	unit_test_result	대상 유닛 테스트	b0ea0ec0	8
+relation	O	6215eb48	milestone	포함 설계 사항	03a92831	30
+relation	O	6215eb48	milestone	포함 설계 사항	0e675db1	30
+relation	O	6215eb48	milestone	포함 설계 사항	3f893461	30
+relation	O	6215eb48	milestone	포함 설계 사항	5ecc26ba	30
+relation	O	6215eb48	milestone	포함 설계 사항	637a062d	30
+relation	O	6215eb48	milestone	포함 설계 사항	bda57c7b	30
+relation	O	6215eb48	milestone	포함 유닛 테스트	026cb328	30
+relation	O	6215eb48	milestone	포함 유닛 테스트	24f821dc	30
+relation	O	6215eb48	milestone	포함 유닛 테스트	405c4c95	30
+relation	O	6215eb48	milestone	포함 유닛 테스트	54ba5acc	30
+relation	O	6215eb48	milestone	포함 유닛 테스트	907bd87c	30
+relation	O	6215eb48	milestone	포함 유닛 테스트	f06b3d37	30
 relation	O	637a062d	design	관련 요구사항	08f5a225	21
 relation	O	637a062d	design	관련 요구사항	9a859230	21
 relation	O	637a062d	design	관련 외부 인터페이스	178edb49	21
@@ -2250,6 +2379,8 @@ relation	O	8deaabe5	design	의존 설계 사항	5ecc26ba	21
 relation	O	8deaabe5	design	의존 설계 사항	5f89838c	21
 relation	O	903f3c53	requirement	관련 요구사항	a5bd15c2	3
 relation	O	907113be	system_test_result	대상 시스템 테스트	80ef21b6	16
+relation	O	907bd87c	unit_test_plan	검증 설계 사항	0e675db1	29
+relation	O	907bd87c	unit_test_plan	검증 설계 사항	5ecc26ba	29
 relation	O	92f2114a	unit_test_result	대상 유닛 테스트	9ee1cd7e	8
 relation	O	95179954	requirement	관련 요구사항	b9b3b90d	3
 relation	O	9521d738	design	관련 요구사항	08f5a225	21
@@ -2363,6 +2494,8 @@ relation	X	afdbaf00	external_interface	관련 요구사항	601993b7	10
 relation	O	b0bd7050	unit_test_result	대상 유닛 테스트	65f7d4ec	8
 relation	O	b0ea0ec0	unit_test_plan	검증 설계 사항	683f444d	13
 relation	O	b0ea0ec0	unit_test_plan	검증 설계 사항	6f935153	6
+relation	O	b1283e2b	requirement	관련 요구사항	65dd931c	25
+relation	O	b1283e2b	requirement	관련 요구사항	db776ae5	25
 relation	O	b26e1b10	design	관련 요구사항	38c7c899	12
 relation	O	b26e1b10	design	관련 요구사항	85581556	12
 relation	O	b26e1b10	design	관련 요구사항	903f3c53	12
@@ -2393,6 +2526,7 @@ relation	O	b952a07c	design	의존 설계 사항	0e675db1	21
 relation	O	b952a07c	design	의존 설계 사항	23ad0811	21
 relation	O	b9b3b90d	requirement	관련 요구사항	0205b93e	3
 relation	O	b9b3b90d	requirement	관련 요구사항	95179954	3
+relation	O	bb1d49c9	requirement	관련 요구사항	9a859230	25
 relation	O	bda57c7b	design	관련 요구사항	08f5a225	21
 relation	O	bda57c7b	design	관련 요구사항	166e7f86	21
 relation	O	bda57c7b	design	관련 외부 인터페이스	6558da19	21
@@ -2458,6 +2592,31 @@ relation	X	c95aa8ca	requirement	관련 요구사항	8a4b94a2	10
 relation	O	c96ae784	unit_test_result	대상 유닛 테스트	06776883	8
 relation	O	c9a3e428	unit_test_result	대상 유닛 테스트	a866f66a	8
 relation	O	ca0cda1a	system_test_plan	검증 요구사항	4c09fc78	15
+relation	O	ca3070ef	change_request	영향 요구사항	08f5a225	24
+relation	O	ca3070ef	change_request	영향 요구사항	3b3d1163	24
+relation	O	ca3070ef	change_request	영향 요구사항	72c48906	24
+relation	O	ca3070ef	change_request	영향 요구사항	b1283e2b	25
+relation	O	ca3070ef	change_request	영향 요구사항	bb1d49c9	25
+relation	O	ca3070ef	change_request	영향 요구사항	db776ae5	24
+relation	O	ca3070ef	change_request	영향 외부 인터페이스	2bbeac2f	24
+relation	O	ca3070ef	change_request	영향 외부 인터페이스	3eef1851	24
+relation	O	ca3070ef	change_request	영향 외부 인터페이스	5494e1f5	24
+relation	O	ca3070ef	change_request	영향 외부 인터페이스	602dbff4	24
+relation	O	ca3070ef	change_request	영향 외부 인터페이스	6558da19	24
+relation	O	ca3070ef	change_request	영향 외부 인터페이스	a383c7c2	24
+relation	O	ca3070ef	change_request	영향 외부 인터페이스	cbb1ce3f	24
+relation	O	ca3070ef	change_request	영향 외부 인터페이스	e6e6067c	24
+relation	O	ca3070ef	change_request	영향 설계 사항	03a92831	24
+relation	O	ca3070ef	change_request	영향 설계 사항	0e675db1	24
+relation	O	ca3070ef	change_request	영향 설계 사항	3f893461	24
+relation	O	ca3070ef	change_request	영향 설계 사항	492f09f5	24
+relation	O	ca3070ef	change_request	영향 설계 사항	5ecc26ba	24
+relation	O	ca3070ef	change_request	영향 설계 사항	637a062d	24
+relation	O	ca3070ef	change_request	영향 설계 사항	9d8fee52	24
+relation	O	ca3070ef	change_request	영향 설계 사항	bda57c7b	24
+relation	O	ca3070ef	change_request	영향 설계 사항	d400d594	24
+relation	O	ca3070ef	change_request	관련 마일스톤	1947c093	24
+relation	O	ca3070ef	change_request	관련 마일스톤	6215eb48	30
 relation	O	ca4bc042	requirement	관련 요구사항	8beeac7a	3
 relation	O	caa76f63	system_test_plan	검증 요구사항	0205b93e	15
 relation	O	cbb1ce3f	external_interface	관련 요구사항	08f5a225	20
@@ -2587,6 +2746,7 @@ relation	O	ec65f5ec	external_interface	관련 요구사항	9e3fb635	4
 relation	O	ec65f5ec	external_interface	관련 요구사항	c62d5f82	4
 relation	O	ef4046db	unit_test_plan	검증 설계 사항	182d8f4c	6
 relation	O	ef4046db	unit_test_plan	검증 설계 사항	a65021c6	13
+relation	O	f06b3d37	unit_test_plan	검증 설계 사항	03a92831	29
 relation	O	f0f64af3	unit_test_plan	검증 설계 사항	2abae3b5	13
 relation	O	f0f64af3	unit_test_plan	검증 설계 사항	d69ea0da	6
 relation	O	f1253195	system_test_plan	검증 요구사항	242078cc	15
@@ -2607,6 +2767,35 @@ relation	O	f6ec8a32	unit_test_plan	검증 설계 사항	d69ea0da	6
 relation	O	f7449d5e	system_test_plan	검증 요구사항	903f3c53	15
 relation	O	f85cdbcd	unit_test_result	대상 유닛 테스트	a16bccf0	8
 relation	O	f94e267c	system_test_plan	검증 요구사항	4957e9ab	15
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	008cabe2	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	026cb328	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	053a7eb8	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	05856ffe	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	15e454fd	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	24f821dc	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	276a498c	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	2bad6186	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	2c1b10cf	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	2d9bd63c	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	335791ac	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	3483a764	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	405c4c95	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	43e0cb7c	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	4b94d535	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	54ba5acc	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	71ab5127	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	8da41061	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	907bd87c	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	9802a4e1	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	c67282fe	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	d544a234	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	e11d4d66	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	e15eac69	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	e293ed30	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	e2e5e602	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	e2f3455d	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	e3387629	31
+relation	O	fae1f29c	unit_test_result	대상 유닛 테스트	f06b3d37	31
 relation	O	fc4a0279	system_test_result	대상 시스템 테스트	df5228da	16
 relation	O	fcad5ab0	unit_test_plan	검증 설계 사항	a0fe7015	6
 relation	O	fe93bf9b	system_test_result	대상 시스템 테스트	caa76f63	16
@@ -2617,16 +2806,16 @@ body	O	004df3a7	## 역할\n`app/viewer/src`에서 파일 목록, 탭, 표, 검�
 body	O	008cabe2	## 대상\r\n`activate_file`, `read_active`, `deactivate`, `delete_file` (DSN-57)\r\n\r\n## 전제 조건\r\nmock 파일 A, B (둘 다 덧붙는 중). 읽은 바이트 수를 파일마다 센다.\r\n\r\n## 행동\r\n1. A 를 활성으로 하고 A, B 에 덧붙인 뒤 `read_active`.\r\n2. B 를 활성으로 한다.\r\n3. B 를 `delete_file` 한다.\r\n\r\n## 기대 결과\r\n1. A 만 읽히고 B 의 읽은 바이트는 0 이다. 바뀐 TEST 만 돌려준다.\r\n2. B 를 처음부터 읽어 그동안 덧붙은 내용까지 담은 snapshot 을 돌려준다. A 는 닫힌다.\r\n3. 활성이 없어지고 B 가 목록에서 빠진다.\r\n
 body	O	0205b93e	## 진술\n선행 조건이 순환하면 실행기는 아무 테스트도 실행하지 않고 오류로 알린다.\n\n## 근거 시나리오\nA가 B를, B가 A를 선행 조건으로 쓰는 실수를 한다.\n\n## 인수 조건\n- 전제 조건: A와 B가 서로를 선행 조건으로 쓴다.\n  행동: 실행기를 돌린다.\n  기대 결과: 어떤 TEST도 실행되지 않고, 순환 오류와 함께 0이 아닌 코드로 끝난다.\n
 body	O	0224b4cf	## 진술\nCRITERIA는 boolean 값 하나를 판정하는 TRUE, FALSE를 제공한다.\n\n## 근거 시나리오\n값 자체가 boolean일 때 개발자가 `KT_CRITERIA_TRUE`를 쓴다. 비교식을 넣는 용도로는 쓰지 않는다.\n\n## 인수 조건\n- 전제 조건: `KT_CRITERIA_FALSE(1, "…", true)`가 있다.\n  행동: 실행한다.\n  기대 결과: 실패한다.\n- 전제 조건: `KT_CRITERIA_TRUE(1, "…", true)`가 있다.\n  행동: 실행한다.\n  기대 결과: 통과한다.\n
-body	O	026cb328	## 대상\r\n`filter_view_model`, `core/wildcard.ts` (DSN-59, UI-704)\r\n\r\n## 전제 조건\r\nTEST: `APP_INIT`(앱을 초기화한다, SMOKE·CORE), `APP_SUM`(합계를 계산한다, MATH), `app_sum`(소문자, MATH), `IO_READ`(IO).\r\n\r\n## 행동\r\n검색어 `APP_*`, `app_*`, `APP_S?M`, `*초기화*`, `INIT`, 빈 검색. 태그 {MATH}, {MATH, IO}. 검색 `APP_*` + 태그 {MATH}. 탭 두 개에 서로 다른 필터.\r\n\r\n## 기대 결과\r\n- `APP_*` → APP_INIT, APP_SUM. `app_*` → app_sum (대소문자 구분). `APP_S?M` → APP_SUM. `*초기화*` → APP_INIT. `INIT` → 없음 (전체 일치). 빈 검색 → 전부.\r\n- {MATH} → APP_SUM, app_sum. {MATH, IO} → 셋 (하나라도 속함).\r\n- `APP_*` + {MATH} → APP_SUM.\r\n- 탭마다 필터가 따로 남는다.\r\n
+body	O	026cb328	## 대상\n`filter_view_model` (`applyFilter`, `FilterViewModel`, `SuiteMenuViewModel`), `core/wildcard.ts` (DSN-59, UI-703, UI-704)\n\n## 전제 조건\nTEST: `APP_INIT`(앱을 초기화한다, SMOKE·CORE, 성공), `APP_SUM`(합계를 계산한다, MATH, 실패), `app_sum`(소문자, MATH, 진행 중), `IO_READ`(IO, 미실행). 파일의 Suite: SMOKE, CORE, MATH, IO, Math_Ext.\n\n## 행동\n1. 검색어 `APP_*`, `app_*`, `APP_S?M`, `*초기화*`, `INIT`, 빈 검색.\n2. Suite {MATH}, {MATH, IO}. 검색 `APP_*` + Suite {MATH}.\n3. 상태 실패, 실패 + Suite {MATH}, 실패를 다시 고름.\n4. 탭 두 개에 서로 다른 필터.\n5. Suite 팝업: 열기, Suite 검색 `math`, `MATH`, `zzz`, 체크 두 번, 모두 해제, 닫기.\n\n## 기대 결과\n1. `APP_*` → APP_INIT, APP_SUM. `app_*` → app_sum (대소문자 구분). `APP_S?M` → APP_SUM. `*초기화*` → APP_INIT. `INIT` → 없음 (전체 일치). 빈 검색 → 전부.\n2. {MATH} → APP_SUM, app_sum. {MATH, IO} → 셋 (하나라도 속함). `APP_*` + {MATH} → APP_SUM.\n3. 실패 → APP_SUM. 실패 + {MATH} → APP_SUM. 실패를 다시 고르면 전체로 돌아간다.\n4. 탭마다 필터가 따로 남는다.\n5. `math`, `MATH` → MATH, Math_Ext (들어 있음, 대소문자 무시). `zzz` → 맞는 것 없음. 체크를 두 번 하면 선택이 풀린다. 모두 해제 → 선택 없음. 닫으면 Suite 검색어가 지워진다.\n
 body	O	02cda7e1	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: comparison_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\nTRUE(true)와 FALSE(false)만 통과하고, 실패하면 RunContext에 TEST·STEP 실패가 표시된다.\n
-body	O	03a92831	## 역할\r\n시안(`docs/viewer_mockup.html`)의 화면을 view 와 viewModel 로 나눠 만든다.\r\n\r\n## 구성\r\n- viewModel (`presentation/viewModel/`): 화면 상태를 들고 문장을 조립해 view 가 그릴 값을 만든다.\r\n  - `tree_view_model`: 트리, 상태 점 모으기 결과 표시, 끌기 중 순서 미리 보기.\r\n  - `tabs_view_model`: 열린 탭 목록(경로로 구별, 이름이 같으면 `· 디렉토리`), 활성 탭, 활성 바뀜을 백엔드에 알림.\r\n  - `table_view_model`: 탭마다 행 사본, 요약 줄, 바뀐 행 강조, 따라가기, 실패 값 문장(`기대 4 · 실제 3` 등, CriteriaType 으로 고름).\r\n  - `filter_view_model`: 탭마다 검색어와 Suite 태그. `core/wildcard.ts` 로 ID·요약 전체를 맞춘다 (대소문자 구분).\r\n  - `dialog_view_model`: 지우기 확인, 알림.\r\n  - `layout_view_model`: 창 폭 → 넓음·중간·좁음 (UI-708), 굵은 포인터 → 터치 규칙, 서랍 열림.\r\n- view (`presentation/view/`): DOM 을 만들고 입력을 viewModel 에 넘긴다. 시안처럼 문자열로 그리고 이벤트 위임을 쓴다. 바뀐 부분만 다시 그린다 (표는 행 단위).\r\n- 배치는 CSS container query 로 창 폭을 따르고, Android 는 `env(safe-area-inset-*)` 로 상태 표시줄을 피한다 (실험에서 확인).\r\n- 끌기는 pointer 이벤트 하나로 마우스·터치를 함께 받는다. 키보드는 `Alt+↑/↓`.\r\n\r\n## 의존\r\nDSN-58, DSN-60.\r\n\r\n## 이렇게 한 이유\r\n시안이 이미 확정된 동작(사용자 확인 CP-0020)이라 구조를 그대로 옮기고, 판단은 백엔드 값에 맡긴다.\r\n
+body	O	03a92831	## 역할\nUI-700~712 의 화면을 view 와 viewModel 로 나눠 만든다.\n\n## 구성\n- viewModel (`presentation/viewModel/`): 화면 상태를 들고 문장을 조립해 view 가 그릴 값을 만든다.\n  - `viewer.ts`: `Viewer` 객체 하나가 모든 viewModel, 백엔드 port, 선택(언어, 따라가기)을 든다. 그리기는 animation frame 마다 한 번으로 모은다. 탭 활성은 줄을 세워 백엔드가 차례대로 받게 한다.\n  - `viewer_port.ts`: `ViewerPort` interface. `infra/tauri_bridge.ts` 가 구현하고, 테스트는 가짜 port 를 쓴다.\n  - `directory_actions.ts`, `file_actions.ts`, `run_actions.ts`, `column_actions.ts`: 사용자 동작과 백엔드 이벤트를 받는 함수들. 클래스마다 public 메서드 7개 이하를 지키려고 나눴다.\n  - `tree_view_model`: 트리, 상태 점 모으기, 다시 고른 디렉토리 강조. `reorder_drag.ts` `ReorderDrag` (`slotMove`, `keyMove`) 는 디렉토리와 열 끌기가 같이 쓴다.\n  - `tabs_view_model`: 열린 탭 목록(경로로 구별, 이름이 같으면 `· 디렉토리`), 활성 탭.\n  - `table_view_model`: 탭마다 행 사본, 요약 줄(상태 버튼), 열 머리, Suite 팝업 값, 바뀐 행 강조, 따라가기. `run_changed` 가 모든 행이면 행을 바꾸고 이전 오류를 지운다. `row_lines.ts` 는 줄 색과 실패 값 문장(CriteriaType 14종), `look.ts` 는 색과 기호.\n  - `filter_view_model`: 탭마다 `Filter { query, suites, status }`. 검색은 `core/wildcard.ts` 로 ID · 요약 전체를 맞춘다 (대소문자 구분). Suite 는 고른 것 중 하나라도, 상태는 `ALL` 이거나 같은 상태. `SuiteMenuViewModel`: 팝업 열림, 연 자리, Suite 검색(들어 있음, 대소문자 무시).\n  - `columns_view_model`: `COLUMNS` 와 열 순서 · 접힘, `toggle`, `move`. 바뀌면 `set_columns` 로 저장하고, 시작 때 `load_columns` 로 되살린다.\n  - `dialog_view_model`: 지우기 확인, 알림 (설정 위치 알림 포함). `error_text.ts`: 오류 코드 → Key.\n  - `layout_view_model`: 창 폭 → 넓음 · 중간 · 좁음 (UI-708), 굵은 포인터 → 터치 규칙, 서랍 열림.\n- view (`presentation/view/`): DOM 을 만들고 입력을 viewModel 에 넘긴다. 문자열로 그리고 이벤트 위임을 쓴다.\n  - `app_view`, `tree_view`, `tabs_view`, `table_view`, `row_view` (열 머리, colgroup 폭, 행), `suite_view` (Suite 버튼, 고른 칩, 누른 자리 아래 팝업), `dialog_view`.\n  - 입력: `click_binding` (`data-action` 표), `drag_binding` (디렉토리 끌기, `Alt+↑/↓`), `column_binding` (열 머리 가로 끌기, `Alt+←/→`). 팝업은 `Esc` 나 바깥 누르기로 닫는다.\n  - `html.ts`: 같은 HTML 이면 다시 쓰지 않는 `setHtml`, 표는 행 단위로 바꾼다. 강조는 한 번만 도는 CSS class 라 다음 그리기가 끊지 않는다.\n  - 스타일은 `styles/table.css` (필터, 표) 다음 `styles/app.css` (배치, container query, 터치 규칙).\n- 배치는 CSS container query 로 창 폭을 따르고, Android 는 `env(safe-area-inset-*)` 로 상태 표시줄을 피한다. 카드 배치(900px 미만)에서는 열 머리를 칩 줄로 보인다.\n- 끌기는 pointer 이벤트 하나로 마우스 · 터치를 함께 받는다.\n- `bridge.setExpanded` 는 `"EXPANDED" | "COLLAPSED"` 를 받는다 (RULE-038). IPC 는 bool 을 보낸다.\n\n## 의존\nDSN-58, DSN-60.\n\n## 이렇게 한 이유\n- 프레임워크 없이 문자열 그리기와 바뀐 부분만 다시 쓰기로 충분히 빠르고 (slow_demo 로 확인), 판단은 백엔드 값과 viewModel 에 모아 view 는 그리기만 한다.\n- 열 설정을 viewModel 하나에 모아 넓음 표와 카드 칩이 같은 값을 쓴다.\n
 body	O	03dcd214	## 시그니처\n```cpp\nKT_SUCCESS();\nKT_SUCCESS(environment);\nauto environment = KT_PRE_CONDITION(ID);   // kt::implementation::Environment<T, …>\nT& value = environment.value();\nKT_CHECK_PRECONDITION(n…, environment);\n```\n\n## 사전조건\n- `KT_SUCCESS(environment)`의 값은 TEST의 환경 타입으로 바꿀 수 있어야 한다.\n- `KT_PRE_CONDITION(ID)`의 `ID`는 앞에서 정의되거나 `KT_TEST_DECLARE`로 선언돼 있어야 한다.\n- `environment.value()`는 `KT_CHECK_PRECONDITION`을 통과한 뒤에만 부른다.\n\n## 사후조건\n- `KT_SUCCESS`는 환경을 실행기에 넘기고 본문에서 return한다.\n- `KT_PRE_CONDITION`은 대상 TEST의 결과와 환경을 조회만 한다. 대상 TEST는 실행기가 미리 실행해 둔다.\n- `KT_CHECK_PRECONDITION`은 대상 TEST가 실패했으면 선행 조건을 FAIL로 기록하고 현재 TEST를 FAIL로 끝낸다 (return). 대상 TEST의 요약과 ID가 선행 조건에 표시된다.\n- `KT_CHECK_PRECONDITION`은 실행되지 않는 분기에 있어도 실행 순서에 반영된다.\n\n## 에러 코드\n- 없는 ID, 선언 없는 아래쪽 ID는 컴파일 오류.\n- 환경 타입이 다른 값을 `KT_SUCCESS`에 넣으면 컴파일 오류.\n- 선행 조건이 순환하면 실행 전 오류 (UI-201의 종료 코드 2).\n\n## 소유권\n환경은 `KT_SUCCESS` 이후 실행기가 소유하고, 모든 테스트가 끝난 뒤 생성의 역순으로 소멸시킨다. `value()`가 돌려준 참조는 그때까지 유효하다.\n
 body	O	03e09479	## 수칙\n6.5 같은 층위의 흐름은 서로 호출하지 않는다.\n
 body	O	053a7eb8	## 대상\r\n흐름 V4 (DSN-64)\r\n\r\n## 전제 조건\r\nmock 디렉토리 A(파일 2), B(파일 1, 다른 프로세스가 잠금 흉내). 메모리 설정 저장소.\r\n\r\n## 행동\r\n1. A 의 파일 하나를 `delete_file`. 2. B 의 파일을 `delete_file`. 3. B 를 0 으로 옮긴다. 4. A 를 뺀다. 5. 새로 시작한다.\r\n\r\n## 기대 결과\r\n1. 성공, `tree_changed` 에서 그 파일이 없다.\r\n2. `FILE_IN_USE`, 트리와 설정 그대로.\r\n3. B, A. 4. B.\r\n5. 되살린 트리가 4의 트리와 같다.\r\n
 body	O	05856ffe	## 대상\r\n흐름 V1 (DSN-61)\r\n\r\n## 전제 조건\r\nmock 설정: 디렉토리 P(있음), Q(없음), R(있음, 접힘). Android 구현 흉내에서는 R 의 유지 권한이 없다.\r\n\r\n## 행동\r\ndi 로 앱 상태를 만들고 `load_tree` 를 부른다.\r\n\r\n## 기대 결과\r\n- 순서 P, Q, R 과 펼침이 설정과 같다. 탭은 없다.\r\n- Q 는 `DIRECTORY_NOT_FOUND`, Android 흉내의 R 은 `ACCESS_DENIED`, P 는 파일 목록이 있다.\r\n
 body	O	06776883	## 대상\n`collectDefinitions`와 컴파일러별 슬롯 (`SlotOf`, 지역 static)\n\n## 전제 조건\n상수 조건의 else 분기, 인라인되는 함수 결과로 죽는 분기, 항상 실패하는 통과조건 뒤에 STEP·CRITERIA·PRE가 있는 테스트 파일. 정의는 모두 12개.\n\n## 행동\nMinGW `-O2 --gc-sections`, MSVC `/O2 /OPT:REF /OPT:ICF`, NDK clang `-O2 --gc-sections`로 각각 빌드하고 `listTests`를 부른다.\n\n## 기대 결과\n세 빌드 모두 정의 12개가 나오고, 테스트 본문은 실행되지 않는다.\n
 body	O	06dbe5ef	## 수칙\r\r\n4.13 매크로를 쓰지 않는다. 예외: 플랫폼 선택 `#ifdef`, `#pragma once`.\r\r\n
-body	O	08f5a225	## 진술\r\n사용자는 디렉토리를 여러 개 추가한다. 파일 목록은 디렉토리마다 펼치고 접는 노드 하나를 두고, 펼치면 그 디렉토리 바로 아래의 테스트 파일이 나온다. 테스트 파일인지는 파일 머리(magic `KTEV`)로 가린다.\r\n\r\n## 근거 시나리오\r\n데스크톱에서 여러 프로젝트의 유닛 테스트를 한 번에 돌리면 테스트 파일이 프로젝트마다 다른 디렉토리에 생긴다. 사용자는 그 디렉토리들을 한 화면에서 함께 보며 진행 상황을 파악한다. Android에서는 테스트 프로그램이 쓰는 공유 디렉토리를 추가한다.\r\n\r\n## 인수 조건\r\n- 전제 조건: 디렉토리 A에 테스트 파일 2개, 테스트 파일이 아닌 파일 1개, 하위 디렉토리가 있고 하위 디렉토리 안에 테스트 파일 1개가 있다.\r\n  행동: A를 추가한다.\r\n  기대 결과: A 노드 아래에 바로 아래의 테스트 파일 2개만 나온다.\r\n- 전제 조건: A가 목록에 있다.\r\n  행동: 테스트 파일이 있는 디렉토리 B를 추가한다.\r\n  기대 결과: A와 B 노드가 함께 있고, 펼치면 각자의 테스트 파일이 나온다.\r\n- 전제 조건: A가 목록에 있다.\r\n  행동: A를 다시 추가한다.\r\n  기대 결과: 노드가 하나 더 생기지 않는다.\r\n- 전제 조건: 빈 디렉토리가 있다.\r\n  행동: 그 디렉토리를 추가한다.\r\n  기대 결과: 그 노드 아래에 테스트 파일이 없다는 것이 보인다.\r\n
+body	O	08f5a225	## 진술\n사용자는 디렉토리를 여러 개 추가한다. 파일 목록은 디렉토리마다 펼치고 접는 노드 하나를 두고, 펼치면 그 디렉토리 바로 아래의 테스트 파일이 나온다. 테스트 파일은 이름이 `.ktf` 로 끝나고(대소문자 무시) 파일 머리의 magic 이 `KTEV` 인 파일이다.\n\n## 근거 시나리오\n데스크톱에서 여러 프로젝트의 유닛 테스트를 한 번에 돌리면 테스트 파일이 프로젝트마다 다른 디렉토리에 생긴다. 사용자는 그 디렉토리들을 한 화면에서 함께 보며 진행 상황을 파악한다. Android에서는 테스트 프로그램이 쓰는 공유 디렉토리를 추가한다. 출력 디렉토리에는 다른 파일도 많으므로 확장자로 먼저 거른다.\n\n## 인수 조건\n- 전제 조건: 디렉토리 A에 테스트 파일 2개, 테스트 파일이 아닌 파일 1개, 하위 디렉토리가 있고 하위 디렉토리 안에 테스트 파일 1개가 있다.\n  행동: A를 추가한다.\n  기대 결과: A 노드 아래에 바로 아래의 테스트 파일 2개만 나온다.\n- 전제 조건: 디렉토리 A에 테스트 파일 `a.ktf`, `b.KTF`와, 내용은 테스트 파일이지만 이름이 `c.bin`인 파일, 이름은 `d.ktf`지만 magic이 다른 파일이 있다.\n  행동: A를 추가한다.\n  기대 결과: `a.ktf`, `b.KTF`만 나온다.\n- 전제 조건: A가 목록에 있다.\n  행동: 테스트 파일이 있는 디렉토리 B를 추가한다.\n  기대 결과: A와 B 노드가 함께 있고, 펼치면 각자의 테스트 파일이 나온다.\n- 전제 조건: A가 목록에 있다.\n  행동: A를 다시 추가한다.\n  기대 결과: 노드가 하나 더 생기지 않는다.\n- 전제 조건: 빈 디렉토리가 있다.\n  행동: 그 디렉토리를 추가한다.\n  기대 결과: 그 노드 아래에 테스트 파일이 없다는 것이 보인다.\n
 body	O	0982f6d2	## 준비\n공통 준비 (DSN-23 형태, `tests/system/`):\n- 샘플 프로그램은 사용자 코드처럼 `include/kiotty_test.hpp` 하나만 include 경로에 두고 빌드한다. `kt::implementation`을 쓰지 않는다.\n- 드라이버 `tests/system/run_case.cmake`가 프로그램을 인자와 함께 실행하고 종료 코드, 표준 출력, 표준 오류를 정규식으로 판정한다. 테스트 파일은 `event_dump`(UI-301·302만 보고 레코드를 한 줄씩 글로 바꾸는 도구)로 읽어 판정한다.\n- 각 ST는 CTest 이름 `ST-xx-…`로 등록하고, MinGW·MSVC·Linux·macOS(CI)에서 같은 절차로 돈다.\n\n- `sample_app`의 `ST_DELTA_NEAR`(정수와 부동소수 NEAR 두 개), `ST_DELTA_STRICT`(정수 STRICTLY_NEAR), `ST_DELTA_STRICT_FLOAT`(부동소수 STRICTLY_NEAR). 모두 actual 10, expected 8, delta 2.\n\n## 절차\n1. `sample_app --filter ST_DELTA_*`\n\n## 기대 결과\n1. `total=3 passed=1 failed=2`이고 실패 블록은 STRICTLY_NEAR TEST 두 개뿐이다.\n
 body	O	0acc31eb	## 대상\n`checkInOpenRange`, `checkInClosedRange`, `checkInHalfOpenRange`, `checkInHalfClosedRange`\n\n## 전제 조건\nlow = 1, high = 3과 값 0, 1, 2, 3, 4.\n\n## 행동\n네 함수를 각 값으로 부른다.\n\n## 기대 결과\n값 1: CLOSED·HALF_OPEN 통과, OPEN·HALF_CLOSED 실패. 값 3: CLOSED·HALF_CLOSED 통과, OPEN·HALF_OPEN 실패. 값 2는 모두 통과, 0과 4는 모두 실패.\n
 body	O	0ad685b2	## 대상\nUTF-8 경로 열기\n\n## 전제 조건\n`--output 결과/테스트.ktev` (UTF-8).\n\n## 행동\nWindows에서 실행한다.\n\n## 기대 결과\n탐색기에서 같은 한글 이름의 파일이 생기고 내용이 읽힌다.\n
@@ -2636,7 +2825,7 @@ body	O	0c065b14	## 수칙\n5. 에러 처리\n
 body	O	0c34f883	## 진술\nCRITERIA는 실패 시 종류, actual, expected, expected2, delta를 문자열로 기록한다.\n\n## 근거 시나리오\nAI와 사람이 실패 리포트만 보고 기대 값과 실제 값을 알아야 한다.\n\n## 인수 조건\n- 전제 조건: `KT_CRITERIA_EQUAL(1, "…", 3, 4)`가 있다.\n  행동: 실행한다.\n  기대 결과: 종류 IS_EQUAL, actual "3", expected "4"가 기록된다.\n- 전제 조건: `KT_CRITERIA_IN_CLOSED_RANGE(1, "…", 5, 1, 3)`가 있다.\n  행동: 실행한다.\n  기대 결과: actual "5", expected "1", expected2 "3"이 기록된다.\n- 전제 조건: `KT_CRITERIA_NEAR(1, "…", 1.5, 1.0, 0.1)`이 있다.\n  행동: 실행한다.\n  기대 결과: actual "1.5", expected "1", delta "0.10000000000000001"이 기록된다. 부동소수는 되읽어 같은 값이 나오는 17자리 유효숫자(`%.17g`)로 쓴다.\n
 body	O	0d27715f	## 시그니처\n```cpp\nstruct RunOptions { StringView suite_name; StringView test_filter; StringView output_path; };\nstruct RunSummary { uint32_t total_count; uint32_t passed_count; uint32_t failed_count; };\nResult<RunSummary, ErrorCode> kt::runTests(const RunOptions& options);\nResult<Results, ErrorCode> kt::listTests(const RunOptions& options);\nenum class ErrorCode : int32_t { SUCCESS, INVALID_ARGUMENT, UNKNOWN_SUITE, TOO_MANY_SUITES, CYCLIC_PRECONDITION, FILE_OPEN_FAILED, FILE_WRITE_FAILED };\n```\n빈 `StringView`(`pointer == nullptr`)는 조건 없음이다.\n\n## 사전조건\n`kt::run`을 쓰지 않고 직접 실행을 조절할 때 쓴다 (JNI 브리지가 쓴다).\n\n## 사후조건\n- `runTests`는 고른 테스트를 실행하고 개수를 돌려준다. 결과는 `viewResults`로 본다.\n- `listTests`는 실행하지 않고 정적 정의만 모은다. 모든 상태는 NOT_RUN·TO_DO·PENDING이다.\n\n## 에러 코드\n실패는 `Result.code`로만 알린다. 예외를 던지지 않는다.\n\n## 소유권\n`RunOptions`의 문자열은 호출 동안만 읽는다.\n
 body	O	0e1730fe	## 역할\n기본 사용 형태. 사용자가 `kiotty_test.hpp` 한 장을 자기 저장소에 넣고 테스트 실행 파일을 만든다.\n\n## 구성\n- 넣는 것: `include/kiotty_test.hpp` 하나. 빌드 스크립트나 라이브러리 파일이 없다.\n- 빌드: 테스트 소스 여러 개가 헤더를 include하고, 그 가운데 하나가 `main`에서 `kt::run(argc, argv)`를 부른다. C++17, 표준 라이브러리만 쓴다. 예외와 RTTI를 꺼도 된다.\n- 실행 환경: Windows(MSVC, MinGW), Linux(GCC, clang), macOS(clang), Android(NDK, adb로 올린 실행 파일).\n- 밖에서 보이는 것: 종료 코드(0, 1, 2), 표준 출력(리포트, `--list`), 표준 오류(실행 전 오류), `--output` 파일.\n- 테스트가 여러 공유 라이브러리에 나뉘면 실행기는 자기 모듈의 섹션만 본다 (DSN-11).\n\n## 의존\nDSN-01 (헤더 위치), DSN-05 (진입점).\n\n## 이렇게 한 이유\n헤더 하나라 빌드 시스템을 가리지 않는다 (REQ-030). 시스템 테스트는 이 형태를 밖에서 본다.\n
-body	O	0e675db1	## 역할\r\n\r\n디렉토리 목록 · 순서 · 펼침을 저장하고 다음 실행에 되살린다 (UI-700 소유권, REQ-052).\r\n\r\n\r\n\r\n## 구성\r\n\r\n- `domain/repository/settings_store.rs` trait `SettingsStore`: `load() -> Result<Settings, ErrorCode>`, `save(&Settings) -> Result<(), ErrorCode>`.\r\n\r\n- `Settings { version: 1, directories: Vec<DirectorySetting { location, display_name, is_expanded }> }`. 배열 순서가 화면 순서다. 언어는 저장하지 않고 OS 언어로 시작한다.\r\n\r\n- `datalayer/repository/json_settings_store.rs`: 앱 설정 디렉토리의 `settings.json`. 임시 파일에 쓰고 이름을 바꿔 덮어쓴다.\r\n\r\n- `datalayer/datasource/settings_parser.rs` `parse_settings(bytes)`: 설정 파일도 신뢰 경계라 여기서만 검증한다. 깨졌으면 빈 설정으로 시작하고 깨진 파일은 `settings.json.broken` 으로 남긴다.\r\n\r\n- 최대 디렉토리 수 `MAX_DIRECTORIES = 64` (Android 유지 권한 한도 512 보다 작게).\r\n- 오류 코드: `TOO_MANY_DIRECTORIES` (65개째 추가·읽기), `BROKEN_SETTINGS` (JSON·UTF-8 위반), `IO_FAILED`.\r\n\r\n\r\n\r\n## 의존\r\n\r\nDSN-50.\r\n\r\n\r\n\r\n## 이렇게 한 이유\r\n\r\n설정 파일은 사용자가 손댈 수 있어 테스트 파일과 같은 규칙(RULE-015)으로 읽는다.\r\n\r\n
+body	O	0e675db1	## 역할\n디렉토리 목록 · 순서 · 펼침과 표의 열 순서 · 접힘을 저장하고 다음 실행에 되살린다 (UI-700 소유권, REQ-052, REQ-055).\n\n## 구성\n- `domain/repository/settings_store.rs` trait `SettingsStore`: `load() -> Result<Settings, ErrorCode>`, `save(&Settings) -> Result<(), ErrorCode>`.\n- `domain/entity/settings.rs`:\n  - `Settings { version: 1, directories: Vec<DirectorySetting>, columns: Vec<ColumnSetting> }`.\n  - `DirectorySetting { location, display_name, is_expanded }`. 배열 순서가 트리 순서다.\n  - `ColumnSetting { column: Column, folding: Folding }`. `Column = SUMMARY | SUITES | PRE_CONDITIONS | STEPS | CRITERIA`, `Folding = SHOWN | FOLDED` (RULE-038). 배열 순서가 ID 뒤의 열 순서다. ID 열은 고정이라 저장하지 않는다.\n  - 언어는 저장하지 않고 OS 언어로 시작한다.\n- 파일 꼴: JSON camelCase `{version, directories: [{location, displayName, isExpanded}], columns: [{column, folding}]}`.\n- `datalayer/datasource/settings_parser.rs` `parse_settings(bytes)`: 설정 파일도 신뢰 경계라 여기서만 검증한다 (RULE-015).\n  - JSON · UTF-8 위반, version 불일치는 `BROKEN_SETTINGS` → 깨진 파일은 `settings.json.broken` 으로 옮기고 빈 설정으로 시작한다.\n  - `columns` 가 없거나, 다섯 열이 한 번씩 나오지 않으면 열 설정만 기본값(처음 순서, 모두 펼침)으로 둔다. 이전 버전 파일(열 설정 없음)도 그대로 읽힌다.\n- `datalayer/repository/json_settings_store.rs`: 정해진 디렉토리의 `settings.json`. 임시 파일에 쓰고 이름을 바꿔 덮어쓴다.\n- `datalayer/repository/settings_place.rs` `choose_settings_place(app_dir, app_data_dir) -> SettingsPlace { directory, kind: BESIDE_APP | APP_DATA }`:\n  - Windows: `app_dir` = 실행 파일의 디렉토리 (`std::env::current_exe()`). `<app_dir>\\kiotty_test\\` 를 만들고 시험 파일을 써 보아 쓸 수 있으면 `BESIDE_APP`, 아니면 `app_data_dir` (`%APPDATA%\\dev.kiotty.viewer\\`) 와 `APP_DATA`.\n  - `BESIDE_APP` 인데 그곳에 `settings.json` 이 없고 `app_data_dir` 에 있으면 그 파일을 복사해 온다 (옮기기 전 설정 이어 쓰기). 원본은 지우지 않는다.\n  - Android: 늘 앱 전용 저장소(`app_data_dir`), `kind` 는 `APP_DATA` 로 두되 알림은 내지 않는다 (UI-712).\n- `ViewerContext` 가 `SettingsPlace` 를 들고, Windows 에서 `APP_DATA` 로 떨어졌으면 프런트엔드가 시작할 때 알림을 한 번 보인다 (DSN-58 `load_settings`).\n- 최대 디렉토리 수 `MAX_DIRECTORIES = 64` (Android 유지 권한 한도 512 보다 작게).\n- 오류 코드: `TOO_MANY_DIRECTORIES` (65개째 추가·읽기), `BROKEN_SETTINGS`, `IO_FAILED`.\n\n## 의존\nDSN-50.\n\n## 이렇게 한 이유\n- 설정 파일은 사용자가 손댈 수 있어 테스트 파일과 같은 규칙(RULE-015)으로 읽는다.\n- Windows 설정을 실행 파일 옆에 두면 사용자가 찾고 지우고 옮기기 쉽다 (REQ-055). NSIS 설치는 기본이 사용자별 설치(`%LOCALAPPDATA%\\Programs\\...`)라 보통 쓸 수 있고, `Program Files` 처럼 쓸 수 없는 곳이면 앱 데이터로 물러선다.\n- 열 설정이 틀린 것은 디렉토리 목록을 버릴 만큼 큰 일이 아니라 열 설정만 기본값으로 되돌린다.\n
 body	O	0e772ea1	| 쓰지 않음 | 대신 |\n| --- | --- |\n| `strcpy` `strcat` `strlen` `gets` `sprintf` | `FixedString::assign/append`, `Span.length` |\n| 비상수 포맷의 `printf` 계열 | 상수 포맷 + `core/format` (`{0}` 치환) |\n| `atoi` `atol` `strtol` | `core/parseInteger` → `Result` |\n| 직접 `memcpy` `memset` | `Span::copyFrom`, `Span::fill` |\n| `new` `delete` `malloc` `free` | 초기화 함수 안의 `std::vector`, `unique_ptr` |\n| C 스타일 캐스트, `reinterpret_cast` | `static_cast`. `reinterpret_cast` 는 `infra/*/backend` 만 |\n| `rand` | `infra/random` (OS CSPRNG) |\n
 body	O	0e822a49	## 진술\nCRITERIA는 열린·닫힌·반열린·반닫힌 범위 비교를 제공한다.\n\n## 근거 시나리오\n개발자가 값이 범위 안에 있는지 확인한다. 반열린은 low 이상 high 미만, 반닫힌은 low 초과 high 이하다.\n\n## 인수 조건\n- 전제 조건: 값이 low와 같다.\n  행동: 범위 4종을 각각 실행한다.\n  기대 결과: CLOSED·HALF_OPEN은 통과하고 OPEN·HALF_CLOSED는 실패한다.\n- 전제 조건: 값이 high와 같다.\n  행동: 범위 4종을 각각 실행한다.\n  기대 결과: CLOSED·HALF_CLOSED는 통과하고 OPEN·HALF_OPEN은 실패한다.\n
 body	O	0eb391d6	## 실행 명령\r\n- `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/build/build.ps1 -Toolchain mingw` 와 `-Toolchain msvc` (CTest `ST-15-post, ST-15-post-after-user`)\r\n- GitHub Actions `checks` 실행 48004267770 (커밋 54a5416, ubuntu-latest g++·clang++, macos-latest clang++)\r\n\r\n## 실패 내용\r\n없음. MinGW·MSVC·Linux GCC·Linux clang·macOS clang에서 모두 통과 (CTest 69/69).\n
@@ -2660,9 +2849,9 @@ body	O	166e7f86	## 진술\r\n뷰어는 읽을 수 없는 파일이나 디렉토�
 body	O	175278cd	## 진술\nSTEP은 1~4단계 깊이의 번호와 설명으로 테스트 과정을 표시한다.\n\n## 근거 시나리오\n개발자가 `KT_STEP(1, 1, "a>b이면, XXX한다.") { … }`로 과정 1의 하부 과정 1을 표시한다.\n\n## 인수 조건\n- 전제 조건: `KT_STEP(2, 1, 2, 3, "…")`가 있는 TEST가 있다.\n  행동: 정적 목록을 뽑는다.\n  기대 결과: 그 STEP의 번호가 `2.1.2.3`으로 나온다.\n- 전제 조건: 번호가 다섯 개인 `KT_STEP(1, 2, 3, 4, 5, "…")`가 있다.\n  행동: 컴파일한다.\n  기대 결과: 컴파일 오류가 난다.\n
 body	O	175cb6db	## 대상\n`checkNear`, `checkStrictlyNear`\n\n## 전제 조건\n차이가 정확히 delta인 값, `uint32_t` actual 3과 expected 5(delta 2), NaN이 낀 값.\n\n## 행동\n두 함수를 부른다.\n\n## 기대 결과\n차이 = delta: NEAR 통과, STRICTLY_NEAR 실패. 부호 없는 정수는 넘치지 않고 NEAR 통과. NaN은 둘 다 실패.\n
 body	O	1775bdc8	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain export`\n\n대상: tests/export_check.ps1\n\n## 실패 내용\n없음.\n\n## 확인한 것\n`acme`, `ACME_`, `Acme`을 `.sh`(Git for Windows sh)와 `.ps1`로 각각 만든 여섯 파일이 바이트 단위로 모두 같고 CR이 없다.\n
-body	O	178edb49	## 시그니처\r\nWindows와 Android에서 도는 앱 하나 (REQ-053). 넓은 화면은 세 부분이다.\r\n```\r\n+------------------------------------------------------------------+\r\n| Kiotty-Test Viewer                                        [EN]    |  상단 막대\r\n+---------------------+--------------------------------------------+\r\n| ⠿ ▾ app-core  ●  ×  | [app_check.ktf ●] [io_check.ktf] [x]       |  탭 막대\r\n|     ● app_check  🗑 +--------------------------------------------+\r\n|     ● io_check   🗑 | 검색창 · Suite 태그 (UI-704)                |\r\n| ⠿ ▸ net-lib   ●  ×  | 요약 줄 (UI-703)                            |\r\n| + 디렉토리 열기      | 테스트 표 (UI-703)                          |\r\n+---------------------+--------------------------------------------+\r\n  디렉토리 트리 (UI-701, 706, 707)\r\n```\r\n- 대상 장비별 화면 배치와 입력은 UI-708 (Desktop UI-709, Android Tablet UI-710, Android Phone UI-711).\r\n- Android에서 디렉토리를 고르고 읽는 방법은 UI-712.\r\n- 화면 문장은 Key로 두고 언어별 값은 `i18n/`에 둔다 (RULE-073). 처음 언어는 한국어, 영어를 함께 둔다.\r\n\r\n## 사전조건\r\n- 테스트 파일(UI-300)과 그 디렉토리를 읽을 권한이 있다.\r\n- 테스트 프로그램과 같은 PC 또는 같은 Android 기기에서 실행한다.\r\n\r\n## 사후조건\r\n- 처음 실행하면 트리는 비어 있고 "디렉토리를 여세요" 안내와 `+ 디렉토리 열기`가 보인다.\r\n- 뷰어는 테스트 파일을 읽기만 하고 잠그지 않으므로 테스트 프로그램의 기록을 막지 않는다. 사용자가 지우기를 확인했을 때만 파일을 지운다 (UI-706).\r\n\r\n## 에러 코드\r\n하위 뷰마다 정한다 (UI-701~712).\r\n\r\n## 소유권\r\n뷰어는 테스트 파일을 소유하지 않는다. 디렉토리 목록, 순서, 펼침 상태는 뷰어 설정에 저장해 다음 실행에 되살린다. 탭과 필터는 기억하지 않는다.\r\n
+body	O	178edb49	## 시그니처\nWindows와 Android에서 도는 앱 하나 (REQ-053). 넓은 화면은 세 부분이다.\n```\n+------------------------------------------------------------------+\n| Kiotty-Test Viewer                                        [EN]    |  상단 막대\n+---------------------+--------------------------------------------+\n| ⠿ ▾ app-core  ●  ×  | [app_check.ktf ●] [io_check.ktf] [x]       |  탭 막대\n|     ● app_check  🗑 +--------------------------------------------+\n|     ● io_check   🗑 | 검색창 · [Suite: 전체 ▾] (UI-704)           |\n| ⠿ ▸ net-lib   ●  ×  | [전체][성공][실패][진행 중][미실행] (UI-703) |\n| + 디렉토리 열기      | 표 ID | 요약 | Suite | … (UI-703)           |\n+---------------------+--------------------------------------------+\n  디렉토리 트리 (UI-701, 706, 707)\n```\n- 대상 장비별 화면 배치와 입력은 UI-708 (Desktop UI-709, Android Tablet UI-710, Android Phone UI-711).\n- Android에서 디렉토리를 고르고 읽는 방법은 UI-712.\n- 화면 문장은 Key로 두고 언어별 값은 `i18n/`에 둔다 (RULE-073). 처음 언어는 OS 언어가 한국어면 한국어, 아니면 영어이고 상단 막대 버튼으로 바꾼다.\n\n## 사전조건\n- 테스트 파일(UI-300)과 그 디렉토리를 읽을 권한이 있다.\n- 테스트 프로그램과 같은 PC 또는 같은 Android 기기에서 실행한다.\n\n## 사후조건\n- 처음 실행하면 트리는 비어 있고 "디렉토리를 여세요" 안내와 `+ 디렉토리 열기`가 보인다.\n- 뷰어는 테스트 파일을 읽기만 하고 잠그지 않으므로 테스트 프로그램의 기록을 막지 않는다. 사용자가 지우기를 확인했을 때만 파일을 지운다 (UI-706).\n\n## 에러 코드\n하위 뷰마다 정한다 (UI-701~712).\n\n## 소유권\n뷰어는 테스트 파일을 소유하지 않는다. 디렉토리 목록, 순서, 펼침 상태와 표의 열 순서, 접힘은 뷰어 설정에 저장해 다음 실행에 되살린다. 탭과 필터(검색, Suite, 상태 버튼)는 기억하지 않는다. 설정 위치는 UI-709(Windows)와 UI-712(Android).\n
 body	O	182d8f4c	## 역할\nPRE 정의에서 TEST 사이의 필요 관계를 만들고, 고른 TEST와 그 선행 TEST, 해당 POST만 남겨 실행 순서를 정한다.\n\n## 구성\n- 간선: PRE 정의마다 `owner → target`.\n- POST: 대상 TEST와, 대상을 직접·간접으로 쓰는 모든 TEST에 의존한다. 간접 사용자는 바뀌는 것이 없을 때까지 반복해 넓힌다.\n- 선택: 고른 TEST에서 필요한 TEST를 반복해 넓히고, 고른 TEST가 대상인 POST를 더한다.\n- 순서: 필요한 것이 모두 끝난 TEST를 정의 순서대로 고르는 일을 반복한다. 고를 것이 없는데 남은 TEST가 있으면 순환이다.\n- 모두 고정 크기 배열과 index로 하고 재귀를 쓰지 않는다 (RULE-011, RULE-027).\n- 실행되지 않는 분기의 `KT_CHECK_PRECONDITION`도 간선이 된다 (사용자가 감수하기로 함).\n\n## 의존\nDSN-02 (PRE 정의).\n\n## 이렇게 한 이유\nexp02에서 정의 순서와 무관한 순서, 간접 사용자 뒤의 POST, 대상 실패 시 POST 건너뛰기를 세 컴파일러와 실기에서 확인했다.\n
-body	O	1947c093	## 목표\r\n확정한 시안을 view·viewModel 로 옮기고 ko·en 문장을 둔다. 실제 파일로 Windows 와 Android 에서 화면을 본다.\r\n\r\n## 순서\r\n1. `core/format.ts`·`wildcard.ts`, `i18n/` (DSN-60). UT-62.\r\n2. `infra/tauri_bridge.ts` 와 계약 파일 타입 검사기. UT-56 의 프런트엔드 쪽.\r\n3. viewModel 6개, view 와 스타일 (DSN-59). UT-57~61.\r\n4. Windows 와 SM-X710 에서 표본 파일과 실행 중인 테스트 프로그램으로 화면을 확인한다 (시스템 테스트 전 손 확인).\r\n\r\n## 끝났다는 기준\r\nUT-56~62 가 통과하고, 두 플랫폼에서 시안의 동작(트리, 탭, 표, 검색·태그, 지우기, 끌기)이 실제 파일로 된다.\r\n
+body	O	1947c093	## 목표\nUI-700~712 의 화면을 view·viewModel 로 만들고 ko·en 문장을 둔다. 실제 파일로 Windows 와 Android 에서 화면을 본다.\n\n## 순서\n1. `core/format.ts`·`wildcard.ts`, `i18n/` (DSN-60). UT-62.\n2. `infra/tauri_bridge.ts` 와 계약 파일 타입 검사기. UT-56 의 프런트엔드 쪽.\n3. viewModel, view 와 스타일 (DSN-59). UT-57~61.\n4. Windows 와 SM-X710 에서 표본 파일과 실행 중인 테스트 프로그램으로 화면을 확인한다 (시스템 테스트 전 손 확인).\n\n## 끝났다는 기준\nUT-56~62 가 통과하고, 두 플랫폼에서 트리, 탭, 표, 검색·Suite·상태 필터, 지우기, 끌기가 실제 파일로 된다.\n
 body	O	1b01e8d9	## 준비\n공통 준비 (DSN-23 형태, `tests/system/`):\n- 샘플 프로그램은 사용자 코드처럼 `include/kiotty_test.hpp` 하나만 include 경로에 두고 빌드한다. `kt::implementation`을 쓰지 않는다.\n- 드라이버 `tests/system/run_case.cmake`가 프로그램을 인자와 함께 실행하고 종료 코드, 표준 출력, 표준 오류를 정규식으로 판정한다. 테스트 파일은 `event_dump`(UI-301·302만 보고 레코드를 한 줄씩 글로 바꾸는 도구)로 읽어 판정한다.\n- 각 ST는 CTest 이름 `ST-xx-…`로 등록하고, MinGW·MSVC·Linux·macOS(CI)에서 같은 절차로 돈다.\n\n- `sample_app`의 `ST_VALUE_EQUAL`(`EQUAL`, 3, 4), `ST_VALUE_RANGE`(`IN_CLOSED_RANGE`, 5, 1, 3), `ST_VALUE_NEAR`(`NEAR`, 1.5, 1.0, 0.1).\n\n## 절차\n1. `sample_app --filter ST_VALUE_* --output value.ktf`\n2. `event_dump value.ktf`\n\n## 기대 결과\n1. 리포트: EQUAL 블록에 `CRITERIA 1 IS_EQUAL`과 `expected=4 actual=3`, 범위 블록에 `low=1 high=3 actual=5`, NEAR 블록에 `expected=1 delta=0.10000000000000001 actual=1.5`.\n2. CHANGE_CRITERIA_STATUS 레코드의 값 문자열 4개(actual, expected, expected2, delta)가 차례로 (3, 4, 빈, 빈), (5, 1, 3, 빈), (1.5, 1, 빈, 0.10000000000000001)이다.\n\n부동소수는 되읽어 같은 값이 나오는 `%.17g`로 쓴다 (DSN-04, REQ-010 인수 조건, CR-009).\n
 body	O	1b93f12b	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: post_skip_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\nA가 실패하면 POST 본문은 돌지 않고 FAIL이며, 리포트에 `SKIPPED target failed`가 나온다.\n
 body	O	1c41b934	## 진술\n실패한 CRITERIA는 STEP, 설명, 기대 값, 실제 값, C++ 소스 위치를 담은 JUnit 실패로 보고된다.\n\n## 근거 시나리오\n개발자가 Android Studio의 실패 메시지만 보고 C++ 코드의 실패 지점을 찾는다.\n\n## 인수 조건\n- 전제 조건: expected 4, actual 3으로 실패하는 CRITERIA가 있다.\n  행동: Instrumented Test를 실행한다.\n  기대 결과: JUnit 실패 메시지에 STEP 번호와 설명, CRITERIA 설명, expected 4, actual 3이 있고 스택 트레이스에 `파일:줄`이 있다.\n
@@ -2677,7 +2866,7 @@ body	O	242078cc	## 진술\nCRITERIA는 EQUAL, NOT_EQUAL, LARGER_THAN, SMALLER_TH
 body	O	24457a34	## 실행 명령\r\n- `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/build/build.ps1 -Toolchain mingw` 와 `-Toolchain msvc` (CTest `ST-08-range`)\r\n- GitHub Actions `checks` 실행 48004267770 (커밋 54a5416, ubuntu-latest g++·clang++, macos-latest clang++)\r\n\r\n## 실패 내용\r\n없음. MinGW·MSVC·Linux GCC·Linux clang·macOS clang에서 모두 통과 (CTest 69/69).\n
 body	O	24a8c20d	## 대상\nJNI 브리지\n\n## 전제 조건\nUT-29의 실패 프로그램을 `KT_ENABLE_JNI` 공유 라이브러리로 빌드한다.\n\n## 행동\n장비에서 계측 테스트로 `list` → `run`(전부) → `finish`를 부른다.\n\n## 기대 결과\n`list` 순서와 `run`의 성공·실패가 `kt::run`과 같고, 실패 메시지가 리포트의 실패 블록과 같다. 없는 Suite는 `IllegalStateException`.\n
 body	O	24e95844	## 시그니처\r\n- 열린 파일마다 탭 하나. 탭은 파일 경로로 구별한다. 탭에는 파일 이름, 상태 표시, 닫기 버튼 `x`가 있다. 이름이 같은 탭이 둘 이상이면 이름 뒤에 `· 디렉토리 이름`을 붙인다. 마우스를 올리면 전체 경로가 보인다.\r\n- 상태 표시: 실행 중(테스트 프로그램이 아직 END_RUN을 쓰지 않음)은 깜박이는 점 `●`, 끝남은 없음, 읽기 오류는 `!`, 파일 없어짐은 취소선 이름.\r\n- 탭을 누르면 활성이 된다. 활성 탭만 파일을 감시한다. 탭이 화면보다 많으면 탭 막대를 가로로 밀어 본다.\r\n\r\n## 사전조건\r\n파일 목록에서 테스트 파일을 열었다.\r\n\r\n## 사후조건\r\n- 탭을 처음 열면 파일 전체를 읽어 표를 만든다.\r\n- 활성 탭은 파일이 커지면 마지막으로 읽은 offset 뒤만 읽어 표에 반영한다. 사용자는 아무것도 누르지 않는다. 반쯤 쓰인 레코드는 남겨 두고 다음 갱신 때 이어 읽는다.\r\n- 파일 변경 알림을 놓칠 수 있으므로 활성 탭은 짧은 주기로 파일 크기도 확인한다 (위험 R8).\r\n- 비활성 탭은 읽지 않는다. 활성으로 바뀌는 순간 그동안 덧붙은 내용을 읽는다.\r\n- 파일이 처음보다 작아지거나 머리가 바뀌면(같은 경로에 새 실행) 처음부터 다시 읽는다.\r\n- 탭을 닫으면 감시를 멈춘다. 뷰어에서 파일을 지우거나(UI-706) 디렉토리를 목록에서 빼면(UI-707) 그 탭들은 닫힌다.\r\n\r\n## 에러 코드\r\n읽기 오류와 다른 프로그램이 파일을 지운 경우는 UI-705.\r\n\r\n## 소유권\r\n없음.\r\n
-body	O	24f821dc	## 대상\r\n`scan_directory`, `summarize_file` (DSN-57)\r\n\r\n## 전제 조건\r\nmock 디렉토리 X: `passed.ktf`, `running.ktf`, 머리가 `NOPE` 인 `x.ktf`, 빈 파일. 디렉토리 Y 는 없음.\r\n\r\n## 행동\r\n1. X, Y 를 훑는다.\r\n2. 아무것도 바꾸지 않고 X 를 다시 훑는다.\r\n3. `running.ktf` 에 END_RUN 을 덧붙이고 X 를 훑는다.\r\n\r\n## 기대 결과\r\n1. X 목록은 `passed.ktf`(AllPassed), `running.ktf`(Running), 빈 파일(Unknown) 이고 `x.ktf` 는 없다. Y 는 `DIRECTORY_NOT_FOUND` 이고 X 는 영향받지 않는다.\r\n2. `summarize_file` 이 한 번도 불리지 않는다.\r\n3. `running.ktf` 만 다시 훑어 상태가 바뀐다.\r\n
+body	O	24f821dc	## 대상\n`scan_directory`, `summarize_file` (DSN-57, DSN-62)\n\n## 전제 조건\nmock 디렉토리 X: `passed.ktf`, `running.ktf`, `upper.KTF`(통과 파일), 머리가 `NOPE` 인 `x.ktf`, 빈 `empty.ktf`, 통과 파일과 같은 내용의 `passed.bin`, 이름이 `ktf` 인 파일. 디렉토리 Y 는 없음.\n\n## 행동\n1. X, Y 를 훑는다.\n2. 아무것도 바꾸지 않고 X 를 다시 훑는다.\n3. `running.ktf` 에 END_RUN 을 덧붙이고 X 를 훑는다.\n\n## 기대 결과\n1. X 목록은 `passed.ktf`(AllPassed), `running.ktf`(Running), `upper.KTF`(AllPassed), `empty.ktf`(Unknown) 이다. `x.ktf` 는 머리가 달라 빠지고, `passed.bin` 과 `ktf` 는 이름이 달라 열어 보지도 않는다. Y 는 `DIRECTORY_NOT_FOUND` 이고 X 는 영향받지 않는다.\n2. `summarize_file` 이 한 번도 불리지 않는다.\n3. `running.ktf` 만 다시 훑어 상태가 바뀐다.\n
 body	O	25f2c19d	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: argument_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\n4096바이트 인자는 받아들인다. 빈 인자, 4097바이트, 잘못된 UTF-8, `--x`, 값 없는 `--suite`는 테스트를 실행하지 않고 종료 코드 2와 이유 한 줄(`kiotty-test: invalid argument at position N`)을 낸다.\n
 body	O	2722faab	## 목적\nC++ 프로젝트가 테스트 ID, 요약, 과정(STEP), 통과조건(CRITERIA), 선행·후행 조건을 코드에 적고 실행할 수 있게 한다.\n\n## 결정\n- 고른 안: C++17 single header 하나(`include/kiotty_test.hpp`). 매크로는 얇은 껍데기이고 로직은 namespace 안 함수에 둔다. 매크로 접두사 기본값은 `KT_`다.\n- 고른 안: Test ID는 C++ 식별자다. 환경 타입은 TEST 정의에서 선언하고, `KT_PRE_CONDITION(ID)`는 타입 지정 없이 환경을 돌려준다 (exp02).\n- 고른 안: 실행 순서는 링커 섹션에 남은 선행 조건 참조로 실행 전에 정한다. 순환은 실행 전 오류다 (exp02).\n- 고른 안: 후행 조건은 대상 TEST를 직접·간접으로 쓰는 모든 테스트가 끝난 뒤, 그 성패와 무관하게 실행한다. 대상 TEST가 실패했으면 실행하지 않고 실패 처리한다.\n- 다른 안: 문자열 ID와 `environment.value<T>()` — 타입 오류를 실행 시점에야 알 수 있어 버렸다.\n- 다른 안: `PRE_CONDITION` 호출 시 선행 TEST를 그 자리에서 실행 — 재귀가 생겨 공통 수칙 RULE-011과 맞지 않아 버렸다.\n\n## 범위\n- TEST, STEP(깊이 1~4), CRITERIA(TRUE/FALSE, 비교 6종, 범위 4종, NEAR, STRICTLY_NEAR), SUCCESS\n- PRE_CONDITION, CHECK_PRECONDITION, POST_CONDITION, SUITE\n- 실행기, 결과 자료구조 (Test, PreCondition, Step, Criteria)\n- 단일 스레드만 지원한다.\n\n## 단계 계획\nStep 2부터 12까지 모두 밟는다. 근거: docs/plan.md 7.1절, 3.1·3.2절.\n
 body	O	276a498c	## 대상\r\n`usecases/directories` (DSN-57)\r\n\r\n## 전제 조건\r\nmock 파일 원천과 메모리 설정 저장소. 디렉토리 A, B, C. A 의 파일 탭이 활성.\r\n\r\n## 행동\r\n1. B 를 다시 추가한다. 2. D 를 추가한다. 3. C 를 0 으로 옮긴다. 4. A 를 뺀다. 5. B 를 접는다.\r\n\r\n## 기대 결과\r\n1. `duplicate(1)`, 목록 그대로.\r\n2. 끝에 D, 설정 저장 1회.\r\n3. C, A, B, D.\r\n4. C, B, D. 활성 파일이 해제되고 Android 구현이면 `release` 가 불린다.\r\n5. B 의 `is_expanded = false`.\r\n- 2~5 마다 설정 저장이 한 번씩 불리고, 저장된 순서가 상태와 같다.\r\n
@@ -2691,7 +2880,7 @@ body	O	2ac4857a	- 세부 클래스는 멤버를 소유하지 않는다. 멤버�
 body	O	2b7088d7	## 실행 명령\r\n- `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/build/build.ps1 -Toolchain mingw` 와 `-Toolchain msvc` (CTest `ST-05-fail`)\r\n- GitHub Actions `checks` 실행 48004267770 (커밋 54a5416, ubuntu-latest g++·clang++, macos-latest clang++)\r\n\r\n## 실패 내용\r\n없음. MinGW·MSVC·Linux GCC·Linux clang·macOS clang에서 모두 통과 (CTest 69/69).\n
 body	O	2bad6186	## 대상\r\n`TestReader` 다시 읽기 조건, index 검사, `RunSummary` · `FileState` (DSN-52)\r\n\r\n## 전제 조건\r\n- `running.ktf` 를 읽은 reader 와, 같은 경로에 더 짧은 새 실행 파일\r\n- 정의되지 않은 TEST index 9 를 가리키는 CHANGE_TEST_STATUS 가 offset 200 에 있는 파일\r\n- 표본 네 개와, 레코드가 없는 머리만 있는 파일\r\n\r\n## 행동\r\n- 크기가 offset 보다 작아진 파일과 머리가 다른 파일을 이어 읽는다.\r\n- 손상 파일을 읽는다.\r\n- 각 파일의 `RunSummary` 와 `FileState` 를 구한다.\r\n\r\n## 기대 결과\r\n- 크기가 줄거나 머리가 바뀌면 `Restart` 를 알리고 새 reader 결과가 새 파일만 반영한다.\r\n- 손상 파일 → `CORRUPTED_RECORD{offset 200}`, 그 앞까지의 TEST 는 남는다.\r\n- `FileState`: passed → AllPassed, failed → HasFailure, running → Running, 머리만 → Unknown. running 의 요약은 `running = 1`, `is_ended = false`.\r\n
 body	O	2baed657	## 시그니처\n| RecordKind | 고정 본문 | 뒤따르는 문자열 |\n|:--|:--|:--|\n| BEGIN_RUN(1) | `BeginRunBody{started_at_milliseconds, test_count, suite_count}` 16 | 없음 |\n| DEFINE_TEST(2) | `DefineTestBody{suite_mask, test_index, target_test_index, line, kind}` 24 | id, summary, file |\n| DEFINE_PRE_CONDITION(3) | `DefinePreConditionBody{number, pre_condition_index, test_index, target_test_index, parent_index}` 40 | 없음 |\n| DEFINE_STEP(4) | `DefineStepBody{number, step_index, test_index, parent_index, line}` 40 | description |\n| DEFINE_CRITERIA(5) | `DefineCriteriaBody{number, criteria_index, test_index, parent_index, line, type}` 40 | description |\n| DEFINE_SUITE(6) | `DefineSuiteBody{suite_index}` 8 | name |\n| CHANGE_TEST_STATUS(7) | `ChangeStatusBody{index, status}` 8 | 없음 |\n| CHANGE_PRE_CONDITION_STATUS(8) | `ChangeStatusBody` 8 | 없음 |\n| CHANGE_STEP_STATUS(9) | `ChangeStatusBody` 8 | 없음 |\n| CHANGE_CRITERIA_STATUS(10) | `ChangeCriteriaStatusBody{criteria_index, step_index, status}` 16 | actual, expected, expected2, delta |\n| END_RUN(11) | `EndRunBody{passed_count, failed_count, exit_code}` 16 | 없음 |\n\n## 사전조건\n정의 레코드(2~6)는 BEGIN_RUN 직후, 상태 레코드보다 먼저 쓴다. `--list`와 같은 정적 정의 전체를 싣는다.\n\n## 사후조건\n- 상태 레코드는 정의의 index만 가리킨다. 문자열은 정의 레코드에 한 번만 실린다.\n- `status` 값은 `TestStatus`, `CriteriaStatus`(선행 조건), `StepStatus`의 정수 값이다.\n- END_RUN이 없으면 실행 중이거나 비정상 종료다.\n\n## 에러 코드\nUI-301과 같다.\n\n## 소유권\n없음.\n
-body	O	2bbeac2f	## 시그니처\r\n- 세로(600dp 미만)는 좁음 배치. 가로로 돌려 폭이 600dp 이상이 되면 중간 배치 (UI-708).\r\n- 상단 막대: `☰`, 활성 파일 이름, 언어 버튼. 탭 막대와 Suite 태그 줄은 가로로 밀어 본다.\r\n- 터치 규칙은 Tablet과 같다 (UI-710). 확인 창은 화면 폭에 맞춘다.\r\n- 디렉토리 선택과 읽기는 UI-712.\r\n\r\n## 사전조건\r\nAndroid 기기.\r\n\r\n## 사후조건\r\n- 회전해도 열린 탭과 필터는 그대로다 (UI-708).\r\n\r\n## 에러 코드\r\n없음.\r\n\r\n## 소유권\r\n없음.\r\n
+body	O	2bbeac2f	## 시그니처\n- 세로(600dp 미만)는 좁음 배치. 가로로 돌려 폭이 600dp 이상이 되면 중간 배치 (UI-708).\n- 상단 막대: `☰`, 활성 파일 이름, 언어 버튼. 탭 막대는 가로로 밀어 본다. 고른 Suite 표시와 열 머리 칩 줄은 줄을 바꿔 보인다.\n- Suite 팝업은 화면 폭을 넘지 않는다.\n- 터치 규칙은 Tablet과 같다 (UI-710). 확인 창은 화면 폭에 맞춘다.\n- 디렉토리 선택과 읽기는 UI-712.\n\n## 사전조건\nAndroid 기기.\n\n## 사후조건\n- 회전해도 열린 탭, 필터, 열 설정은 그대로다 (UI-708).\n\n## 에러 코드\n없음.\n\n## 소유권\n없음.\n
 body	O	2beed5d8	- 연결 리스트, 포인터 트리, 노드 할당 map 금지. 트리는 `parent_index`, `first_child_index` 배열로 표현한다.\n
 body	O	2c1b10cf	## 대상\r\n`-Toolchain viewer`, `viewer-android` (DSN-65, DSN-66, DSN-67)\r\n\r\n## 전제 조건\r\n깨끗한 `app/viewer` (빌드 산출물 없음).\r\n\r\n## 행동\r\n1. `-Toolchain viewer` 를 실행한다.\r\n2. `-Toolchain viewer-android` 를 실행하고 APK 를 기기에 설치해 띄운다.\r\n\r\n## 기대 결과\r\n1. `cargo test` 와 `node --test` 가 모두 통과하고, release `kiotty-test-viewer.exe` 와 NSIS 설치 파일이 나온다.\r\n2. arm64-v8a, armeabi-v7a APK 가 나오고 `minSdkVersion` 이 30, 식별자 `dev.kiotty.viewer` 이다. 기기에서 앱이 뜨고 상단 막대가 상태 표시줄과 겹치지 않는다.\r\n
 body	O	2c2bdd4f	의료기기 소프트웨어 등급의 C++ 라이브러리를 만들기 위한 규칙이다.\n규칙은 "~한다 / ~하지 않는다" 한 문장으로 쓴다. 코드는 형태를 보여줄 때만 붙인다. 예외는 `예외:` 로만 적는다.\n수칙의 원본은 이 사양 DB 의 수칙 항목(RULE-*) 이다. 절은 상위 항목, 수칙은 하위 항목이다.\n\n모든 규칙은 아래 네 가치 중 하나에 속한다. 규칙끼리 충돌하면 순위가 높은 가치가 이긴다.\n\n| 순위 | 가치 | 한 줄 요약 |\n| --- | --- | --- |\n| 1 | 메모리 예측 가능성 | 할당은 초기화 때 한 번. 런타임 힙 0. 총량은 설정값으로 계산된다. |\n| 2 | 보안 | 외부에서 온 바이트는 검증 함수 하나를 통과해야 내부 타입이 된다. 길이 없는 포인터는 없다. |\n| 3 | 지역성 | 함께 읽는 데이터는 붙여 두고, 인덱스 순서로 순회한다. |\n| 4 | 가독성 | 함수 30줄, 중첩 2단, 인자 4개. 한 줄에 한 동작. |\n\n참조 표준: MISRA C++:2023, CERT C++, IEC 62304. 편차는 프로젝트마다 규칙 번호·이유·완화책으로 기록한다.\n
@@ -2716,7 +2905,7 @@ body	O	38c7c899	## 진술\n테스트 프로그램은 테스트를 실행하지 �
 body	O	391ea013	## 진술\n라이브러리는 C++17 single header 하나다.\n\n## 근거 시나리오\n사용자가 헤더 파일 하나를 복사해 바로 쓴다.\n\n## 인수 조건\n- 전제 조건: C++17 컴파일러와 `include/kiotty_test.hpp` 하나가 있다.\n  행동: 그 헤더만 include한 테스트 프로그램을 빌드한다.\n  기대 결과: 빌드된다.\n
 body	O	3975b327	## 대상\n실행 순서\n\n## 전제 조건\n선행 TEST가 그것을 쓰는 TEST 둘보다 아래에 정의돼 있다.\n\n## 행동\n실행한다.\n\n## 기대 결과\n선행 TEST가 한 번, 가장 먼저 실행된다.\n
 body	O	3b09767a	## 목적\n테스트 진행 상황을 GUI 어플리케이션이 실시간으로 읽을 수 있는 파일로 남기고, AI가 적은 토큰으로 결과를 파악할 수 있는 리포트를 낸다.\n\n## 결정\n- 고른 안: 테스트를 실행하지 않고 링커 섹션의 정적 메타데이터로 모든 TEST·STEP·CRITERIA를 수집한다 (exp01).\n- 고른 안: 이벤트 파일은 길이 머리(8바이트)가 붙은 가변 길이 레코드를 append한다. 문자열은 정의 레코드에 한 번만 싣고 상태 레코드는 번호만 가리킨다. 읽는 쪽은 마지막 offset 뒤만 읽는다.\n- 고른 안: 이벤트 파일 기록과 AI 리포트는 헤더 안에 구현한다.\n- 다른 안: 고정 길이 레코드에 문자열을 여러 레코드로 나눠 싣기 — 레코드 수와 조립 비용이 늘어 버렸다.\n\n## 범위\n- 정적 메타데이터 수집\n- 이벤트 파일 기록기와 포맷\n- 실패 시 Test ID, STEP, CRITERIA, 기대 값, 실제 값, 소스 위치를 담은 AI 리포트\n\n## 단계 계획\nStep 2부터 12까지 모두 밟는다. 미해결: MSVC `/O2`에서 도달 불가 분기의 메타데이터 누락 (docs/plan.md R1). 근거: docs/plan.md 7.2절, 3.1절.\n
-body	O	3b3d1163	## 진술\r\n뷰어는 Windows 데스크톱과 Android 태블릿·폰에서 실행된다. 화면 폭에 따라 배치를 바꾸고, 모든 기능을 마우스와 터치로 쓸 수 있다.\r\n\r\n## 근거 시나리오\r\n가장 자주 쓰는 경우는 Windows에서 테스트 출력 디렉토리를 감시하는 것과 Android 기기에서 공유 디렉토리를 감시하는 것이다.\r\n\r\n## 인수 조건\r\n- 전제 조건: Windows 10 이상 데스크톱이다.\r\n  행동: 뷰어를 실행해 디렉토리를 추가하고 파일을 연다.\r\n  기대 결과: 왼쪽 트리와 표가 나란히 보인다.\r\n- 전제 조건: Android 태블릿이다.\r\n  행동: 가로와 세로로 돌려 본다.\r\n  기대 결과: 가로에서는 트리와 표가 나란히, 세로에서는 트리가 서랍이 되고 표가 카드로 바뀐다.\r\n- 전제 조건: Android 폰이다.\r\n  행동: 디렉토리 추가, 순서 바꾸기, 파일 열기·지우기, 검색, 태그 고르기를 터치로 한다.\r\n  기대 결과: 모두 된다.\r\n- 전제 조건: Android 테스트 프로그램이 공유 디렉토리(예: Documents/)에 테스트 파일을 쓰고 있다.\r\n  행동: 그 디렉토리를 추가해 파일을 연다.\r\n  기대 결과: 진행 상황이 갱신되며 보인다.\r\n
+body	O	3b3d1163	## 진술\n뷰어는 Windows 데스크톱과 Android 태블릿·폰에서 실행된다. 화면 폭에 따라 배치를 바꾸고, 모든 기능을 마우스와 터치로 쓸 수 있다.\n\n## 근거 시나리오\n가장 자주 쓰는 경우는 Windows에서 테스트 출력 디렉토리를 감시하는 것과 Android 기기에서 공유 디렉토리를 감시하는 것이다.\n\n## 인수 조건\n- 전제 조건: Windows 10 이상 데스크톱이다.\n  행동: 뷰어를 실행해 디렉토리를 추가하고 파일을 연다.\n  기대 결과: 왼쪽 트리와 표가 나란히 보인다.\n- 전제 조건: Android 태블릿이다.\n  행동: 가로와 세로로 돌려 본다.\n  기대 결과: 가로에서는 트리와 표가 나란히, 세로에서는 트리가 서랍이 되고 표가 카드로 바뀐다.\n- 전제 조건: Android 폰이다.\n  행동: 디렉토리 추가, 순서 바꾸기, 파일 열기·지우기, 검색, Suite 고르기, 상태 버튼, 열 접기와 순서 바꾸기를 터치로 한다.\n  기대 결과: 모두 된다.\n- 전제 조건: Android 테스트 프로그램이 공유 디렉토리(예: Documents/)에 테스트 파일을 쓰고 있다.\n  행동: 그 디렉토리를 추가해 파일을 연다.\n  기대 결과: 진행 상황이 갱신되며 보인다.\n
 body	O	3b5c0da4	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: file_format_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\n성공·실패(범위)·선행 조건 실패·건너뛴 POST가 섞인 실행에서 TEST·STEP·CRITERIA·PRE의 상태, 문자열(ID·요약·파일·설명·실패 값), 링크(index, target, step, suite_mask)가 viewResults와 같다. END_RUN의 통과 1·실패 3·종료 코드 1.\n
 body	O	3b95cb8d	## 목표\n실행 없이 모든 TEST·STEP·CRITERIA·선행 조건·Suite 정의를 링커 섹션에서 모은다.\n\n## 순서\n1. DSN-02 정의와 슬롯, 섹션 순회\n2. DSN-03 매크로 계층 (TEST, STEP, CRITERIA, PRE/POST, SUITE)\n3. UT-01~05, UT-30\n\n## 끝났다는 기준\nUT-01~05와 UT-30이 세 툴체인 최적화 빌드에서 통과한다. 빌드 실패 경우(번호 깊이, 모르는 ID, 중복 ID)가 확인됐다.\n
 body	O	3e2c7c6a	빈 입력, 최대 길이, 최대 길이 + 1, 중간 null 바이트, 잘못된 UTF-8.\n
@@ -2724,12 +2913,12 @@ body	O	3e754817	## 진술\nCRITERIA는 1~4단계 깊이의 자체 번호와 설�
 body	O	3e895dbd	- 경계: C interface, 파일, 소켓, DB, 환경 변수.\n- `parse*` 는 `Span<const char>` 를 받아 Entity 를 `Result` 로 돌려준다. 내부 함수는 검증이 끝난 Entity 만 받고 다시 검증하지 않는다.\n\n```cpp\nResult<Configuration, ErrorCode> parseConfiguration(Span<const char> input);                     // 경계: 검증\nResult<ServerHandle, ErrorCode> createServer(Context& context, const Configuration& configuration); // 내부: 검증 없음\n```\n
 body	O	3e99cf72	## 역할\nAndroid Instrumented Test에서 TEST 하나를 JUnit 테스트 하나로 실행하는 형태.\n\n## 구성\n- 네이티브: 사용자 앱(또는 라이브러리) 모듈의 CMake가 테스트 소스를 공유 라이브러리(`.so`)로 만든다. 소스 하나가 `KT_ENABLE_JNI`를 정의하고 헤더를 include한다. `main`은 없다.\n- Kotlin: `android/kiotty` 모듈(`dev.kiotty.test`)을 `androidTestImplementation`으로 넣는다. 처음에는 소스 포함(`includeBuild`), 첫 버전부터 JitPack.\n- 테스트 클래스: `@RunWith(KiottyTestRunner::class)`와 `@KiottyLibrary("라이브러리 이름", suite = …)`만 단 빈 클래스.\n- 실행: 기기에서 AndroidJUnitRunner가 러너를 만들고, 러너가 `.so`를 읽어 `list` → `run` → `finish`를 부른다.\n- 밖에서 보이는 것: JUnit 결과(TEST별 성공·실패, 실패 메시지, 스택 첫 줄의 C++ `파일:줄`).\n\n## 의존\nDSN-12 (JNI 브리지), DSN-13 (Kotlin 러너).\n\n## 이렇게 한 이유\nAndroid Studio와 Gradle이 JUnit 결과만 읽으므로 그 형식에 맞춘다 (REQ-022, REQ-023). 사용자는 JNI 코드를 쓰지 않는다 (REQ-040).\n
 body	O	3ee3c23d	## 실행 명령\n- `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/build/build.ps1 -Toolchain system-android` (`ANDROID_SERIAL=R54W7047RLM`, SM-X710 arm64; 판정: `tests/system/android/judge.ps1 -WithDevice`)\n\n## 실패 내용\n없음. `:sample:testDebugUnitTest`(호스트 `kiotty_sample.dll`)가 기기와 같은 TEST 7개, 같은 성패, 같은 실패 메시지와 위치를 냈다.\n\n처음 비교는 실패했다: 기기의 JUnit 보고가 메시지 각 줄의 앞 공백을 지워 글자가 달랐다. 내용 차이가 아니므로 판정에서 줄마다 앞뒤 공백을 무시하게 고쳤다 (`judge.ps1`의 `Get-Message`).\n
-body	O	3eef1851	## 시그니처\r\n- Windows 10 이상, 창 하나. 처음 크기 1280×800, 최소 크기 360×480. 창 폭에 따라 UI-708 배치를 쓴다.\r\n- 마우스: 파일 줄의 `🗑`는 마우스를 올렸거나 활성인 줄에만 보인다. 디렉토리 이름과 탭에 마우스를 올리면 전체 경로가 보인다. `⠿`를 끌어 순서를 바꾼다.\r\n- 키보드: `Tab`으로 이동, `Enter`로 열기, 손잡이에서 `Alt+↑/↓`로 순서 바꾸기, 확인 창에서 `Esc`는 취소.\r\n- 디렉토리 선택은 Windows 폴더 선택 창이다.\r\n\r\n## 사전조건\r\nWindows 10 이상.\r\n\r\n## 사후조건\r\n- 창 크기와 위치는 기억하지 않는다 (디렉토리 목록만 기억한다, UI-700).\r\n\r\n## 에러 코드\r\n없음.\r\n\r\n## 소유권\r\n없음.\r\n
+body	O	3eef1851	## 시그니처\n- Windows 10 이상, 창 하나. 처음 크기 1280×800, 최소 크기 360×480. 창 폭에 따라 UI-708 배치를 쓴다.\n- 마우스: 파일 줄의 `🗑`는 마우스를 올렸거나 활성인 줄에만 보인다. 디렉토리 이름과 탭에 마우스를 올리면 전체 경로가 보인다. `⠿`를 끌어 디렉토리와 열 순서를 바꾼다.\n- 키보드: `Tab`으로 이동, `Enter`로 열기, 디렉토리 손잡이에서 `Alt+↑/↓`, 열 손잡이에서 `Alt+←/→`로 순서 바꾸기, 확인 창과 Suite 팝업에서 `Esc`는 닫기.\n- 디렉토리 선택은 Windows 폴더 선택 창이다.\n- 설정 파일은 실행 파일과 같은 디렉토리의 `kiotty_test\\settings.json`이다 (REQ-055).\n\n## 사전조건\nWindows 10 이상.\n\n## 사후조건\n- 창 크기와 위치는 기억하지 않는다 (디렉토리 목록과 표의 열 설정만 기억한다, UI-700).\n- 실행 파일 옆에 쓸 수 없으면 사용자별 앱 데이터 디렉토리(`%APPDATA%\\dev.kiotty.viewer\\settings.json`)에 저장하고 그 위치를 알림으로 한 번 보인다.\n- 실행 파일 옆에 설정이 없고 앱 데이터 디렉토리에 이전 설정이 있으면 그것을 읽어 실행 파일 옆에 저장한다.\n\n## 에러 코드\n- 설정 파일이 깨졌으면 그 파일을 `settings.json.broken`으로 옮기고 빈 목록으로 시작한다.\n\n## 소유권\n설정 파일은 뷰어가 소유한다. 사용자가 지우거나 옮겨도 된다.\n
 body	O	3f0487e4	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: wildcard_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\n명세의 여섯 쌍(앞 넷 일치, 뒤 둘 불일치)과 빈 패턴·`?`·연속 별표·끝 리터럴 경계까지 맞다.\n
-body	O	3f893461	## 역할\r\nTauri 명령과 이벤트의 이름과 값 꼴을 정한다. 값은 문장 없는 domain 값이다.\r\n\r\n## 구성\r\n- 명령 (`presentation/handler/commands.rs`, 프런트엔드 `infra/tauri_bridge.ts`):\r\n  | 명령 | 인자 | 결과 |\r\n  |:--|:--|:--|\r\n  | `load_tree` | - | `Tree` |\r\n  | `add_directory` | - (선택 창을 백엔드가 연다) | `AddResult { added | duplicate(index) | cancelled }` |\r\n  | `remove_directory` / `move_directory` / `set_expanded` | index (, to / expanded) | `Tree` |\r\n  | `activate_file` | location | `RunSnapshot` (모든 TEST 행) |\r\n  | `deactivate_file` | - | - |\r\n  | `delete_file` | location | `()` 또는 오류 코드 |\r\n- 이벤트 (`events.rs`): `tree_changed(Tree)`, `run_changed { location, rows: Vec<TestRow>, summary }` (바뀐 행만), `run_failed { location, code }`, `file_gone { location }`.\r\n- `TestRow` = id, summary, kind, suites, 상태, 선행조건·과정·통과조건 줄 (번호, 설명, 상태, 실패 값, CriteriaType). 오류는 `ErrorCode` 이름과 인자(offset, version) 만 보내고 문장은 프런트엔드가 만든다 (RULE-058).\r\n- 명령 처리는 async 로 하여 SAF 호출이 UI 스레드를 막지 않는다.\r\n\r\n## 의존\r\nDSN-57.\r\n\r\n## 이렇게 한 이유\r\n바뀐 행만 보내 큰 파일에서도 이벤트가 작다. 문장을 보내지 않으므로 언어를 바꿔도 백엔드는 모른다.\r\n
+body	O	3f893461	## 역할\nTauri 명령과 이벤트의 이름과 값 꼴을 정한다. 값은 문장 없는 domain 값이다.\n\n## 구성\n- 명령 (`presentation/handler/commands.rs`, 프런트엔드 `infra/tauri_bridge.ts`):\n  | 명령 | 인자 | 결과 |\n  |:--|:--|:--|\n  | `load_tree` | - | `Tree` |\n  | `load_columns` | - | `ColumnsResult { columns: Vec<ColumnSetting>, place: BESIDE_APP | APP_DATA }` |\n  | `set_columns` | columns | `()` 또는 오류 코드 |\n  | `add_directory` | - (선택 창을 백엔드가 연다) | `AddResult { result: ADDED | DUPLICATE | CANCELLED, index? }` |\n  | `remove_directory` / `move_directory` / `set_expanded` | index (, to / expanded) | `Tree` |\n  | `activate_file` | location | `RunSnapshot { location, rows, summary, error }` (모든 TEST 행, 열다가 만난 오류 포함) |\n  | `deactivate_file` | - | - |\n  | `delete_file` | location | `()` 또는 오류 코드 |\n- 이벤트 (`events.rs`, trait `EventSink`; 실제는 `TauriSink`, 테스트는 기록용 sink):\n  - `tree_changed(Tree)`\n  - `run_changed { location, rows, summary }`: 바뀐 행만. 처음부터 다시 읽었으면 모든 행.\n  - `run_failed { location, code }`: 나중 읽기에서 만난 오류만. 모든 행을 담은 `run_changed` 바로 뒤에 보낸다.\n  - `file_gone { location }`\n- 값 꼴: domain enum 은 serde `Serialize` 로 SCREAMING_SNAKE_CASE. `ErrorCode` 는 `{code, offset?, version?}`. 과정 · 통과조건 · 선행조건 번호는 배열(`[2, 1]`).\n- `TestRow` = id, summary, kind, suites, 상태, 선행조건 · 과정 · 통과조건 줄 (번호, 설명, 상태, 실패 값, CriteriaType). 오류는 코드와 인자만 보내고 문장은 프런트엔드가 만든다 (RULE-058).\n- 프런트엔드: `src/infra/ipc_values.ts` 타입, `src/infra/ipc_parse.ts` 의 `parse*` 가 신뢰 경계 (RULE-015), `src/core/json_reader.ts` 가 같이 쓰는 읽기 (문장 한도 65536, 짝 없는 surrogate 거부), `src/infra/tauri_bridge.ts` 가 invoke · listen 을 감싼다.\n- 계약 파일: `app/viewer/fixtures/ipc/*.json` (tree, run_snapshot, run_changed, run_failed, file_gone, add_result, columns_result). `KIOTTY_UPDATE_IPC_CONTRACT=1` 로 다시 만든다. 기계마다 다른 값(파일 크기, 시작 시각, 경로는 파일 이름만)은 비교 전에 맞춘다.\n- 명령 처리는 async 로 하여 SAF 호출이 UI 스레드를 막지 않는다.\n\n## 의존\nDSN-57.\n\n## 이렇게 한 이유\n바뀐 행만 보내 큰 파일에서도 이벤트가 작다. 문장을 보내지 않으므로 언어를 바꿔도 백엔드는 모른다. 열 설정은 트리와 따로 오가므로 트리 갱신이 잦아도 열 값을 다시 보내지 않는다.\n
 body	O	3f95c4f5	## 수칙\n- `KT_` 매크로는 정적 메타데이터 선언, 소스 위치 전달, 함수 호출, 조기 return만 한다. 판정·기록·문자열화는 namespace 안 함수에 둔다.\n- `KT_` 매크로 펼침 결과에는 RULE-036(한 줄에 한 동작)을 적용하지 않는다.\n- `KT_PRE_CONDITION`의 결과는 `auto`로 받는다. RULE-039의 예외다.\n- 그 밖의 매크로는 RULE-046대로 쓰지 않는다. 예외: 플랫폼 선택 `#ifdef`, `#pragma once`.\n\n## 범위\n`include/kiotty_test.hpp`의 `KT_` 매크로와, 그 매크로를 쓰는 테스트 코드.\n\n## 공통 수칙과 다른 이유\n호출 위치별 정적 메타데이터, `__FILE__`·`__LINE__`, 호출한 함수에서의 조기 return은 C++17에서 매크로로만 할 수 있다. `KT_PRE_CONDITION`의 반환 타입은 라이브러리 내부 템플릿이라 사용자가 적을 수 없다.\n\n## 대체하는 공통 수칙\nRULE-046\n
 body	O	3fc1f024	## 목표\n선행 조건이 없는 TEST를 실행하고 판정 결과와 AI 리포트를 낸다.\n\n## 순서\n1. DSN-04 판정 함수와 문자열화\n2. DSN-05 실행기 (인자 해석, STEP 상태, 종료 판정)\n3. DSN-10 결과 모델과 리포트\n4. UT-06~15, UT-29\n\n## 끝났다는 기준\nUT-06~15와 UT-29가 통과하고, 예제 테스트 프로그램이 성공 한 줄 또는 실패 블록을 출력한다.\n
-body	O	405c4c95	## 대상\r\n`table_view_model` (DSN-59)\r\n\r\n## 전제 조건\r\nUT-56 의 `failed.ktf` snapshot 과, TEST 2개만 바뀐 `run_changed`.\r\n\r\n## 행동\r\nsnapshot 을 넣고 ko 로 행을 만든다. 그 뒤 `run_changed` 를 넣는다.\r\n\r\n## 기대 결과\r\n- 요약 줄 숫자가 `RunSummary` 와 같다.\r\n- 실패 값: IS_EQUAL `기대 4 · 실제 3`, IN_CLOSED_RANGE `범위 1~3 · 실제 5`, IS_NEAR `기대 1 ± 0.1 · 실제 1.5`, IS_TRUE `기대 참 · 실제 거짓`. 14종 모두 문장이 있다.\r\n- POST_CONDITION 행에 `후행` 표시가 있다.\r\n- `run_changed` 뒤 강조 표시는 바뀐 2행에만 있다.\r\n
+body	O	405c4c95	## 대상\n`table_view_model` (DSN-59)\n\n## 전제 조건\nUT-56 의 `failed.ktf` snapshot 과, TEST 2개만 바뀐 `run_changed`, 모든 행을 담은 `run_changed`.\n\n## 행동\nsnapshot 을 넣고 ko 로 행을 만든다. 그 뒤 바뀐 행만 담은 `run_changed`, 모든 행을 담은 `run_changed` 를 차례로 넣는다.\n\n## 기대 결과\n- 요약 줄 버튼(전체 · 성공 · 실패 · 진행 중 · 미실행)의 숫자가 `RunSummary` 와 같다.\n- 행마다 속한 Suite 가 있다.\n- 실패 값: IS_EQUAL `기대 4 · 실제 3`, IN_CLOSED_RANGE `범위 1~3 · 실제 5`, IS_NEAR `기대 1 ± 0.1 · 실제 1.5`, IS_TRUE `기대 참 · 실제 거짓`. 14종 모두 문장이 있다.\n- POST_CONDITION 행에 `후행` 표시가 있다.\n- 바뀐 행만 담은 `run_changed` 뒤 강조 표시는 바뀐 2행에만 있다.\n- 모든 행을 담은 `run_changed` 뒤에는 행이 그것으로 바뀌고 이전 오류가 지워진다.\n
 body	O	40ec87f8	## 수칙\r\r\n4.3 한 줄에 한 동작이다. 조건식 안에서 대입·호출을 하지 않는다. 선언·계산·호출을 한 줄에 섞지 않는다.\r\r\n
 body	O	40fedd43	## 대상\n`ValueText` 자르기\n\n## 전제 조건\nASCII 100자 문자열과, 한글 30자(90바이트) 문자열.\n\n## 행동\n각 값으로 실패하는 EQUAL을 실행한다.\n\n## 기대 결과\n두 결과 모두 64바이트 이하, `...`로 끝나고, 한글 문자가 반쪽으로 잘리지 않는다 (올바른 UTF-8).\n
 body	O	411faebd	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: post_order_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\nA, A를 쓰는 B(실패), B를 쓰는 C, 무관한 D, A의 POST. POST는 간접 사용자 C 뒤에 한 번 실행되고 본문이 돌며 SUCCESS다. C는 선행 조건으로 FAIL.\n
@@ -2746,13 +2935,13 @@ body	O	45749e95	## 수칙\r\r\n4.15 호출자가 없는 메서드를 만들지 �
 body	O	46244676	## 진술\n테스트 프로그램은 TEST, STEP, CRITERIA, 선행·후행 조건을 수행할 때마다 테스트 파일에 event를 덧붙인다.\n\n## 근거 시나리오\nGUI가 실행 중인 테스트 파일을 감시하며 진행 상황을 보여 준다.\n\n## 인수 조건\n- 전제 조건: 테스트 파일 경로를 지정해 테스트 프로그램을 돌린다.\n  행동: 어떤 STEP에 들어간 직후 파일을 읽는다.\n  기대 결과: 그 STEP이 DOING으로 읽힌다.\n
 body	O	47666bf7	## 수칙\n2. 보안\n
 body	O	48dbf869	## 역할\nTEST·POST_CONDITION·STEP·CRITERIA·PRE_CONDITION·SUITE마다 `constexpr Definition`을 만들고, 그 주소를 링커 섹션 `kt_meta`에 슬롯으로 남긴다. 실행기는 테스트를 실행하지 않고 섹션을 훑어 전체 정의를 얻는다.\n\n## 구성\n- `Definition`: id, text, file, owner(소유 TEST), target(참조 TEST), patterns(Suite), body(TEST 본문 함수 포인터), numbers[4], depth, line, kind, criteria_type.\n- TEST·POST·SUITE 슬롯: 파일 범위 `static` 변수.\n- 본문 안 슬롯(STEP·CRITERIA·PRE): 컴파일러별로 다르다 (exp06).\n  - GCC: 함수 안 `static` 변수에 `section, used`. GCC는 상수 조건으로 죽은 분기 안의 지역 static도 만든다.\n  - clang, MSVC: `SlotOf<&definition>::slot` 템플릿 `static inline` 멤버. 템플릿 인스턴스화는 코드 생성 전 단계라 죽은 분기에서도 슬롯이 생긴다.\n- 매크로는 판정 함수에 정의를 슬롯을 거쳐 넘긴다 (`*slot`). 슬롯이 참조되지 않으면 컴파일러가 슬롯을 만들지 않는다.\n- 본문 안 노드마다 고유 레이블을 두고, 실행되지 않는 매크로 가지에서 그 레이블로 `goto`한다. clang은 상수 조건으로 죽은 if 가지를 코드로 만들지 않아 그 안의 `static constexpr` 노드를 0으로 남기는데, 레이블이 있는 가지는 goto로 들어올 수 있으므로 만든다 (exp08). `if constexpr`로 버려진 문장 안의 노드는 이 방법으로도 남지 않는다.\n- 섹션 이름과 시작·끝 표식: MSVC·MinGW는 `kt_meta$a`·`$m`·`$z` 정렬, ELF는 `__start_kt_meta`·`__stop_kt_meta`와 `retain`, Mach-O는 `__DATA,kt_meta`와 `section$start`·`section$end` (DSN-11).\n- TEST 본문 함수 포인터를 정의에 넣어, 정적 등록 객체를 두지 않는다.\n- 슬롯 보존: 아무도 참조하지 않는 슬롯은 링커 GC와 전체 프로그램 최적화가 지운다. 그래서 루트 슬롯(TEST·POST·SUITE)마다 `static const bool ..._kept = isSlotKept(slot)`을 둔다. 이 초기화는 `volatile` 슬롯을 읽으므로 지워지지 않고, 슬롯을 참조한다. clang·MSVC의 본문 슬롯은 `SlotOf::keep()`이 같은 역할의 `is_kept` 멤버를 인스턴스화한다. 동적 초기화는 포인터 하나를 읽을 뿐 힙을 쓰지 않고 다른 정적 객체에 기대지 않는다.\n\n## 의존\nDSN-11 (플랫폼별 섹션 이름과 시작·끝 표식).\n\n## 이렇게 한 이유\n- exp01·exp06: 상수 조건, 인라인된 함수 결과, 항상 실패하는 통과조건 뒤의 분기까지 링크 후 12/12가 남는다 (MinGW `-O2 --gc-sections`, MSVC `/O2 /OPT:REF /OPT:ICF`, NDK `-O2 --gc-sections` 실기).\n- 지역 static만 쓰면 MSVC `/O2`는 6/12, clang은 `-O0`에서도 8/12만 남았다. 템플릿 멤버만 쓰면 GCC가 섹션 속성을 무시한다.\n- 정적 등록 객체를 없애면 실행 전 힙 할당과 정적 초기화 순서 문제가 사라진다 (RULE-004).\n- MS-01 (exp07): 참조 없는 파일 범위 슬롯은 MinGW `--gc-sections`에서 사라지고, MSVC `/GL /LTCG`에서는 다른 번역 단위의 슬롯이 사라졌다 (exp06도 `/GL`에서 10/12). 보존 초기화를 넣은 뒤 MinGW(`-flto` 포함), NDK(`-flto` 포함, 실기), MSVC(`/GL`, `/O2`, `/Od`) 모두 12/12다.\n
-body	O	492f09f5	## 역할\r\n활성 탭의 파일만 열어 두고, 늘어난 부분만 읽어 바뀐 행을 보낸다.\r\n\r\n## 구성\r\n1. 탭을 누르면 프런트엔드가 `activate_file(location)`. 백엔드는 이전 활성 파일을 닫고 새 파일을 연다.\r\n2. `activate_file`: 처음부터 읽어 `TestReader` 에 적용 → `RunSnapshot` 을 돌려준다.\r\n3. 250 ms 마다 `read_active`: 크기가 offset 보다 크면 늘어난 바이트만 읽어 적용, 바뀐 TEST 행만 `run_changed`. 반쯤 쓰인 레코드는 `pending` 으로 남긴다.\r\n4. 크기가 offset 보다 작거나 머리가 바뀌면 처음부터 다시 읽고 전체 행을 보낸다.\r\n5. 파일이 없어지면 `file_gone` (표는 프런트엔드에 남는다, UI-705). 해석 오류면 `run_failed{CORRUPTED_RECORD, offset}` 를 보내고 그때까지의 표는 남긴다.\r\n6. 다른 탭으로 바뀌거나 탭을 닫으면 `deactivate_file` → 파일을 닫는다.\r\n\r\n## 의존\r\nDSN-52, DSN-53, DSN-56, DSN-57, DSN-58.\r\n\r\n## 이렇게 한 이유\r\n활성 파일만 열어 두므로 테스트 프로그램이 같은 경로에 새로 쓸 때도 막지 않는다 (공유 읽기).\r\n
+body	O	492f09f5	## 역할\n활성 탭의 파일만 열어 두고, 늘어난 부분만 읽어 바뀐 행을 보낸다.\n\n## 구성\n1. 탭을 누르면 프런트엔드가 `activate_file(location)`. 백엔드는 이전 활성 파일을 닫고 새 파일을 연다.\n2. `activate_file`: 처음부터 읽어 `TestReader` 에 적용 → `RunSnapshot` 을 돌려준다.\n3. 250 ms 마다 `read_active`: 크기가 offset 보다 크면 늘어난 바이트만 읽어 적용, 바뀐 TEST 행만 `run_changed`. 반쯤 쓰인 레코드는 `pending` 으로 남긴다.\n4. 크기가 offset 보다 작거나 머리가 바뀌면 처음부터 다시 읽고 전체 행을 보낸다.\n5. 열린 핸들은 파일을 지워도 읽히므로(Windows, Android 모두) 두 경우에 `file_gone` 을 보낸다: `read_active` 가 `FILE_NOT_FOUND` 로 실패했을 때, 디렉토리 훑기에 활성 파일이 더 없을 때. 표는 프런트엔드에 남는다 (UI-705). 해석 오류면 `run_failed{CORRUPTED_RECORD, offset}` 를 보내고 그때까지의 표는 남긴다.\n6. 다른 탭으로 바뀌거나 탭을 닫으면 `deactivate_file` → 파일을 닫는다.\n\n## 의존\nDSN-52, DSN-53, DSN-56, DSN-57, DSN-58.\n\n## 이렇게 한 이유\n활성 파일만 열어 두므로 테스트 프로그램이 같은 경로에 새로 쓸 때도 막지 않는다 (공유 읽기).\n
 body	O	494bdacf	## 시그니처\n```cpp\n#define KT_ENABLE_JNI\n#include "kiotty_test.hpp"\n\nextern "C" jobjectArray Java_dev_kiotty_test_KiottyNative_list(JNIEnv*, jclass, jstring suite_name);\nextern "C" jstring      Java_dev_kiotty_test_KiottyNative_run(JNIEnv*, jclass, jint position);\nextern "C" void         Java_dev_kiotty_test_KiottyNative_finish(JNIEnv*, jclass);\n```\n- `list`는 실행 순서대로 `"TEST|POST\\tID\\t요약\\t파일\\t줄"` 문자열 배열을 돌려준다.\n- `run`은 `list`의 위치 하나를 실행하고, 성공이면 `null`, 실패면 `"메시지\\t파일\\t줄"`을 돌려준다. 메시지는 UI-204의 실패 블록과 같은 내용이다.\n\n## 사전조건\n- `KT_ENABLE_JNI`는 공유 라이브러리의 소스 파일 하나에서만 정의한다.\n- `list` → `run`(0부터 차례로) → `finish` 순서로 부른다.\n- Unit Test(로컬 JVM)는 같은 소스를 호스트용 공유 라이브러리로 빌드한다.\n\n## 사후조건\n`finish`가 환경을 생성의 역순으로 소멸시킨다.\n\n## 에러 코드\n- `suite_name`이 없는 Suite이거나 선행 조건이 순환하면 `list`는 `java.lang.IllegalStateException`을 던지고 `null`을 돌려준다. 메시지는 UI-201의 종료 코드 2 이유와 같다.\n- `position`이 범위 밖이면 `run`은 `java.lang.IndexOutOfBoundsException`을 던진다.\n\n## 소유권\n돌려준 Java 객체는 JVM이 소유한다. 네이티브 포인터나 handle을 Java로 내보내지 않는다 (PRULE-012).\n
 body	O	4957e9ab	## 진술\n환경이 없는 TEST는 SUCCESS 없이 끝나도 성공이고, 환경을 선언한 TEST가 환경 없이 끝나면 실패다.\n\n## 근거 시나리오\n개발자가 돌려줄 환경이 없는 TEST에는 `KT_SUCCESS()`를 쓰지 않아도 된다.\n\n## 인수 조건\n- 전제 조건: 환경 타입이 없고 실패한 CRITERIA 없이 본문이 끝나는 TEST가 있다.\n  행동: 실행한다.\n  기대 결과: TEST가 SUCCESS다.\n- 전제 조건: 환경 타입을 선언했지만 `KT_SUCCESS(값)` 없이 끝나는 TEST가 있다.\n  행동: 실행한다.\n  기대 결과: TEST가 FAIL이다.\n
 body	O	4a934253	## 시그니처\n```cpp\nint kt::run(int argument_count, char** arguments);\n```\n```\n<테스트 프로그램> [--list] [--suite NAME] [--filter PATTERN] [--output PATH]\n```\n- `--list`: 테스트를 실행하지 않고 정적 목록을 출력한다.\n- `--suite NAME`: 그 Suite만 실행한다.\n- `--filter PATTERN`: ID 또는 요약이 wildcard에 맞는 TEST만 실행한다 (선행 TEST는 함께 실행).\n- `--output PATH`: 테스트 파일(UI-300)을 그 경로에 쓴다.\n\n## 사전조건\n`main`에서 한 번 부른다. 단일 스레드.\n\n## 사후조건\n- 실행 순서를 정하고 테스트를 실행한 뒤 AI 리포트(UI-204)를 표준 출력에 쓴다.\n- `--list` 출력은 TEST마다 한 블록: `TEST ID "요약"`, 그 아래 `PRE n… TARGET_ID`, `STEP n… "설명"`, `CRITERIA n… TYPE "설명"`, 끝에 `SUITE NAME 패턴…`.\n\n## 에러 코드\n종료 코드 `ExitCode`: 0 `ALL_PASSED`, 1 `SOME_FAILED`, 2 `NOT_RUN`(알 수 없는 옵션, 알 수 없는 Suite, Suite 64개 이상, 선행 조건 순환, 테스트 파일 열기 실패). 2일 때는 이유 한 줄을 표준 오류에 쓴다.\n\n## 소유권\n`arguments`는 호출 동안만 읽는다.\n
 body	O	4b94d535	## 대상\r\n`parse_file_header` (DSN-51)\r\n\r\n## 전제 조건\r\n8바이트 머리 다섯 개: 올바른 `KTEV` v1 · magic `KTEX` · `format_version` 2 · `record_header_length` 16 · 7바이트로 잘린 머리.\r\n\r\n## 행동\r\n각각 `parse_file_header` 를 부른다.\r\n\r\n## 기대 결과\r\n- 올바른 머리 → 성공, 버전 1.\r\n- magic 다름 → `NOT_TEST_FILE`. 버전 2 → `UNSUPPORTED_VERSION{2}`. 머리 길이 16 → `NOT_TEST_FILE`.\r\n- 7바이트 → `Incomplete` (아직 다 쓰이지 않은 파일).\r\n
 body	O	4c09fc78	## 진술\nexport 스크립트는 대소문자 구분 없는 접두사 하나를 받아 매크로·namespace·내부 이름의 kt를 그 접두사로 바꾼 single header를 내준다.\n\n## 근거 시나리오\n다른 프로젝트가 자기 접두사(`ACME_`)를 붙인 헤더를 받아, 다른 버전의 kiotty-test와 충돌 없이 쓴다.\n\n## 인수 조건\n- 전제 조건: 버전 tag 위의 저장소가 있다.\n  행동: 접두사 `acme`와 `ACME_`로 각각 스크립트를 돌린다.\n  기대 결과: 두 출력이 같고 `ACME_STEP`, `namespace acme`, `acme_meta` 섹션을 쓴다.\n- 전제 조건: 원본 헤더와 `ACME_` 헤더가 있다.\n  행동: 두 헤더를 각각 쓰는 파일을 한 프로그램으로 링크해 실행한다.\n  기대 결과: 충돌 없이 링크되고 각 실행기가 자기 TEST만 실행한다.\n- 전제 조건: `9abc`나 `ac-me` 같은 접두사가 있다.\n  행동: 스크립트를 돌린다.\n  기대 결과: 아무것도 쓰지 않고 0이 아닌 코드로 끝난다.\n
-body	O	4e3c2a11	## 목적\r\n\r\n사용자가 테스트 파일을 GUI로 열어 테스트 진행 상황을 표로 실시간 확인하게 한다.\r\n\r\n\r\n\r\n## 결정\r\n\r\n- 고른 안: Tauri로 만들고 `app/viewer`에 둔다. Rust 백엔드가 파일을 증분으로 읽고, 웹 프런트엔드가 표를 그린다.\r\n\r\n- 고른 안: 활성 탭의 파일만 감시한다. Suite 다중 태그 필터는 "하나라도 속함"이다. ID는 식별자 그대로 보여 준다.\r\n\r\n- 다른 안: Qt, Dear ImGui — 사용자가 Tauri를 골랐다.\r\n\r\n\r\n\r\n## 범위\r\n\r\n- Windows와 Android(태블릿, 폰)에서 실행, 반응형 배치\r\n- 여러 디렉토리 트리 (디렉토리마다 깊이 1 파일 목록), 디렉토리 순서 끌기와 빼기, 목록 기억\r\n- 확인을 거친 테스트 파일 지우기\r\n\r\n- 탭과 활성 탭 파일 감시\r\n\r\n- ID, 요약, 선행조건, 과정, 통과조건 표와 상태 색 (미도달 회색, 진행 중 검정, 실패 빨강, 성공 파랑)\r\n\r\n- wildcard 검색과 Suite 다중 태그 필터\r\n\r\n\r\n\r\n## 단계 계획\r\n\r\nStep 2부터 12까지 모두 밟는다. 이벤트 파일 포맷(CR-002)이 정해진 뒤 구현한다. 근거: docs/plan.md 7.4절.\r\n\r\n\r\n## 다시 시작 (CP-0018)\r\n- 0.1.0에서는 범위에서 빼려고 거부로 닫았고(CR-007), 이번에 다시 열어 이 CR로 수행한다.\r\n- Step 2: 지운 요구사항(옛 REQ-025~029, 요약은 `docs/viewer_backlog.md`)을 바탕으로 요구사항을 다시 쓴다.\r\n- Step 3: 외부 인터페이스(인터페이스 종류 = GUI 뷰)를 ks에 등록하고, 그것을 바탕으로 `docs/`에 반응형 HTML 시안을 만들어 사용자 피드백을 받는다. 시안이 확정되기 전에는 설계로 가지 않는다.\r\n- 기술 스택(Tauri)은 Step 4 설계에서 다시 확인한다. 입력은 UI-300 테스트 파일 형식이고, 헤더는 바꾸지 않는 것을 목표로 한다.\r\n
+body	O	4e3c2a11	## 목적\r\r\n\r\r\n사용자가 테스트 파일을 GUI로 열어 테스트 진행 상황을 표로 실시간 확인하게 한다.\r\r\n\r\r\n\r\r\n\r\r\n## 결정\r\r\n\r\r\n- 고른 안: Tauri로 만들고 `app/viewer`에 둔다. Rust 백엔드가 파일을 증분으로 읽고, 웹 프런트엔드가 표를 그린다.\r\r\n\r\r\n- 고른 안: 활성 탭의 파일만 감시한다. Suite 다중 태그 필터는 "하나라도 속함"이다. ID는 식별자 그대로 보여 준다.\r\r\n\r\r\n- 다른 안: Qt, Dear ImGui — 사용자가 Tauri를 골랐다.\r\r\n\r\r\n\r\r\n\r\r\n## 범위\r\r\n\r\r\n- Windows와 Android(태블릿, 폰)에서 실행, 반응형 배치\r\r\n- 여러 디렉토리 트리 (디렉토리마다 깊이 1 파일 목록), 디렉토리 순서 끌기와 빼기, 목록 기억\r\r\n- 확인을 거친 테스트 파일 지우기\r\r\n\r\r\n- 탭과 활성 탭 파일 감시\r\r\n\r\r\n- ID, 요약, 선행조건, 과정, 통과조건 표와 상태 색 (미도달 회색, 진행 중 검정, 실패 빨강, 성공 파랑)\r\r\n\r\r\n- wildcard 검색과 Suite 다중 태그 필터\r\r\n\r\r\n\r\r\n\r\r\n## 단계 계획\r\r\n\r\r\nStep 2부터 12까지 모두 밟는다. 이벤트 파일 포맷(CR-002)이 정해진 뒤 구현한다. 근거: docs/plan.md 7.4절.\r\r\n\r\r\n\r\r\n## 다시 시작 (CP-0018)\r\r\n- 0.1.0에서는 범위에서 빼려고 거부로 닫았고(CR-007), 이번에 다시 열어 이 CR로 수행한다.\r\r\n- Step 2: 지운 요구사항(옛 REQ-025~029, 요약은 `docs/viewer_backlog.md`)을 바탕으로 요구사항을 다시 쓴다.\r\r\n- Step 3: 외부 인터페이스(인터페이스 종류 = GUI 뷰)를 ks에 등록하고, 그것을 바탕으로 `docs/`에 반응형 HTML 시안을 만들어 사용자 피드백을 받는다. 시안이 확정되기 전에는 설계로 가지 않는다.\r\r\n- 기술 스택(Tauri)은 Step 4 설계에서 다시 확인한다. 입력은 UI-300 테스트 파일 형식이고, 헤더는 바꾸지 않는 것을 목표로 한다.\r\r\n\n## 이후 (CP-0024)\n- 구현 뒤 사용자 피드백과 구현 중 바뀐 설계는 CR-011 로 반영한다. Step 7 부터는 CR-011 과 함께 밟는다.\n- Step 3 의 HTML 시안(`docs/viewer_mockup.html`)은 CR-011 에서 지웠다. 구현한 화면이 시안을 대신한다.\n
 body	O	4ec85186	## 역할\n`KT_SUCCESS`로 넘긴 환경을 모든 테스트가 끝날 때까지 보관하고, 생성의 역순으로 소멸시킨다.\n\n## 구성\n- TEST마다 `template <class T, const Definition*> inline std::optional<T> storage`. 전역이다 (PRULE-010).\n- `Success<T, SELF>`가 `emplace`하고, 실행기의 소멸 함수 목록에 `reset` 함수 포인터를 넣는다. 목록 크기는 TEST 수로 미리 확보한다.\n- `Environment<T, TARGET>::acquire`는 실행기에서 대상 TEST의 상태를 읽고, SUCCESS이고 값이 있으면 `is_satisfied = true`다.\n- `value()`는 `storage`의 참조를 돌려준다.\n\n## 의존\nDSN-05 (TEST 상태 조회, 소멸 함수 목록).\n\n## 이렇게 한 이유\n환경은 사용자 타입이라 실행기가 직접 소유하려면 placement new가 필요한데 RULE-004가 금지한다. `std::optional`은 힙을 쓰지 않는다. exp02에서 수명과 소멸 순서를 확인했다.\n
 body	O	4ef1daf6	## 준비\n공통 준비 (DSN-23 형태, `tests/system/`):\n- 샘플 프로그램은 사용자 코드처럼 `include/kiotty_test.hpp` 하나만 include 경로에 두고 빌드한다. `kt::implementation`을 쓰지 않는다.\n- 드라이버 `tests/system/run_case.cmake`가 프로그램을 인자와 함께 실행하고 종료 코드, 표준 출력, 표준 오류를 정규식으로 판정한다. 테스트 파일은 `event_dump`(UI-301·302만 보고 레코드를 한 줄씩 글로 바꾸는 도구)로 읽어 판정한다.\n- 각 ST는 CTest 이름 `ST-xx-…`로 등록하고, MinGW·MSVC·Linux·macOS(CI)에서 같은 절차로 돈다.\n\n- `sample_app`의 `ST_STEP_FAIL`: STEP 1 안의 CRITERIA가 실패하고 STEP 2가 뒤에 있다.\n\n## 절차\n1. `sample_app --filter ST_STEP_FAIL --output fail.ktf`\n2. `event_dump fail.ktf`\n\n## 기대 결과\n1. 종료 코드 1, `failed=1`.\n2. `STEP 1 FAIL`, `TEST ST_STEP_FAIL FAIL`이 있고 STEP 2의 상태 레코드는 없다.\n
 body	O	4f8a1475	- 함수: `<Organization><Project>_functionName`. 예: `AcmeNet_createServer`.\r\n- 타입: `<Organization><Project><TypeName>`. 예: `AcmeNetServer`.\r\n- enum 멤버: `<ORGANIZATION>_<PROJECT>_<TYPE>_<MEMBER>`. 예: `ACME_NET_STATUS_SUCCESS`. C enum 은 이름 공간이 없으므로 타입 이름을 넣어 충돌을 막는다.\r\n- 매크로: `<ORGANIZATION>_<PROJECT>_<NAME>`. 예: `ACME_NET_API`.\r\n- 약어 금지는 C interface 에도 적용한다. 예: `Db` 대신 `DATABASE`, `InvalidArg` 대신 `INVALID_ARGUMENT`.\r\n- 조직·프로젝트 이름은 사용자가 정한다. 임의로 정하지 않는다.\r\n- C interface 는 프로젝트의 모든 에러를 덮는 C enum 하나를 가진다.\r\n\r\n```c\r\nServerResult AcmeNet_createServer(GlobalContext* context, const ServerConfiguration configuration);\r\n```\r\n
@@ -2763,7 +2952,8 @@ body	O	513bd8cc	## 역할\r\n레코드를 차례로 적용해 표에 필요한 T
 body	O	52815879	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain export`\n\n대상: tests/export_check.ps1\n\n## 실패 내용\n없음.\n\n## 확인한 것\n임시 git 저장소에서 두 스크립트 모두: tag 없음 → 1 `HEAD is not on a git tag`, `nightly` → 1 `tag is not a version: nightly`, `v0.1.0` 뒤 헤더 수정 → 1 `input header differs from tag v0.1.0`, 접두사 `9abc` → 2 `prefix must start with a letter`. 실패 경우마다 출력 파일이 없다. 정상 경우(`v0.1.0`)의 `acme` 헤더를 원본과 MinGW `-O2 --gc-sections`로 한 프로그램에 링크하면 prefix_check가 통과한다(두 실행기가 각자 TEST만 실행). 출력에는 `namespace acme`, `ACME_TEST`, `acme_meta$a`가 있고 kt 이름이 남지 않으며 JNI 이름은 그대로다.\n
 body	O	52b14053	## 실행 명령\r\n- `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/build/build.ps1 -Toolchain mingw` 와 `-Toolchain msvc` (CTest `ST-28-bool`)\r\n- GitHub Actions `checks` 실행 48004267770 (커밋 54a5416, ubuntu-latest g++·clang++, macos-latest clang++)\r\n\r\n## 실패 내용\r\n없음. MinGW·MSVC·Linux GCC·Linux clang·macOS clang에서 모두 통과 (CTest 69/69).\n
 body	O	53e68484	- 초기화 함수는 `create*` (Owner 와 그 Owner 의 연결 풀, 완료 배열) 다. Owner 개수에는 상한이 없고, 연결 수 (`max_clients`) 는 Owner 의 `Configuration` 으로 받아 create 때 전부 확보한다. 버퍼 용량의 최대는 compile time 상수다.\n- 할당은 표준 라이브러리 (`std::vector`, `std::make_unique`) 로만 한다. raw `new` / `delete` / `malloc` 은 쓰지 않는다 (MISRA C++:2023 21.6.2).\n- 초기화 이후 (run 중) `new`, `malloc`, `std::vector` 크기 변경, `std::string` 생성은 없다.\n- 라이브러리는 `-fno-exceptions` 로 빌드하므로 할당 실패는 process 종료다 (`OUT_OF_MEMORY` 를 돌려주지 않는다).\n- 초기화는 단일 스레드에서 한 번 호출한다. 재호출은 `ALREADY_INITIALIZED`.\n- 사용자 정의 `operator new/delete`, placement new, 사용자 정의 할당자는 쓰지 않는다.\n- 위 항목은 MISRA C++:2023 21.6.1 편차로 문서화한다.\n
-body	O	5494e1f5	## 시그니처\n- 요약 줄: `전체 N · 성공 a · 실패 b · 진행 중 c · 미실행 d`와 실행 시작 시각.\n- 표 열: ID | 요약 | 선행조건 | 과정 | 통과조건. TEST 하나가 한 행이고, 파일에 정의된 순서대로 놓는다.\n- ID 칸: TEST의 ID와 상태 색. POST_CONDITION 행은 ID 옆에 `후행` 표시를 붙인다.\n- 선행조건 칸: `1. 대상 TEST의 요약 (대상 ID)` 줄들.\n- 과정 칸: `1. 설명`, `1.1 설명`처럼 번호 붙은 줄. 하위 번호는 깊이만큼 들여 쓴다.\n- 통과조건 칸: `1. 설명` 줄. 실패한 줄 아래에 값을 작은 글씨로 붙인다: 비교는 `기대 4 · 실제 3`, 범위는 `범위 1~3 · 실제 5`, 근접은 `기대 1 ± 0.1 · 실제 1.5`.\n\n## 사전조건\n탭이 활성이고 파일을 읽었다.\n\n## 사후조건\n- 줄 색 (선행조건·과정·통과조건): 미도달(TO_DO, PENDING) 회색, 진행 중(DOING) 검정, 실패(FAIL) 빨강, 성공(SUCCESS) 파랑. ID 칸은 TEST 상태로 같은 규칙(NOT_RUN 회색, RUNNING 검정)을 쓴다.\n- CRITERIA가 실패하면 그 줄과 그것이 속한 STEP 줄이 빨강이 된다.\n- 상태가 바뀐 줄은 잠깐 배경을 강조해 갱신된 곳을 알린다.\n- 실행 중인 TEST가 있으면 그 행이 보이도록 스크롤을 따라가는 `따라가기` 토글을 둔다 (기본 켜짐).\n- 색만으로 구분하지 않도록 줄 앞에 상태 기호를 함께 둔다: 회색 `○`, 검정 `▶`, 빨강 `✕`, 파랑 `✓`.\n\n## 에러 코드\n없음.\n\n## 소유권\n없음.\n
+body	O	5494e1f5	## 시그니처\n- 요약 줄: 버튼 `전체 N`, `성공 a`, `실패 b`, `진행 중 c`, `미실행 d`와 실행 시작 시각, `따라가기` 토글.\n- 상태 버튼 (REQ-054): 누르면 그 상태의 TEST만 남고 그 버튼이 눌린 모양이 된다. 같은 버튼이나 `전체`를 누르면 모두 보인다. 검색·Suite(UI-704)와 함께 쓰면 모두 맞는 TEST만 남는다. 탭마다 따로 기억한다.\n- 표 열: ID | 요약 | Suite | 선행조건 | 과정 | 통과조건 (처음 순서). TEST 하나가 한 행이고, 파일에 정의된 순서대로 놓는다.\n- 열 머리 (ID 제외): 끌기 손잡이 `⠿`, 열 이름, 접기 `‹`. 접힌 열은 좁은 띠로 남고 펼치기 `›`만 보인다.\n  - 손잡이를 마우스나 터치로 끌어 놓으면 열 순서가 바뀐다. 끄는 동안 놓일 자리에 세로 선을 보인다. 키보드는 손잡이에서 `Alt+←/→`.\n  - ID 열은 맨 앞에 고정이고 접거나 옮기지 않는다.\n  - Suite 열 머리는 `Suite ▾`이고 누르면 Suite 팝업(UI-704)이 그 아래에 열린다.\n- ID 칸: TEST의 ID와 상태 색. POST_CONDITION 행은 ID 옆에 `후행` 표시를 붙인다. 긴 ID는 `_` 뒤에서 줄을 바꾼다.\n- 요약 칸: TEST의 요약.\n- Suite 칸: TEST가 속한 Suite마다 작은 표시 하나. 고른 Suite는 강조한다. 누르면 Suite 팝업이 열린다. 없으면 `-`.\n- 선행조건 칸: `1. 대상 TEST의 요약 (대상 ID)` 줄들.\n- 과정 칸: `1. 설명`, `1.1 설명`처럼 번호 붙은 줄. 하위 번호는 깊이만큼 들여 쓴다.\n- 통과조건 칸: `1. 설명` 줄. 실패한 줄 아래에 값을 작은 글씨로 붙인다. CriteriaType 14종마다 문장이 있다:\n  - 같음·참·거짓 `기대 4 · 실제 3`, `기대 참 · 실제 거짓`; 같지 않음 `기대 3 아님 · 실제 3`\n  - 비교 `기대 > 3`, `기대 < 3`, `기대 ≥ 3`, `기대 ≤ 3` + `· 실제 v`\n  - 범위 `범위 1~3`(닫힘), `(1, 3)`, `[1, 3)`, `(1, 3]` + `· 실제 5`\n  - 근접 `기대 1 ± 0.1 · 실제 1.5`, 엄격한 근접은 `(경계 제외)`를 더한다.\n\n## 사전조건\n탭이 활성이고 파일을 읽었다.\n\n## 사후조건\n- 줄 색 (선행조건·과정·통과조건): 미도달(TO_DO, PENDING) 회색, 진행 중(DOING) 검정, 실패(FAIL) 빨강, 성공(SUCCESS) 파랑. ID 칸은 TEST 상태로 같은 규칙(NOT_RUN 회색, RUNNING 검정)을 쓴다.\n- CRITERIA가 실패하면 그 줄과 그것이 속한 STEP 줄이 빨강이 된다.\n- 상태가 바뀐 행은 잠깐 배경을 강조해 갱신된 곳을 알린다.\n- 실행 중인 TEST가 있으면 그 행이 보이도록 스크롤을 따라가는 `따라가기` 토글을 둔다 (기본 켜짐).\n- 색만으로 구분하지 않도록 줄 앞에 상태 기호를 함께 둔다: 회색 `○`, 검정 `▶`, 빨강 `✕`, 파랑 `✓`.\n- 열 순서와 접힘은 모든 탭에 같이 쓰이고 뷰어 설정에 남는다 (UI-700).\n\n## 에러 코드\n없음.\n\n## 소유권\n열 순서와 접힘은 뷰어 설정이 소유한다.\n
+body	O	54ba5acc	## 대상\n`settings_place` (`choose_settings_place`), `JsonSettingsStore` (DSN-55, UI-709)\n\n## 전제 조건\n임시 디렉토리에 가짜 실행 파일 디렉토리 A 와 앱 데이터 디렉토리 D.\n\n## 행동\n1. A 에 쓸 수 있고 D 가 비었다.\n2. A 에 쓸 수 있고 `A\\kiotty_test\\settings.json` 이 없으며 `D\\settings.json` 이 있다.\n3. 2 와 같되 `A\\kiotty_test\\settings.json` 도 있다.\n4. A 에 쓸 수 없다 (A 자리에 같은 이름의 파일을 두어 디렉토리를 만들 수 없게 한다).\n\n## 기대 결과\n1. `BESIDE_APP`, 디렉토리 `A\\kiotty_test`. 그곳에 저장하면 `A\\kiotty_test\\settings.json` 이 생긴다. 시험 파일은 남지 않는다.\n2. `BESIDE_APP`. D 의 파일이 `A\\kiotty_test\\settings.json` 으로 복사되고 D 의 파일은 남는다.\n3. `BESIDE_APP`. A 의 파일이 그대로다 (D 의 것으로 덮지 않는다).\n4. `APP_DATA`, 디렉토리 D.\n
 body	O	54d60399	## 역할\r\n테스트 파일 바이트를 검증해 레코드 entity 로 바꾸는 유일한 함수들이다 (신뢰 경계, RULE-015).\r\n\r\n## 구성\r\n- `datalayer/datasource/record_parser.rs`:\r\n  - `parse_file_header(bytes) -> Result<FileHeader, ErrorCode>`: magic `KTEV`, `format_version <= 1`, `record_header_length == 8`.\r\n  - `parse_record(bytes) -> Result<Parsed, ErrorCode>`: `Parsed = Complete(Record, length) | Incomplete`. 남은 바이트가 8 보다 짧거나 `record_length` 보다 짧으면 `Incomplete` (UI-301).\r\n- 검사: `record_length` 는 8 의 배수, `8 <= record_length <= MAX_RECORD_LENGTH(1 MiB)`, 고정 본문 길이는 kind 마다 UI-302 표와 같아야 함, 문자열 길이는 레코드 안에 들어가야 함, 문자열은 UTF-8 이어야 함, enum 값(TestKind, 상태, CriteriaType)은 범위 안이어야 함 (RULE-018), `Number.depth <= 4`.\r\n- 모르는 kind (12 이상) 는 `Record::Unknown` 으로 길이만큼 건너뛴다 (UI-301).\r\n- 정수는 `core/byte_reader.rs` 로 little-endian 으로 읽는다. 읽기는 모두 길이를 검사하고, offset 덧셈은 `checked_add` 로 한다.\r\n- `domain/entity/record.rs`: `Record` enum = BeginRun, DefineSuite, DefineTest, DefinePreCondition, DefineStep, DefineCriteria, ChangeTestStatus, ChangePreConditionStatus, ChangeStepStatus, ChangeCriteriaStatus{actual, expected, expected2, delta}, EndRun, Unknown. 필드는 헤더의 구조체(UI-302)와 같은 이름이다.\r\n- 오류 코드 (`domain/entity/error_code.rs`): `NOT_TEST_FILE`, `UNSUPPORTED_VERSION`, `CORRUPTED_RECORD{offset}`.\r\n\r\n## 의존\r\nDSN-30.\r\n\r\n## 이렇게 한 이유\r\n헤더의 기록기(DSN-06)와 검증용 읽기 함수(`tests/unit/event_reader.hpp`)와 같은 규칙으로 읽는다. 검증을 이 함수들에 모아 실행 모델(DSN-32)은 다시 검사하지 않는다. 다섯 가지 입력 검사(RULE-024)는 DSN-47 이 한다.\r\n
 body	O	55ca837c	## 실행 명령\r\n- `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/build/build.ps1 -Toolchain mingw` 와 `-Toolchain msvc` (CTest `ST-14-check`)\r\n- GitHub Actions `checks` 실행 48004267770 (커밋 54a5416, ubuntu-latest g++·clang++, macos-latest clang++)\r\n\r\n## 실패 내용\r\n없음. MinGW·MSVC·Linux GCC·Linux clang·macOS clang에서 모두 통과 (CTest 69/69).\n
 body	O	55e5bdf5	## 진술\nAndroid Unit Test(로컬 JVM)는 호스트용 공유 라이브러리로 같은 테스트를 실행한다.\n\n## 근거 시나리오\n개발자가 장비 없이 `testDebugUnitTest`로 같은 C++ 테스트를 돌린다.\n\n## 인수 조건\n- 전제 조건: Instrumented Test와 같은 테스트 소스와 러너 클래스가 있다.\n  행동: `testDebugUnitTest`를 실행한다.\n  기대 결과: Instrumented Test와 같은 TEST 목록과 결과가 나온다.\n
@@ -2783,20 +2973,21 @@ body	O	5bfccfb0	## 진술\nPOST_CONDITION은 대상 TEST를 직접·간접으로
 body	O	5cb0546b	## 목표\r\nWindows 와 Android 에서 디렉토리 목록·이어 읽기·지우기를 같은 trait 로 하고, 설정을 저장하고, 변화를 알아챈다.\r\n\r\n## 순서\r\n1. `FileSource` trait 와 `native`·`mock` 구현 (DSN-53). UT-48, 49.\r\n2. SAF 플러그인 명령 7개와 `saf_file_source` (DSN-54). UT-50 (기기).\r\n3. `SettingsStore`, `parse_settings`, `json_settings_store` (DSN-55). UT-51.\r\n4. `ticker`, `directory_watcher`, `picker` (DSN-56). UT-52.\r\n5. 위험 R16 확인: Android 샘플 앱이 `Documents/<앱>/` 에 테스트 파일을 쓰고 뷰어 APK 가 읽는다.\r\n\r\n## 끝났다는 기준\r\nUT-48~52 가 통과하고 R16 의 결과(되면 해소, 안 되면 Kotlin 러너 변경 CR)가 `docs/plan.md` 에 적혀 있다.\r\n
 body	O	5d0a9ffc	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: prefix_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\n구성 단계에서 `KT_`→`ACME_`, `kt`→`acme`로 바꾼 헤더(tests/CMakeLists.txt, export 스크립트와 같은 규칙)와 원본을 한 프로그램에 링크. 네 툴체인 모두 각자 자기 TEST·STEP·Suite만 보고 실행한다. MS-07에서 실제 export 스크립트 출력으로 다시 확인한다.\n
 body	O	5e670490	## 수칙\n1.8 재귀는 쓰지 않는다. 깊이 제한이 있는 명시적 스택(`FixedVector`)으로 바꾼다.\n
-body	O	5ecc26ba	## 역할\r\n디렉토리 목록, 파일 요약, 활성 파일의 실행 모델을 들고, 사용자 기능마다 usecase 함수 하나를 둔다.\r\n\r\n## 구성\r\n- `domain/states/app_state.rs` `AppState { directories: Vec<DirectoryState>, active: Option<ActiveFile> }`. `DirectoryState { setting, files: Vec<FileSummary>, error }`, `FileSummary { location, name, size, modified, state: FileState }`, `ActiveFile { location, reader: TestReader }`. 한 `Mutex` 안에 두고 바뀌면 IPC 이벤트(DSN-58)를 낸다.\r\n- 열린 탭 목록은 프런트엔드가 들고, 백엔드는 활성 파일 하나만 안다 (REQ-043).\r\n- usecase (`domain/usecases/`), 함수 하나 = 기능 하나:\r\n  - `directories/`: `add_directory`, `remove_directory`, `move_directory`, `set_expanded`. 바꾸면 설정 저장.\r\n  - `scan/`: `scan_directory`: 목록을 읽고, 새 파일이나 크기가 바뀐 파일은 `summarize_file` (머리 검사 + 끝까지 적용해 `FileState`) 로 다시 훑는다. magic 이 다른 파일은 목록에서 뺀다.\r\n  - `watch/`: `activate_file` (처음부터 읽어 표 전체), `read_active` (늘어난 부분만 적용해 바뀐 TEST 만), `deactivate`.\r\n  - `files/`: `delete_file`: 지우고 목록에서 빼고, 활성 파일이면 비활성으로.\r\n- usecase 끼리는 서로 부르지 않는다 (RULE-064). 여러 개가 필요하면 handler 가 차례로 부른다.\r\n\r\n## 의존\r\nDSN-51, DSN-52, DSN-53, DSN-55.\r\n\r\n## 이렇게 한 이유\r\n활성 파일만 백엔드가 들고 있으면 읽기 자원은 파일 하나 분량이다. 비활성 탭은 다시 활성이 될 때 처음부터 읽어도 테스트 파일은 작다 (수 MB 이하).\r\n
+body	O	5ecc26ba	## 역할\n디렉토리 목록, 파일 요약, 활성 파일의 실행 모델을 들고, 사용자 기능마다 usecase 함수 하나를 둔다.\n\n## 구성\n- `domain/states/app_state.rs` `AppState { settings, directories: Vec<DirectoryState>, active: Option<ActiveFile> }`. 한 `Mutex` 안에 두고 바뀌면 IPC 이벤트(DSN-58)를 낸다.\n  - `DirectoryState { setting, files: Vec<FileSummary>, ignored, error }`. `ignored` 는 테스트 파일이 아닌 파일을 기억해 다음 훑기에서 다시 읽지 않는다.\n  - `FileSummary { entry: FileEntry, state: FileState }`.\n  - `ActiveFile { location, handle, reader: Box<dyn RunReader>, error }`. 열린 파일 핸들과 처음 만난 읽기 오류를 함께 든다.\n- `domain/repository/run_reader.rs` trait `RunReader`: `domain/states` 가 datalayer 에 기대지 않도록 둔 경계 (RULE-071). `TestReader`(DSN-52)가 구현한다.\n- 열린 탭 목록은 프런트엔드가 들고, 백엔드는 활성 파일 하나만 안다 (REQ-043).\n- usecase (`domain/usecases/`), 함수 하나 = 기능 하나:\n  - `directories/`: `add_directory`, `remove_directory`, `move_directory`, `set_expanded` (`Expansion { EXPANDED, COLLAPSED }`, RULE-038).\n  - `columns/`: `set_columns` (열 순서 · 접힘 저장, DSN-55).\n  - `scan/`: `scan_directory`: 목록에서 이름이 `.ktf` 로 끝나는 파일(ASCII 대소문자 무시)만 남기고, 새 파일이나 크기가 바뀐 파일은 비공개 도우미 `summarize_file` (머리 검사 + 끝까지 적용해 `FileState`) 로 다시 훑는다. `NOT_TEST_FILE` 만 목록에서 빼고, 다른 읽기 오류는 그때까지 읽은 상태를 남긴다.\n  - `watch/`: `activate_file` (처음부터 읽어 표 전체), `read_active` (늘어난 부분만 적용해 바뀐 TEST 만), `deactivate`.\n  - `files/`: `delete_file`: 지우고 목록에서 빼고, 활성 파일이면 비활성으로.\n  - 같이 쓰는 도우미 `usecases/reading.rs` (`read_until`, `read_head`).\n- 설정을 바꾸는 usecase 는 모두 `commit` 을 거친다: 사본을 바꿔 저장하고, 저장에 성공해야 상태를 바꾼다. 저장이 실패하면 아무것도 바뀌지 않는다.\n- usecase 끼리는 서로 부르지 않는다 (RULE-064). 여러 개가 필요하면 handler 가 차례로 부른다.\n\n## 의존\nDSN-51, DSN-52, DSN-53, DSN-55.\n\n## 이렇게 한 이유\n- 활성 파일만 백엔드가 들고 있으면 읽기 자원은 파일 하나 분량이다. 비활성 탭은 다시 활성이 될 때 처음부터 읽어도 테스트 파일은 작다 (수 MB 이하).\n- 이름으로 먼저 거르면 테스트 파일이 아닌 큰 파일을 열지 않는다 (REQ-042).\n
 body	O	5f096e79	## 준비\n공통 준비 (DSN-23 형태, `tests/system/`):\n- 샘플 프로그램은 사용자 코드처럼 `include/kiotty_test.hpp` 하나만 include 경로에 두고 빌드한다. `kt::implementation`을 쓰지 않는다.\n- 드라이버 `tests/system/run_case.cmake`가 프로그램을 인자와 함께 실행하고 종료 코드, 표준 출력, 표준 오류를 정규식으로 판정한다. 테스트 파일은 `event_dump`(UI-301·302만 보고 레코드를 한 줄씩 글로 바꾸는 도구)로 읽어 판정한다.\n- 각 ST는 CTest 이름 `ST-xx-…`로 등록하고, MinGW·MSVC·Linux·macOS(CI)에서 같은 절차로 돈다.\n\n- `sample_app`: `ST_POST_A` ← `ST_POST_B` ← `ST_POST_C`(선행 관계)와 A의 POST. `ST_POST_FAILING_USER`(A를 쓰고 실패). 실패하는 `ST_POST_X`와 X의 POST(본문에서 표준 오류로 `POST_X_BODY`를 쓴다).\n\n## 절차\n1. `sample_app --filter ST_POST_* --output post.ktf` 후 `event_dump post.ktf`\n\n## 기대 결과\n1. A의 POST가 C와 `ST_POST_FAILING_USER`가 끝난 뒤 한 번 실행되고 SUCCESS다. X의 POST는 RUNNING 없이 FAIL 하나만 기록되고, 리포트에 `SKIPPED target failed`가 있으며 표준 오류에 `POST_X_BODY`가 없다.\n
 body	O	5f89838c	## 역할\r\nAndroid 저장소 접근 프레임워크로 디렉토리를 고르고, 권한을 유지하고, 목록·fd·지우기를 Rust 에 내준다 (UI-712).\r\n\r\n## 구성\r\n- `app/viewer/plugins/tauri-plugin-saf/`: Rust crate (`links = "tauri-plugin-saf"`, `build.rs` 의 `android_path("android")`) 와 Kotlin Android 라이브러리 (`dev.kiotty.saf.SafPlugin`, minSdk 30, `androidx.activity:activity-ktx`).\r\n- Kotlin 명령: `pickDir`(ACTION_OPEN_DOCUMENT_TREE → `takePersistableUriPermission`), `listDir`(DocumentsContract 자식 질의, 디렉토리 제외), `openFd`(`openFileDescriptor("r").detachFd()`), `delete`(`DocumentsContract.deleteDocument`), `persisted`, `release`, `displayName`(트리 문서 ID → `내부 저장소/Documents/...`).\r\n- Rust API: `app.saf().pick_dir()` 등. JS 에는 명령을 내보내지 않고 백엔드만 부른다 (`COMMANDS = []`).\r\n- `SecurityException`(권한 없음) 은 `ACCESS_DENIED` 로 바꿔 돌려준다. 사용자가 선택 창을 닫으면 `uri = null`.\r\n\r\n## 의존\r\nDSN-50.\r\n\r\n## 이렇게 한 이유\r\n공식 dialog/fs 플러그인은 Android 디렉토리 선택과 content URI 디렉토리를 지원하지 않고, 커뮤니티 플러그인은 API 가 자주 바뀐다. 필요한 호출이 적어 직접 만든다 (사용자 결정 2026-12-09, 실험 `temp/viewer/spike` 에서 확인).\r\n
 body	O	601993b7	## 진술\n탭은 테스트를 ID, 요약, 선행조건, 과정, 통과조건 열의 표로 보여 준다.\n\n## 근거 시나리오\n사용자가 요구사항 문서 Use-case 11의 예시와 같은 표를 본다.\n\n## 인수 조건\n- 전제 조건: 선행 조건 2개, STEP 3개, CRITERIA 2개인 TEST가 기록된 테스트 파일이 있다.\n  행동: 파일을 탭으로 연다.\n  기대 결과: 한 행에 ID, 요약, 번호 붙은 선행조건(대상 ID 포함), 번호 붙은 과정, 번호 붙은 통과조건이 나온다.\n
-body	O	602dbff4	## 시그니처\r\n- 가로(폭 900dp 이상)는 넓음 배치, 세로(600~899dp)는 중간 배치 (UI-708).\r\n- 터치 규칙: `🗑`, `×`, `⠿`는 늘 보이고 누르는 자리는 44dp 이상이다. `⠿`를 누른 채 끌어 순서를 바꾼다.\r\n- 마우스나 키보드를 연결하면 Desktop과 같은 조작도 된다.\r\n- 디렉토리 선택과 읽기는 UI-712.\r\n\r\n## 사전조건\r\nAndroid 기기 (최소 버전은 설계에서 정한다).\r\n\r\n## 사후조건\r\n- 회전해도 열린 탭과 필터는 그대로다 (UI-708).\r\n\r\n## 에러 코드\r\n없음.\r\n\r\n## 소유권\r\n없음.\r\n
+body	O	602dbff4	## 시그니처\n- 가로(폭 900dp 이상)는 넓음 배치, 세로(600~899dp)는 중간 배치 (UI-708).\n- 터치 규칙: `🗑`, `×`, `⠿`, 열 머리의 `‹`/`›`는 늘 보이고 누르는 자리는 UI-708의 크기 이상이다. `⠿`를 누른 채 끌어 디렉토리와 열 순서를 바꾼다.\n- 마우스나 키보드를 연결하면 Desktop과 같은 조작도 된다.\n- 디렉토리 선택과 읽기, 설정 위치는 UI-712.\n\n## 사전조건\nAndroid 기기 (최소 버전은 설계에서 정한다).\n\n## 사후조건\n- 회전해도 열린 탭, 필터, 열 설정은 그대로다 (UI-708).\n\n## 에러 코드\n없음.\n\n## 소유권\n없음.\n
 body	O	607eb599	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: comparison_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\n차이=delta는 NEAR 통과·STRICTLY_NEAR 실패. uint32 3과 5(delta 2)는 넘치지 않고 통과. NaN(actual, expected, delta 각각)은 실패. 음수 delta 실패, int64 min과 0의 차이도 맞다.\n
 body	O	61353ed7	## 수칙\n6.8 외부와 주고받는 문자열은 UTF-8 이다. 다른 인코딩은 presentation 의 변환기에서 UTF-8 로 바꾼다.\n
 body	O	61fc7fe3	## 준비\n공통 준비 (DSN-23 형태, `tests/system/`):\n- 샘플 프로그램은 사용자 코드처럼 `include/kiotty_test.hpp` 하나만 include 경로에 두고 빌드한다. `kt::implementation`을 쓰지 않는다.\n- 드라이버 `tests/system/run_case.cmake`가 프로그램을 인자와 함께 실행하고 종료 코드, 표준 출력, 표준 오류를 정규식으로 판정한다. 테스트 파일은 `event_dump`(UI-301·302만 보고 레코드를 한 줄씩 글로 바꾸는 도구)로 읽어 판정한다.\n- 각 ST는 CTest 이름 `ST-xx-…`로 등록하고, MinGW·MSVC·Linux·macOS(CI)에서 같은 절차로 돈다.\n\n- `sample_results_api`: 사용자 코드처럼 `kt::runTests`와 `kt::viewResults`만 써서 결과를 들여쓰기 트리로 표준 출력에 쓰는 프로그램. TEST 하나에 선행 조건 하나, STEP 1, 1.1, 2와 CRITERIA 1, 1.1이 있다.\n\n## 절차\n1. `sample_results_api`\n\n## 기대 결과\n1. 출력 트리에서 Test 아래에 pre_conditions, steps, criterias가 있고, STEP 1.1과 CRITERIA 1.1이 각각 1의 subs 아래에 있다. 상태 이름은 STEP이 TO_DO·DOING·SUCCESS·FAIL, CRITERIA가 PENDING·SUCCESS·FAIL 중 하나다.\n
 body	O	620aa980	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain export`\n\n대상: tests/export_check.ps1 (prefix_check를 실제 export 출력으로 다시 빌드)\n\n## 실패 내용\n없음.\n\n## 확인한 것\nMS-02의 UT-30은 CMake 구성 단계의 치환으로 만든 헤더를 썼다. MS-07에서 실제 `tools/export_header` 출력(`acme_test.hpp`)으로 prefix_check를 다시 빌드·실행해 각자 자기 TEST·STEP·Suite만 보는 것을 확인했다 (MinGW).\n
-body	O	637a062d	## 역할\r\n뷰어를 켜면 저장된 디렉토리를 되살리고 트리를 그린다.\r\n\r\n## 구성\r\n1. di 가 `SettingsStore.load` → `AppState` 를 만든다. 깨진 설정은 빈 설정 (DSN-55).\r\n2. Android 는 디렉토리마다 유지 권한이 남았는지 `persisted` 로 본다. 없으면 그 디렉토리 상태를 `ACCESS_DENIED` 로 둔다 (UI-712 `다시 열기`).\r\n3. 디렉토리마다 `scan_directory` (흐름 V2).\r\n4. 프런트엔드는 `load_tree` 로 트리를 받아 그린다. 탭은 비어 있다.\r\n5. 감시기(DSN-56)를 켠다.\r\n\r\n## 의존\r\nDSN-55, DSN-56, DSN-57.\r\n\r\n## 이렇게 한 이유\r\n탭과 필터는 기억하지 않으므로(UI-700) 시작은 트리만 만든다.\r\n
+body	O	6215eb48	## 목표\n화면 피드백(CR-011)을 마무리한다: `.ktf` 이름 거르기, Suite 열과 팝업, 상태 버튼, 열 접기·옮기기를 명세대로 맞추고, 열 설정 저장과 Windows 설정 위치(실행 파일 옆 `kiotty_test\\`)를 만든다.\n\n## 순서\n1. 이미 만든 것의 테스트를 새 계획에 맞춘다: UT-54 (`.ktf`), UT-58, UT-59 (상태 필터, Suite 팝업).\n2. 백엔드 열 설정: `Settings.columns`, `parse_settings`·`encode_settings`, `set_columns` usecase, `load_columns`·`set_columns` 명령과 계약 파일 (DSN-55, 57, 58). UT-68.\n3. 설정 위치: `settings_place.rs` `choose_settings_place`, 예전 설정 복사, di 연결 (DSN-55, 61). UT-69.\n4. 프런트엔드: 시작 때 `load_columns` 로 열 되살리기, 바꿀 때 `set_columns`, 앱 데이터로 물러섰을 때 알림 한 번 (DSN-59). UT-67.\n5. Windows 에서 열을 바꾸고 다시 켜 설정이 남는지, `kiotty_test\\settings.json` 이 생기는지 본다. APK 를 다시 만들어 SM-X710 에서 화면과 SAF 디렉토리 선택(UT-50)을 확인한다.\n\n## 끝났다는 기준\nUT-54, 58, 59, 67, 68, 69 가 통과하고, Windows 에서 다시 켜도 열 순서·접힘이 남으며 설정 파일이 실행 파일 옆에 있다. Android 에서 같은 화면이 동작한다.\n
+body	O	637a062d	## 역할\n뷰어를 켜면 저장된 디렉토리를 되살리고 트리를 그린다.\n\n## 구성\n1. di 가 `choose_settings_place` 로 설정 위치를 정하고 (DSN-55), `SettingsStore.load` → `AppState` 를 만든다. 깨진 설정은 빈 설정.\n2. 감시기(DSN-56)를 켜고 `AllDirectories` 신호를 하나 보낸다. 처음 훑기는 `setup` 이 아니라 신호 스레드에서 돌아 SAF 호출이 시작을 막지 않는다.\n3. 디렉토리마다 `scan_directory` (흐름 V2). Android 에서 권한이 없으면 SAF `list` 가 `ACCESS_DENIED` 로 실패하고 그 디렉토리에 표시된다 (따로 권한을 묻지 않는다).\n4. 프런트엔드는 `load_tree` 와 `load_columns` 로 트리와 열 설정을 받아 그린다. 탭은 비어 있다. 설정이 앱 데이터로 물러섰으면(Windows) 알림을 한 번 보인다.\n\n## 의존\nDSN-55, DSN-56, DSN-57.\n\n## 이렇게 한 이유\n탭과 필터는 기억하지 않으므로(UI-700) 시작은 트리와 열 설정만 만든다.\n
 body	O	648e5679	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: cycle_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\nA↔B 순환이면 runTests는 CYCLIC_PRECONDITION, 관계없는 C를 포함해 본문이 하나도 돌지 않고 모두 NOT_RUN. kt::run은 종료 코드 2와 `kiotty-test: cyclic pre condition`.\n
 body	O	652a9289	## 역할\n실행 결과를 UI-203의 배열로 보관하고, 끝난 뒤 UI-204 형식의 리포트를 표준 출력에 쓴다.\n\n## 구성\n- 결과 배열은 DSN-05가 확보하고 채운다. `viewResults`는 그 Span을 돌려준다.\n- 리포트: 첫 줄 `RESULT total= passed= failed=`, 실패한 TEST마다 블록 하나. 블록은 실패 지점 하나만 보인다 (실패한 CRITERIA, 실패한 PRE, 또는 대상 실패로 건너뛴 POST).\n- 실패 이유는 TEST마다 하나로 기록한다: CRITERIA, PRE_CONDITION, MISSING_ENVIRONMENT(`  MISSING_ENVIRONMENT test ended without KT_SUCCESS(value) at 파일:줄`), EXCEPTION(예외를 켠 빌드, `  EXCEPTION test body threw at 파일:줄`), TARGET_FAILED(`  SKIPPED target failed`).\n- 리포트와 `--list`는 `FILE*`에 쓰는 내부 함수(`runProgram(…, output, error)`)가 만들고, `kt::run`은 stdout·stderr를 넘긴다. 자체 검증은 파일을 넘겨 출력을 읽는다.\n- `--list`에서 POST는 `TEST ID POST "요약"`으로, Suite는 이름 뒤에 합쳐진 패턴을 모두 적는다.\n- 고정 문장은 영어 상수 포맷이다 (PRULE-013). 사용자 문장은 UTF-8 그대로 낸다.\n\n## 의존\nDSN-02 (정의의 문장과 위치). 결과 배열을 채우고 리포트를 부르는 쪽은 실행기(DSN-05)다.\n\n## 이렇게 한 이유\nAI가 첫 줄로 전체를, 실패 블록으로 원인을 읽는다. 성공한 TEST는 줄을 쓰지 않아 토큰이 가장 적다 (REQ-020).\n
 body	O	654562d2	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: order_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\n두 사용자보다 아래(KT_TEST_DECLARE로 앞 선언)에 정의된 선행 TEST가 한 번, 가장 먼저 실행되고 사용자는 정의 순서로 실행된다.\n
-body	O	6558da19	## 시그니처\r\n- 왼쪽 트리 = 디렉토리 노드들 + 맨 아래 `+ 디렉토리 열기`. 누르면 OS의 디렉토리 선택 창(Windows 폴더 선택, Android 문서 트리 선택)이 열리고, 고른 디렉토리가 맨 아래에 펼친 노드로 붙는다.\r\n- 디렉토리 노드 줄: 끌기 손잡이 `⠿` (UI-707), 펼침 `▾`/`▸`, 디렉토리 이름(경로의 마지막 조각, 그 아래 작은 글씨로 전체 경로), 테스트 파일 수, 모은 상태 점, 목록에서 빼기 `×` (UI-707).\r\n- 파일 줄 (노드를 펼쳤을 때): 상태 점, 파일 이름, 마지막 수정 시각, 지우기 `🗑` (UI-706).\r\n- 파일 줄을 누르면 그 파일의 탭이 열리거나, 이미 열려 있으면 그 탭이 활성이 된다.\r\n\r\n## 사전조건\r\n없음 (디렉토리가 없으면 안내만 보인다).\r\n\r\n## 사후조건\r\n- 테스트 파일은 파일 머리의 magic `KTEV`로 가린다. 확장자는 보지 않는다. 하위 디렉토리는 보지 않는다.\r\n- 노드 안의 파일은 이름 순이다. 디렉토리에 파일이 생기거나 지워지면 그 노드가 갱신된다. 접힌 노드도 파일 수와 상태 점은 갱신한다.\r\n- 파일 상태 점: 진행 중 검정, 실패 있음 빨강, 모두 성공 파랑, 모름 회색. 파일 끝의 END_RUN과 실패 레코드로 정한다. 열지 않은 파일은 처음 볼 때 한 번 훑어 정하고, 그 뒤에는 크기가 바뀔 때 다시 훑는다.\r\n- 디렉토리 상태 점은 파일 점을 모은다: 하나라도 실패면 빨강, 아니면 하나라도 진행 중이면 검정, 모두 성공이면 파랑, 그 밖은 회색.\r\n- 이미 있는 디렉토리를 다시 고르면 노드를 새로 만들지 않고 그 노드를 펼쳐 잠깐 강조한다.\r\n\r\n## 에러 코드\r\n- 디렉토리를 읽을 수 없거나 없어졌으면 그 노드 아래에 이유 한 줄을 보이고, 다른 노드는 그대로 동작한다. 디렉토리가 다시 생기면 이어서 보인다.\r\n- 테스트 파일이 없으면 노드 아래에 "테스트 파일이 없습니다"를 보인다.\r\n\r\n## 소유권\r\n없음.\r\n
+body	O	6558da19	## 시그니처\n- 왼쪽 트리 = 디렉토리 노드들 + 맨 아래 `+ 디렉토리 열기`. 누르면 OS의 디렉토리 선택 창(Windows 폴더 선택, Android 문서 트리 선택)이 열리고, 고른 디렉토리가 맨 아래에 펼친 노드로 붙는다.\n- 디렉토리 노드 줄: 끌기 손잡이 `⠿` (UI-707), 펼침 `▾`/`▸`, 디렉토리 이름(경로의 마지막 조각, 그 아래 작은 글씨로 전체 경로), 테스트 파일 수, 모은 상태 점, 목록에서 빼기 `×` (UI-707).\n- 파일 줄 (노드를 펼쳤을 때): 상태 점, 파일 이름, 마지막 수정 시각, 지우기 `🗑` (UI-706).\n- 파일 줄을 누르거나 포커스를 두고 `Enter`를 누르면 그 파일의 탭이 열리거나, 이미 열려 있으면 그 탭이 활성이 된다.\n\n## 사전조건\n없음 (디렉토리가 없으면 안내만 보인다).\n\n## 사후조건\n- 테스트 파일은 이름이 `.ktf`로 끝나고(대소문자 무시) 파일 머리의 magic이 `KTEV`인 파일이다. 이름이 맞지 않는 파일은 열어 보지 않는다. 하위 디렉토리는 보지 않는다.\n- 노드 안의 파일은 이름 순이다. 디렉토리에 파일이 생기거나 지워지면 그 노드가 갱신된다. 접힌 노드도 파일 수와 상태 점은 갱신한다.\n- 파일 상태 점: 진행 중 검정, 실패 있음 빨강, 모두 성공 파랑, 모름 회색. 파일 끝의 END_RUN과 실패 레코드로 정한다. 열지 않은 파일은 처음 볼 때 한 번 훑어 정하고, 그 뒤에는 크기가 바뀔 때 다시 훑는다.\n- 디렉토리 상태 점은 파일 점을 모은다: 하나라도 실패면 빨강, 아니면 하나라도 진행 중이면 검정, 모두 성공이면 파랑, 그 밖은 회색.\n- 이미 있는 디렉토리를 다시 고르면 노드를 새로 만들지 않고 그 노드를 펼쳐 잠깐 강조하고 "이미 목록에 있는 디렉토리입니다" 알림을 보인다.\n\n## 에러 코드\n- 디렉토리를 읽을 수 없거나 없어졌으면 그 노드 아래에 이유 한 줄을 보이고(점 대신), 다른 노드는 그대로 동작한다. 디렉토리가 다시 생기면 이어서 보인다.\n- 테스트 파일이 없으면 노드 아래에 "테스트 파일이 없습니다"를 보인다.\n\n## 소유권\n없음.\n
 body	O	656e654c	## 목적\nAndroid Instrumented Test와 Unit Test에서 kiotty TEST를 JUnit 테스트로 실행하고, 실패한 통과조건과 C++ 소스 위치를 Android Studio에서 바로 보게 한다.\n\n## 결정\n- 고른 안: JNI 구현은 헤더 안에 `KT_ENABLE_JNI`로 켠다. Kotlin `KiottyTestRunner`는 Android 모듈로 제공한다. 사용자는 Gradle, CMake, C++ 한 줄, Kotlin 세 줄만 쓴다 (exp03, 실기 SM-X710에서 확인).\n- 고른 안: 배포는 소스 포함으로 시작하고, 첫 버전에서 JitPack을 붙인다.\n- 다른 안: Maven Central — 네임스페이스 인증과 서명 준비가 필요해 미뤘다.\n- 다른 안: GitHub Packages — 받는 쪽도 토큰이 필요해 버렸다.\n\n## 범위\n- JNI 브리지 (목록, TEST 1개 실행, 마무리)\n- Kotlin JUnit 러너와 `@KiottyLibrary`\n- 로컬 JVM Unit Test용 호스트 공유 라이브러리 빌드\n\n## 단계 계획\nStep 2부터 12까지 모두 밟는다. 구현은 천천히 진행한다 (MS-06). 미검증: 로컬 JVM Unit Test (docs/plan.md R6). 근거: docs/plan.md 4장, 7.3절, 3.3절.\n
 body	O	65d1bd6c	## 시그니처\n```powershell\ntools/export_header.ps1 -Prefix <접두사> -Output <출력 경로> [-InputHeader <입력 헤더>]\n```\n\n## 사전조건\nWindows PowerShell 5.1 이상, `git`.\n\n## 사후조건\nUI-601과 같고, 같은 입력에서 UI-601과 바이트 단위로 같은 파일을 쓴다.\n\n## 에러 코드\nUI-601과 같은 종료 코드와 이유.\n\n## 소유권\n없음.\n
 body	O	65dd931c	## 진술\n사용자는 검색창에 `*`(0자 이상)와 `?`(1자)를 쓴 패턴을 넣어, ID나 요약이 맞는 TEST만 표에 남긴다.\n\n## 근거 시나리오\nTEST가 많은 파일에서 관심 있는 묶음만 본다.\n\n## 인수 조건\n- 전제 조건: ID가 `UNIT_FILE_01`, `UNIT_FILE_02`, `UNIT_CTX_01`인 TEST가 있다.\n  행동: 검색창에 `UNIT_FILE_*`을 넣는다.\n  기대 결과: `UNIT_FILE_01`, `UNIT_FILE_02`만 남는다.\n- 전제 조건: 위 상태에서 검색창을 비운다.\n  행동: 표를 본다.\n  기대 결과: 모든 TEST가 다시 보인다.\n
@@ -2818,7 +3009,7 @@ body	O	704bef4c	## 역할\r\n뷰어를 빌드하고 백엔드 해석·흐름과 
 body	O	70b797da	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: file_format_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\n다섯 쌍의 지점에서 세 번에 나눠 읽은 모델이 한 번에 읽은 모델과 같다.\n
 body	O	71640675	- 모든 Handle 은 풀에서 generation 을 검증한다. 해제 뒤 접근은 `INVALID_HANDLE`.\n
 body	O	71ab5127	## 대상\r\n흐름 V2 · V3 (DSN-62, DSN-63), IPC 이벤트\r\n\r\n## 전제 조건\r\nmock 디렉토리에 `failed.ktf` 바이트를 레코드 3개씩 덧붙이는 쓰는 쪽. 이벤트를 기록하는 가짜 프런트엔드.\r\n\r\n## 행동\r\n1. 디렉토리를 훑고 파일을 활성으로 한 뒤 쓰는 쪽을 끝까지 돌린다.\r\n2. 다른 파일에 offset 200 손상을 넣고 활성으로 한다.\r\n3. 활성 파일을 쓰는 쪽이 지운다.\r\n\r\n## 기대 결과\r\n1. `run_changed` 의 행을 모두 적용한 결과가 UT-44 의 최종 모델과 같다. 각 이벤트의 행 수는 그 사이 바뀐 TEST 수와 같다. 트리의 상태 점이 Running → HasFailure 로 바뀐다.\r\n2. `run_failed{CORRUPTED_RECORD, 200}` 과 그 앞까지의 행.\r\n3. `file_gone`, 트리에서 파일이 빠진다.\r\n
-body	O	72c48906	## 진술\n탭은 테스트 파일의 TEST마다 한 행을 두고, ID, 요약, 선행조건, 과정, 통과조건 순의 열로 보여 준다.\n\n## 근거 시나리오\n사용자가 테스트가 무엇을 어떤 순서로 확인하는지 한눈에 본다 (요구사항 문서 Use-case 11의 예시 표).\n\n## 인수 조건\n- 전제 조건: 선행 조건 2개, STEP 1·1.1·2, CRITERIA 1·2가 있는 TEST가 있다.\n  행동: 그 파일의 탭을 본다.\n  기대 결과: 한 행에 ID와 요약, 번호 붙은 선행조건 2줄(대상 TEST의 ID 포함), 과정 3줄(1.1은 들여 씀), 통과조건 2줄이 보인다.\n- 전제 조건: TEST A와 A의 POST_CONDITION이 있다.\n  행동: 탭을 본다.\n  기대 결과: POST_CONDITION 행은 A와 구분되게(후행 표시) 보인다.\n
+body	O	72c48906	## 진술\n탭은 테스트 파일의 TEST마다 한 행을 두고, ID, 요약, Suite, 선행조건, 과정, 통과조건 열로 보여 준다. ID는 맨 앞에 고정이다. 사용자는 ID를 뺀 열을 접고 펼치며, 끌어서 순서를 바꾼다. 열 순서와 접힘은 다시 실행해도 남는다.\n\n## 근거 시나리오\n사용자가 테스트가 무엇을 어떤 순서로 확인하는지 한눈에 본다 (요구사항 문서 Use-case 11의 예시 표). 보지 않는 열은 접어 표를 좁히고, 자주 보는 열(예: 통과조건)을 ID 옆으로 옮긴다.\n\n## 인수 조건\n- 전제 조건: Suite S에 속하고 선행 조건 2개, STEP 1·1.1·2, CRITERIA 1·2가 있는 TEST가 있다.\n  행동: 그 파일의 탭을 본다.\n  기대 결과: 한 행에 ID, 요약, Suite S, 번호 붙은 선행조건 2줄(대상 TEST의 ID 포함), 과정 3줄(1.1은 들여 씀), 통과조건 2줄이 보인다.\n- 전제 조건: TEST A와 A의 POST_CONDITION이 있다.\n  행동: 탭을 본다.\n  기대 결과: POST_CONDITION 행은 A와 구분되게(후행 표시) 보인다.\n- 전제 조건: 탭이 열려 있다.\n  행동: 과정 열을 접는다. 다시 펼친다.\n  기대 결과: 접으면 과정 열 내용이 보이지 않고 펼칠 버튼만 남는다. 펼치면 다시 보인다.\n- 전제 조건: 탭이 열려 있다.\n  행동: 통과조건 열을 끌어 요약 앞에 놓는다.\n  기대 결과: 열 순서가 ID, 통과조건, 요약, … 이 된다. ID 열은 옮길 수 없다.\n- 전제 조건: 열 하나를 접고 열 순서를 바꿨다.\n  행동: 뷰어를 닫고 다시 실행해 파일을 연다.\n  기대 결과: 접힘과 열 순서가 그대로다.\n
 body	O	732639cf	## 실행 명령\r\n- `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/build/build.ps1 -Toolchain mingw` 와 `-Toolchain msvc` (CTest `ST-21-report`)\r\n- GitHub Actions `checks` 실행 48004267770 (커밋 54a5416, ubuntu-latest g++·clang++, macos-latest clang++)\r\n\r\n## 실패 내용\r\n없음. MinGW·MSVC·Linux GCC·Linux clang·macOS clang에서 모두 통과 (CTest 69/69).\n
 body	O	745ebbbc	## 시그니처\n```\nRESULT total=7 passed=4 failed=3\nFAIL UNIT_BAD_01 "실패하는 선행 조건이다."\n  STEP 1 "일부러 실패한다."\n  CRITERIA 1 IS_FALSE "항상 참인 값은 거짓이어야 한다." at tests.cpp:50\n  expected=false actual=true\nFAIL UNIT_BAD_02 "실패한 선행 조건을 쓴다."\n  PRE 1 UNIT_BAD_01 "실패하는 선행 조건이다." at tests.cpp:58\nFAIL UNIT_BAD_01 POST "실패한 선행 조건을 정리한다."\n  SKIPPED target failed\n```\n\n## 사전조건\n`kt::run`이 표준 출력에 쓴다. 테스트 출력과 섞이지 않게 실행이 끝난 뒤 한 번에 쓴다.\n\n## 사후조건\n- 첫 줄은 항상 `RESULT total= passed= failed=` 한 줄이다. 모두 성공이면 이 한 줄뿐이다.\n- 실패 블록은 Test ID, 요약, 실패한 STEP, 실패한 CRITERIA 또는 PRE, 소스 위치, 기대 값과 실제 값(범위는 `low= high=`, 근접은 `delta=`)을 담는다.\n- 고정 문장은 영어이고 사용자 문장은 그대로 UTF-8로 낸다 (PRULE-013).\n\n## 에러 코드\n없음.\n\n## 소유권\n없음.\n
 body	O	75c56b25	## 대상\n`KT_STEP` 펼침과 `StepScope`\n\n## 전제 조건\n실행 시점 값으로 갈리는 if/else 양쪽에 STEP이 있는 TEST.\n\n## 행동\n실행한다.\n\n## 기대 결과\n들어간 분기의 STEP만 SUCCESS이고, 다른 분기의 STEP은 TO_DO다.\n
@@ -2863,6 +3054,7 @@ body	O	8deaabe5	## 역할\r\n사용자가 목록을 바꾸는 동작을 처리�
 body	O	8fac6baf	- Handle 목록을 따라가며 흩어진 슬롯을 읽지 않는다.\n- 다른 풀의 데이터가 필요하면 index 를 먼저 모으고(1차 패스) 그 풀을 순서대로 읽는다(2차 패스).\n
 body	O	903f3c53	## 진술\n같은 Test ID가 두 번 정의되면 빌드가 실패한다.\n\n## 근거 시나리오\n개발자가 다른 파일에 있는 TEST와 같은 ID로 새 TEST를 실수로 만든다.\n\n## 인수 조건\n- 전제 조건: 한 파일에 같은 ID의 TEST가 두 개 있다.\n  행동: 컴파일한다.\n  기대 결과: 컴파일 오류가 난다.\n- 전제 조건: 서로 다른 파일에 같은 ID의 TEST가 하나씩 있다.\n  행동: 두 파일을 한 프로그램으로 링크한다.\n  기대 결과: 링크 오류가 난다.\n
 body	O	907113be	## 실행 명령\r\n- `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/build/build.ps1 -Toolchain mingw` 와 `-Toolchain msvc` (CTest `ST-03-list, ST-03-five-numbers`)\r\n- GitHub Actions `checks` 실행 48004267770 (커밋 54a5416, ubuntu-latest g++·clang++, macos-latest clang++)\r\n\r\n## 실패 내용\r\n없음. MinGW·MSVC·Linux GCC·Linux clang·macOS clang에서 모두 통과 (CTest 69/69).\n
+body	O	907bd87c	## 대상\n`settings_parser` (`parse_settings`, `encode_settings`), `set_columns` usecase (DSN-55, DSN-57)\n\n## 전제 조건\n디렉토리 2개가 든 설정 바이트 여러 꼴: 열 설정 없음(이전 파일), 올바른 열 설정, 같은 열 두 번, 모르는 열 이름, 열 하나 빠짐, `folding` 값이 틀림, version 2.\n\n## 행동\n1. 각 바이트를 읽는다.\n2. 올바른 설정을 쓰고 다시 읽는다.\n3. mock 저장소로 `set_columns` 를 부르고, 저장이 실패하는 저장소로 한 번 더 부른다.\n\n## 기대 결과\n1. 열 설정이 없거나 틀린 네 경우는 디렉토리 2개가 그대로 읽히고 열은 기본값(SUMMARY, SUITES, PRE_CONDITIONS, STEPS, CRITERIA, 모두 SHOWN)이다. version 2 는 `BROKEN_SETTINGS`.\n2. 쓰고 읽은 값이 처음과 같고, 파일에는 `columns: [{column, folding}]` 가 camelCase 로 있다.\n3. 저장에 성공하면 상태의 열 설정이 바뀐다. 저장이 실패하면 오류 코드를 돌려주고 상태는 그대로다.\n
 body	O	92cd7662	```cpp\nusing ServerResult = Result<ServerHandle, ErrorCode>;\n\nServerResult createServer(Context& context, const ServerConfiguration& configuration)\n{\n    Handle handle = context.servers.acquire();\n    if (!handle.valid()) { return ServerResult::failure(ErrorCode::POOL_IS_FULL); }\n\n    auto server = context.servers.get(handle);\n    if (!server) { return ServerResult::failure(server.code); }\n\n    ErrorCode code = server.value.initialize(configuration);\n    if (code != ErrorCode::SUCCESS) { return ServerResult::failure(code); }\n\n    return ServerResult::success(handle);\n}\n```\n
 body	O	92f2114a	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: pre_run_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\n없는 Suite는 UNKNOWN_SUITE, 만들 수 없는 출력 경로는 FILE_OPEN_FAILED이고 모든 TEST가 NOT_RUN이며 본문이 돌지 않는다. 있는 Suite는 실행된다.\n
 body	O	95179954	## 진술\nCHECK_PRECONDITION은 선행 조건이 실패했으면 현재 테스트를 실패로 끝내고, 1~4단계 번호로 선행 조건을 표시한다.\n\n## 근거 시나리오\n선행 TEST가 실패하면 그것을 쓰는 TEST는 실행할 의미가 없다.\n\n## 인수 조건\n- 전제 조건: `KT_CHECK_PRECONDITION(1, context)`의 대상 TEST가 실패했다.\n  행동: 현재 TEST를 실행한다.\n  기대 결과: 현재 TEST는 그 줄에서 FAIL로 끝나고, 선행 조건 1에 대상 TEST의 요약과 ID가 표시된다.\n
@@ -2876,7 +3068,7 @@ body	O	9948f5de	```\n-Wall -Wextra -Werror -Wconversion -Wsign-compare -Wshadow 
 body	O	9a859230	## 진술\r\n사용자는 디렉토리 노드의 손잡이를 끌어 순서를 바꾼다. 디렉토리를 목록에서 뺄 수 있고, 이때 디스크의 파일은 그대로다. 디렉토리 목록과 순서는 뷰어를 다시 실행해도 남는다. 탭은 남지 않는다.\r\n\r\n## 근거 시나리오\r\n자주 보는 프로젝트를 위로 올리고, 실행할 때마다 디렉토리를 다시 고르지 않는다.\r\n\r\n## 인수 조건\r\n- 전제 조건: 디렉토리가 A, B, C 순서로 있다.\r\n  행동: B의 손잡이를 끌어 A 위에 놓는다.\r\n  기대 결과: B, A, C 순서가 된다.\r\n- 전제 조건: 위 상태다.\r\n  행동: 뷰어를 닫고 다시 실행한다.\r\n  기대 결과: B, A, C 순서로 그대로 있다.\r\n- 전제 조건: A의 파일이 탭으로 열려 있다.\r\n  행동: A를 목록에서 뺀다.\r\n  기대 결과: A 노드와 A 파일의 탭이 사라지고 디스크의 파일은 남는다.\r\n
 body	O	9c5dc478	```cpp\nvoid doSomething(WorkContext& work, int32_t parameter)\n{\n    Span<char> buffer = work.scratch();  // 초기화 때 확보된 영역\n}\n```\n
 body	O	9c970174	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: comparison_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\nlow=1, high=3에서 값 0~4의 네 범위 판정이 표대로다.\n
-body	O	9d8fee52	## 역할\r\n저장소의 최상위 디렉토리와 각 디렉토리가 담는 것을 정한다.\r\n\r\n## 구성\r\n```\r\ninclude/kiotty_test.hpp     라이브러리 원본 (single header, PRULE-008)\r\ntests/unit/                 유닛 검증: 설계 메커니즘마다 프로그램 하나 (DSN-17)\r\ntests/system/               시스템 검증: 샘플 프로그램과 밖에서 보는 드라이버 (DSN-17)\r\nandroid/                    Kotlin JUnit 러너 Android 라이브러리 모듈 (DSN-13)\r\ntools/                      export_header.sh, export_header.ps1 (DSN-16)\r\ndocs/                       요구사항, 계획, 뷰어 요구사항 요약(viewer_backlog.md), 뷰어 시안(viewer_mockup.html)\r\napp/viewer/                 GUI 테스트 뷰어: Tauri 앱 (DSN-50)\r\n.github/workflows/          Linux·macOS 검증 (DSN-17)\r\nCMakeLists.txt              헤더 INTERFACE 타깃과 tests/ 빌드\r\n.gitattributes              *.hpp, *.sh, *.ps1 eol=lf (PRULE-009)\r\nREADME.md                   버전 명세 (PRULE-006)\r\n```\r\n\r\n## 의존\r\n없음.\r\n\r\n## 이렇게 한 이유\r\n헤더 하나가 원본이라 `src/`, `single_header/`가 없다 (PRULE-008). 뷰어는 CR-004로 `app/viewer`에 둔다 (DSN-50).\r\n\r\n## 뷰\r\n- 논리 뷰(모듈): DSN-02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 16. 뷰어: DSN-51~60. 의존 방향은 `의존 설계 사항` 관계다.\r\n- 프로세스 뷰(동작 흐름): DSN-18 정적 초기화 → DSN-19 수집 → DSN-20 선택·정렬 → DSN-21 실행 → DSN-22 리포트와 이벤트 기록. 뷰어: DSN-61 시작 → DSN-62 디렉토리 훑기 → DSN-63 활성 탭 증분 읽기, DSN-64 목록 바꾸기.\r\n- 개발 뷰: DSN-01(이 항목), DSN-17, DSN-50, DSN-67.\r\n- 배치 뷰: DSN-23 테스트 프로그램, DSN-24 export 헤더, DSN-25 Android, DSN-26 로컬 JVM, DSN-65 Windows 뷰어, DSN-66 Android 뷰어.\r\n
+body	O	9d8fee52	## 역할\n\n저장소의 최상위 디렉토리와 각 디렉토리가 담는 것을 정한다.\n\n\n\n## 구성\n\n```\n\ninclude/kiotty_test.hpp     라이브러리 원본 (single header, PRULE-008)\n\ntests/unit/                 유닛 검증: 설계 메커니즘마다 프로그램 하나 (DSN-17)\n\ntests/system/               시스템 검증: 샘플 프로그램과 밖에서 보는 드라이버 (DSN-17)\n\nandroid/                    Kotlin JUnit 러너 Android 라이브러리 모듈 (DSN-13)\n\ntools/                      export_header.sh, export_header.ps1 (DSN-16)\n\ndocs/                       요구사항, 계획, 뷰어 요구사항 요약(viewer_backlog.md)\n\napp/viewer/                 GUI 테스트 뷰어: Tauri 앱 (DSN-50)\n\n.github/workflows/          Linux·macOS 검증 (DSN-17)\n\nCMakeLists.txt              헤더 INTERFACE 타깃과 tests/ 빌드\n\n.gitattributes              *.hpp, *.sh, *.ps1 eol=lf (PRULE-009)\n\nREADME.md                   버전 명세 (PRULE-006)\n\n```\n\n\n\n## 의존\n\n없음.\n\n\n\n## 이렇게 한 이유\n\n헤더 하나가 원본이라 `src/`, `single_header/`가 없다 (PRULE-008). 뷰어는 CR-004로 `app/viewer`에 둔다 (DSN-50). 뷰어 시안(`docs/viewer_mockup.html`)은 코드가 그 자리를 대신하므로 CR-011에서 지웠다.\n\n\n\n## 뷰\n\n- 논리 뷰(모듈): DSN-02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 16. 뷰어: DSN-51~60. 의존 방향은 `의존 설계 사항` 관계다.\n\n- 프로세스 뷰(동작 흐름): DSN-18 정적 초기화 → DSN-19 수집 → DSN-20 선택·정렬 → DSN-21 실행 → DSN-22 리포트와 이벤트 기록. 뷰어: DSN-61 시작 → DSN-62 디렉토리 훑기 → DSN-63 활성 탭 증분 읽기, DSN-64 목록 바꾸기.\n\n- 개발 뷰: DSN-01(이 항목), DSN-17, DSN-50, DSN-67.\n\n- 배치 뷰: DSN-23 테스트 프로그램, DSN-24 export 헤더, DSN-25 Android, DSN-26 로컬 JVM, DSN-65 Windows 뷰어, DSN-66 Android 뷰어.\n\n
 body	O	9d925315	| 대상 | 규칙 | 예 |\r\r\n| --- | --- | --- |\r\r\n| 함수 | 동사 + 목적어, camelCase | `openCursor`, `parseConfiguration` |\r\r\n| bool | `is` / `has` / `can` | `isValid`, `hasChildren` |\r\r\n| 변수 | snake_case, 단위 포함 | `timeout_milliseconds`, `buffer_length` |\r\r\n| private 멤버 | `_` 접두 | `_free_count` |\r\r\n| 상수, enum 멤버 | UPPER_SNAKE | `MAX_SESSIONS`, `POOL_IS_FULL` |\r\r\n| 클래스, enum, 타입 | PascalCase | `LazyPool`, `ErrorCode` |\r\r\n| 파일 | `<organization>_snake_case(클래스명).h` / `.cpp`, 파일 하나 = 클래스 하나. 조직 이름 접두사로 다른 라이브러리 헤더와 겹치지 않게 한다 | `acme_lazy_pool.h`, `acme_lazy_pool.cpp` |\r\r\n| namespace | `<organization>::<project>::implementation`. 예: `acme::net::implementation`. 조직·프로젝트 이름은 사용자가 정한다. | |\r\r\n\r\r\n- 약어를 쓰지 않는다. 이름은 네 단어 이하.\r\r\n
 body	O	9e3fb635	## 진술\n헤더는 AI가 읽을 테스트 작성 요령을 담는다.\n\n## 근거 시나리오\nAI가 헤더를 읽고 바람직한 테스트 코드를 생성한다.\n\n## 인수 조건\n- 전제 조건: 릴리스된 헤더가 있다.\n  행동: 헤더 머리를 읽는다.\n  기대 결과: 주체·객체·동사가 분명한 문장, 한 문장 요약(길면 짧은 두 문장), 간결한 과정·통과조건, TRUE/FALSE는 boolean 값에만 쓴다는 요령이 있다.\n
 body	O	9e457d6b	## 시그니처\n```cpp\nKT_STEP(n1, "설명") { … }\nKT_STEP(n1, n2, "설명") { … }\nKT_STEP(n1, n2, n3, "설명") { … }\nKT_STEP(n1, n2, n3, n4, "설명") { … }\n```\n번호는 `uint32_t` 상수다.\n\n## 사전조건\nTEST 또는 POST_CONDITION 본문 안에서 쓴다. 뒤에 블록 `{ }`가 온다. `if/else` 안에 둘 수 있다.\n\n## 사후조건\n- 들어가면 그 STEP은 DOING이고, 같은 TEST의 앞 STEP은 SUCCESS가 된다 (앞 STEP 이후 실패한 통과조건이 있으면 FAIL).\n- TEST가 끝나면 마지막 STEP이 SUCCESS 또는 FAIL로 확정된다.\n- 도달하지 않은 STEP은 TO_DO로 남는다.\n- 블록 안에서 선언한 변수는 블록 밖에서 쓸 수 없다. 블록 밖에서 쓸 값은 블록 밖에서 선언한다.\n\n## 에러 코드\n번호가 0개이거나 5개 이상이면 컴파일 오류.\n\n## 소유권\n없음.\n
@@ -2887,7 +3079,7 @@ body	O	a0fe7015	## 역할\nSuite 정의에 번호(0~62)를 붙이고, TEST마다
 body	O	a16bccf0	## 대상\n환경 저장소\n\n## 전제 조건\n소멸자에서 순서를 기록하는 환경 타입 A, B를 차례로 돌려주는 TEST와, 둘을 쓰는 TEST.\n\n## 행동\n실행한다.\n\n## 기대 결과\n쓰는 TEST가 받은 객체는 돌려준 것과 같고, 소멸은 모든 TEST 뒤 B, A 순서로 한 번씩이다.\n
 body	O	a2e94d70	## 시그니처\r\n- 파일 줄의 `🗑` → 확인 창: "`app_check.ktf`를 지울까요? 디스크에서 지워지며 되돌릴 수 없습니다." [취소] [지우기].\r\n- 파일이 아직 기록 중이면(END_RUN 없음) 확인 창에 "아직 기록 중인 파일입니다" 경고 한 줄을 더한다.\r\n- `지우기` 버튼은 빨강이고, 기본 포커스는 `취소`에 둔다.\r\n\r\n## 사전조건\r\n파일 줄이 목록에 보인다.\r\n\r\n## 사후조건\r\n- `지우기`: 파일을 디스크에서 지우고, 목록과 그 파일의 탭에서 없앤다.\r\n- `취소` 또는 창 밖을 누름: 아무것도 바뀌지 않는다.\r\n\r\n## 에러 코드\r\n- 지우지 못하면 (다른 프로그램이 사용 중, 권한 없음) 알림에 "`이름`을 지우지 못했습니다: 이유"를 보이고 목록과 탭은 그대로다.\r\n\r\n## 소유권\r\n지운 파일은 되살리지 않는다.\r\n
 body	O	a353cff6	## 수칙\r\r\n4.6 `auto` 는 우변에 타입이 보일 때(생성자 호출, `Result` 반환)만 쓴다. 숫자·bool 은 타입을 적는다.\r\r\n
-body	O	a383c7c2	## 시그니처\n- 검색창 하나: 자리표시 문장 `ID 또는 요약 (*, ?)`.\n- Suite 태그 줄: 파일에 정의된 Suite마다 누를 수 있는 태그 하나. 누르면 선택, 다시 누르면 해제. `모두 해제` 버튼.\n- 필터 결과 수: `M / N 개 표시`.\n\n## 사전조건\n탭이 활성이다.\n\n## 사후조건\n- 검색: `*`는 0자 이상, `?`는 1자. 대소문자를 구분한다 (Test ID와 같은 규칙, REQ-016). 패턴이 ID나 요약 전체에 맞는 TEST만 남는다. 빈 검색은 전부.\n- 태그: 고른 Suite 중 하나라도 속한 TEST만 남는다. 고르지 않으면 전부.\n- 검색과 태그를 함께 쓰면 둘 다 맞는 TEST만 남는다.\n- 입력하는 즉시 표가 바뀐다. 필터는 탭마다 따로 기억한다.\n\n## 에러 코드\nSuite가 없는 파일은 태그 줄 대신 `Suite 없음`을 보인다.\n\n## 소유권\n없음.\n
+body	O	a383c7c2	## 시그니처\n- 검색창 하나: 자리표시 문장 `ID 또는 요약 (*, ?)`.\n- Suite 버튼 `Suite: 전체 ▾` (고르면 `Suite: N개 선택 ▾`)과 그 옆에 고른 Suite마다 `이름 ×` 표시. `×` 표시를 누르면 그 Suite를 해제한다.\n- Suite 팝업: Suite 버튼, 표의 Suite 열 머리, 행의 Suite 표시(UI-703)를 누르면 누른 자리 아래에 열린다.\n  - 맨 위 검색창 `Suite 검색`: 이름에 검색어가 들어 있는 Suite만 목록에 남긴다 (대소문자 무시). 맞는 것이 없으면 `맞는 Suite가 없습니다.`\n  - 파일에 정의된 Suite마다 체크박스 한 줄. 누르면 선택, 다시 누르면 해제.\n  - `모두 해제` 버튼.\n  - `Esc`나 팝업 밖을 누르면 닫힌다. 닫으면 Suite 검색어는 지운다.\n- 필터 결과 수: `M / N 개 표시`.\n\n## 사전조건\n탭이 활성이다.\n\n## 사후조건\n- 검색: `*`는 0자 이상, `?`는 1자. 대소문자를 구분한다 (Test ID와 같은 규칙, REQ-016). 패턴이 ID나 요약 전체에 맞는 TEST만 남는다. 빈 검색은 전부.\n- Suite: 고른 Suite 중 하나라도 속한 TEST만 남는다. 고르지 않으면 전부.\n- 검색, Suite, 상태 버튼(UI-703)을 함께 쓰면 모두 맞는 TEST만 남는다.\n- 입력하는 즉시 표가 바뀐다. 필터는 탭마다 따로 기억한다.\n\n## 에러 코드\nSuite가 없는 파일은 Suite 버튼 대신 `Suite 없음`을 보인다.\n\n## 소유권\n없음.\n
 body	O	a3c93021	## 수칙\n6. 설계\n
 body	O	a5bd15c2	## 진술\n사용자는 식별자인 Test ID와 요약을 명시해 테스트를 정의한다.\n\n## 근거 시나리오\n개발자가 `KT_TEST(UNIT_CTX_01, "Context가 성공적으로 초기화되었다.")`로 테스트를 정의하고 실행기를 돌린다. `-`가 든 ID는 `_`로 바꿔 쓴다.\n\n## 인수 조건\n- 전제 조건: TEST 두 개가 정의된 테스트 프로그램이 있다.\n  행동: 실행기를 돌린다.\n  기대 결과: 두 TEST가 각자의 ID·요약과 함께 실행 결과에 나온다.\n- 전제 조건: `KT_TEST(UNIT-CTX-01, "…")`처럼 식별자가 아닌 ID를 쓴 소스가 있다.\n  행동: 컴파일한다.\n  기대 결과: 컴파일 오류가 난다.\n
 body	O	a5d8b62e	## 시그니처\n파일마다 탭 하나. 탭 제목은 파일 이름, 닫기 버튼이 있다.\n\n## 사전조건\n없음.\n\n## 사후조건\n- 활성 탭의 파일만 감시하고, 마지막 offset 뒤만 읽는다.\n- 탭이 활성이 되면 그동안 덧붙은 레코드를 읽어 표를 갱신한다.\n\n## 에러 코드\n파일이 지워지면 탭에 표시하고 감시를 멈춘다.\n\n## 소유권\n없음.\n
@@ -2909,6 +3101,7 @@ body	O	aded2448	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass
 body	O	afdbaf00	## 시그니처\n열: ID | 요약 | 선행조건 | 과정 | 통과조건. 한 TEST가 한 행이다. 선행조건·과정·통과조건 칸은 번호 붙은 줄 목록이다 (`1.1 설명`, 선행조건은 `1. 대상 요약 (대상 ID)`).\n\n## 사전조건\n정의 레코드를 읽었다.\n\n## 사후조건\n- 줄마다 색: 미도달(TO_DO, PENDING, NOT_RUN) 회색, 진행 중(DOING, RUNNING) 검정, 실패 빨강, 성공 파랑.\n- 실패한 통과조건 줄은 expected와 actual을 함께 보여 준다.\n\n## 에러 코드\n없음.\n\n## 소유권\n없음.\n
 body	O	b0bd7050	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: file_format_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\n1바이트부터 전체 길이까지 모든 길이로 잘라 읽어도 오류가 없고, 잘린 위치 앞의 마지막 완전한 레코드까지만 읽힌다.\n
 body	O	b0ea0ec0	## 대상\n플랫폼 계층의 섹션 순회\n\n## 전제 조건\n원본 `KT_` 헤더와 `ACME_` 헤더로 각각 TEST를 정의한 파일을 한 프로그램으로 링크한다 (MinGW, MSVC, NDK).\n\n## 행동\n`kt::listTests`와 `acme::listTests`를 부른다.\n\n## 기대 결과\n각자 자기 TEST만 돌려준다.\n
+body	O	b1283e2b	## 진술\n요약 줄의 전체, 성공, 실패, 진행 중, 미실행은 각각 개수를 보이는 버튼이다. 버튼을 누르면 그 상태의 TEST만 남고, 같은 버튼이나 전체를 누르면 모두 보인다. 검색과 Suite 고르기와 함께 쓰면 모두 맞는 TEST만 남는다. 탭마다 따로 기억한다.\n\n## 근거 시나리오\n실행이 끝난 뒤 실패한 TEST만, 실행 중에는 진행 중이거나 아직 안 돈 TEST만 골라 본다.\n\n## 인수 조건\n- 전제 조건: 성공 6, 실패 3인 파일의 탭이 열려 있다.\n  행동: 실패 버튼을 누른다.\n  기대 결과: 실패한 TEST 3개만 보이고 실패 버튼이 눌린 모양이다.\n- 전제 조건: 실패 버튼이 눌려 있다.\n  행동: 실패 버튼을 다시 누른다.\n  기대 결과: 모든 TEST가 보이고 전체 버튼이 눌린 모양이다.\n- 전제 조건: 실패 버튼이 눌려 있고 Suite A를 골랐다.\n  행동: 표를 본다.\n  기대 결과: A에 속한 실패 TEST만 보인다.\n- 전제 조건: 탭 X에서 실패 버튼을 눌렀다.\n  행동: 탭 Y로 갔다가 X로 돌아온다.\n  기대 결과: Y는 모두 보이고, X는 실패만 보인다.\n
 body	O	b160c0c4	## 수칙\n1. 메모리 예측 가능성\n
 body	O	b177af92	- 커서는 C interface 의 `open*Cursor` · `fetch*Page` · `closeCursor` 에만 쓴다. 호출자가 결과 개수를 몰라도 고정 크기 버퍼로 받게 하려는 것이다.\n- implementation 안에서는 커서를 쓰지 않는다. 풀 · 표를 index 로 바로 읽는다 (임의 접근). 여러 개를 훑을 때는 index 순서로 훑는다.\n- 이 수칙은 C interface 가 내주는 방식을 정한다. C interface 를 쓰는 쪽(CLI 등)이 단건 조회를 반복하는 것은 위반이 아니다.\n\n```cpp\nstruct RecordPage\n{\n    size_t length;\n    Record elements[MAX_PAGE_ELEMENTS];\n};\n\nResult<CursorHandle, ErrorCode> openCursor(Context& context, const Query& query);\nResult<RecordPage&, ErrorCode>  fetchPage(Context& context, CursorHandle cursor, size_t page_index);\nvoid                            closeCursor(Context& context, CursorHandle cursor);\n```\n
 body	O	b26e1b10	## 역할\n`main` 전에 일어나는 일을 정한다. 테스트 정의는 이 단계에서 실행 파일 안에 자리 잡을 뿐, 어디에도 등록되지 않는다.\n\n## 구성\n1. 컴파일: `KT_` 매크로마다 `constexpr Definition`과 그 주소를 담은 슬롯이 생긴다. 슬롯은 상수 초기화라 실행 코드가 없다.\n2. 링크: 모든 번역 단위의 슬롯이 `kt_meta` 섹션 하나로 모인다. 같은 TEST ID가 두 번이면 여기서(또는 컴파일에서) 실패한다.\n3. 프로그램 시작: 루트 슬롯마다 `isSlotKept`가 슬롯 포인터 하나를 읽는다. 이 읽기가 슬롯을 링커 GC와 전체 프로그램 최적화에서 지킨다.\n4. 환경 저장소(`std::optional`)는 빈 상태로 상수 초기화된다. `Runner`는 아직 없다 (처음 쓰일 때 만든다).\n\n힙 할당이 없고, 정적 객체끼리 순서에 기대지 않는다.\n\n## 의존\nDSN-02 (정의, 슬롯, 보존 초기화), DSN-03 (매크로 전개), DSN-07 (환경 저장소), DSN-11 (섹션 이름).\n\n## 이렇게 한 이유\n정적 등록 객체를 두면 실행 전 힙 할당과 초기화 순서 문제가 생긴다 (RULE-004). 섹션에 남기면 실행하지 않는 분기의 정의도 남는다 (REQ-017).\n
@@ -2922,7 +3115,8 @@ body	O	b90ba1de	## 수칙\n5.5 에러 코드를 문장으로 바꾸는 일은 pr
 body	O	b948fce8	## 목표\r\n`app/viewer` 에 빈 Tauri 앱(프런트엔드·백엔드 디렉토리 구조)을 세우고, build 스킬로 Windows 실행 파일과 Android APK 를 만든다.\r\n\r\n## 순서\r\n1. DSN-50 디렉토리 구조대로 빈 모듈과 `main.ts`, `lib.rs`(di 호출만) 를 만든다. DSN-01 에 `app/viewer` 반영.\r\n2. Tauri 설정: 식별자 `dev.kiotty.viewer`, 창 1280×800·최소 360×480 (DSN-65), minSdk 30·`kotlin.incremental=false` (DSN-66), `gen/android` 커밋 범위와 `.gitignore`.\r\n3. 빈 SAF 플러그인 crate 를 `plugins/tauri-plugin-saf` 에 두고 앱에 연결 (Kotlin 클래스만, 명령은 MS-10).\r\n4. build 스킬에 `-Toolchain viewer`, `viewer-android` 를 더한다 (DSN-67). `cargo test`, `node --test` 가 빈 상태로 돈다.\r\n5. UT-66.\r\n\r\n## 끝났다는 기준\r\nUT-66 이 통과한다: Windows exe·NSIS 설치 파일과 arm64·armv7 APK 가 나오고, SM-X710 에서 빈 화면이 상태 표시줄과 겹치지 않게 뜬다.\r\n
 body	O	b952a07c	## 역할\r\nWindows 에 설치되는 뷰어 실행 파일의 모양을 정한다.\r\n\r\n## 구성\r\n- `npm run tauri build` → `kiotty-test-viewer.exe` 와 NSIS 설치 파일. WebView2 런타임을 쓴다 (Windows 10/11 기본 포함, 없으면 설치 파일이 내려받는다).\r\n- 식별자 `dev.kiotty.viewer`. 설정은 `%APPDATA%/dev.kiotty.viewer/settings.json`.\r\n- 처음 창 1280×800, 최소 360×480 (UI-709).\r\n\r\n## 의존\r\nDSN-50, DSN-55.\r\n\r\n## 이렇게 한 이유\r\nTauri 기본 배포 형태를 그대로 쓴다.\r\n
 body	O	b9b3b90d	## 진술\nTEST는 PRE_CONDITION으로 다른 TEST의 환경을 타입 지정 없이 얻고, 그 TEST는 정의 순서와 무관하게 먼저 한 번 실행된다.\n\n## 근거 시나리오\n`auto context = KT_PRE_CONDITION(UNIT_CTX_01);`로 Context를 얻는다. 아래에 정의된 TEST나 다른 파일의 TEST는 `KT_TEST_DECLARE`로 미리 선언한다.\n\n## 인수 조건\n- 전제 조건: 선행 TEST가 그것을 쓰는 TEST 두 개보다 아래에 정의돼 있다.\n  행동: 실행기를 돌린다.\n  기대 결과: 선행 TEST가 두 TEST보다 먼저, 한 번만 실행된다.\n- 전제 조건: `KT_PRE_CONDITION(UNIT_CTX_0l)`처럼 없는 ID를 쓴 소스가 있다.\n  행동: 컴파일한다.\n  기대 결과: 컴파일 오류가 난다.\n
-body	O	bda57c7b	## 역할\r\n디렉토리마다 바로 아래 테스트 파일 목록과 상태 점을 만든다.\r\n\r\n## 구성\r\n1. 감시기 신호(주기 또는 알림), 디렉토리 추가, 시작 때 `scan_directory(index)`.\r\n2. `FileSource.list` → 이전 목록과 이름·크기·수정 시각을 비교한다.\r\n3. 새 파일·바뀐 파일만 `summarize_file`: 머리를 `parse_file_header` 로 보고, 테스트 파일이면 끝까지 `TestReader` 로 적용해 `FileState` 를 정한다. 테스트 파일이 아니면 목록에서 뺀다.\r\n4. 바뀐 것이 있으면 `tree_changed`. 디렉토리를 읽지 못하면 그 디렉토리만 오류로 두고 다른 디렉토리는 계속한다.\r\n\r\n## 의존\r\nDSN-51, DSN-52, DSN-53, DSN-57.\r\n\r\n## 이렇게 한 이유\r\n바뀐 파일만 훑어 파일이 많아도 주기 확인이 가볍다.\r\n
+body	O	bb1d49c9	## 진술\nWindows 뷰어는 설정(디렉토리 목록과 순서, 펼침, 열 순서와 접힘)을 실행 파일과 같은 디렉토리의 `kiotty_test` 디렉토리에 저장한다. 그곳에 쓸 수 없으면 사용자별 앱 데이터 디렉토리에 저장하고 그 사실을 한 번 알린다. Android 뷰어는 앱 전용 저장소에 저장한다.\n\n## 근거 시나리오\n사용자가 설정 파일을 직접 찾아 지우거나 백업하고, 실행 파일을 옮기면 설정도 함께 옮긴다.\n\n## 인수 조건\n- 전제 조건: 쓸 수 있는 디렉토리 P에 뷰어 실행 파일이 있다.\n  행동: 뷰어를 실행해 디렉토리를 하나 추가하고 닫는다.\n  기대 결과: `P\\kiotty_test\\settings.json`에 그 디렉토리가 저장되어 있다.\n- 전제 조건: 실행 파일이 있는 디렉토리에 쓸 수 없다.\n  행동: 뷰어를 실행해 디렉토리를 추가한다.\n  기대 결과: 설정은 사용자별 앱 데이터 디렉토리에 저장되고, 그 위치를 알리는 알림이 한 번 보인다.\n- 전제 조건: `P\\kiotty_test\\settings.json`이 없고 이전 버전이 앱 데이터 디렉토리에 설정을 남겼다.\n  행동: 뷰어를 실행한다.\n  기대 결과: 이전 디렉토리 목록이 그대로 보이고, 설정은 `P\\kiotty_test\\`에 저장된다.\n
+body	O	bda57c7b	## 역할\n디렉토리마다 바로 아래 테스트 파일 목록과 상태 점을 만든다.\n\n## 구성\n1. 감시기 신호(주기 또는 알림), 디렉토리 추가, 시작 때 `scan_directory(index)`.\n2. `FileSource.list` → 이름이 `.ktf` 로 끝나는 파일만 남기고(ASCII 대소문자 무시) 이전 목록과 이름·크기·수정 시각을 비교한다.\n3. 새 파일·바뀐 파일만 `summarize_file`: 머리를 `parse_file_header` 로 보고, 테스트 파일이면 끝까지 `TestReader` 로 적용해 `FileState` 를 정한다. 테스트 파일이 아니면(`NOT_TEST_FILE`) 목록에서 빼고 `ignored` 에 기억한다.\n4. 함께 온 신호는 모아 한 번만 처리한다 (`di::drain`). `Signal::Directory` 는 `notify` 가 있는 desktop 에만 있다.\n5. 바뀐 것이 있으면 `tree_changed`. 디렉토리를 읽지 못하면 그 디렉토리만 오류로 두고 다른 디렉토리는 계속한다.\n\n## 의존\nDSN-51, DSN-52, DSN-53, DSN-57.\n\n## 이렇게 한 이유\n바뀐 파일만 훑어 파일이 많아도 주기 확인이 가볍다.\n
 body	O	be1d8949	```cpp\nstruct Context\n{\n    explicit Context(const Configuration& configuration); // 모든 풀을 여기서 확보\n    ~Context() = default;                                  // 멤버 소멸로 전부 해제\n\n    LazyPool<Server> servers;\n    LazyPool<Client> clients;\n};\n```\n\n- 사용 순서: `createContext → create*(context, configuration) → run → release* → releaseContext`.\n- `release*` 를 호출하지 않아도 `releaseContext` 하나로 누수 없이 정리된다.\n
 body	O	be9314ad	## 역할\n실행기의 상태(`Runner`, `RunContext`)와 진입점 `kt::run`·`runTests`·`listTests`, 명령행 해석, STEP·TEST 상태 전이를 맡는다. 진입점이 일을 하는 순서는 프로세스 뷰(DSN-18~22)에 있다.\n\n## 구성\n- `Runner`: 프로세스에 하나이고, 처음 쓰일 때 만들어지는 함수 안 static이다 (`accessRunner`). 정의 목록, 결과 배열(DSN-10), 작업 배열, 기록 버퍼(DSN-06), 환경 소멸 함수 목록(DSN-07)을 담는다.\n- `parseArguments`: 명령행 → `RunOptions` (RULE-015의 신뢰 경계). 인자 하나는 `MAX_ARGUMENT_LENGTH`(4096바이트) 이하의 UTF-8이어야 한다. 빈 인자, 너무 긴 인자, 잘못된 UTF-8, 모르는 옵션, 값 없는 옵션은 `INVALID_ARGUMENT`.\n- `collectDefinitions`: 섹션을 훑어 정의를 종류별로 센다.\n- `createTables`: 센 개수로 결과 배열(`TestResult`…`SuiteResult`)과 작업 배열을 한 번에 확보한다. 이후 크기가 바뀌지 않는다 (RULE-004).\n- `linkDefinitions`: owner·target 포인터를 index로 바꾼다. TEST는 (파일 경로, 줄, ID) 순으로 놓아 링크 순서와 무관하게 한다. 같은 TEST의 항목은 연속으로, 번호 순(같으면 줄 순)으로 놓고 `parent_index`를 정한다. CRITERIA의 `step_index`는 목록에서는 같은 TEST에서 그보다 위에 있는 가장 가까운 STEP이고, 실행되면 그때의 STEP으로 바뀐다.\n- `runOne`: POST는 대상이 SUCCESS가 아니면 본문 없이 FAIL. 아니면 `RunContext`를 만들어 본문을 부르고, return 뒤 마지막 STEP을 확정한다. 환경 타입이 있는데 환경이 없으면 FAIL.\n- STEP 상태: `StepScope` 생성 시 이전 STEP을 확정(그 사이 실패가 있으면 FAIL, 없으면 SUCCESS)하고 새 STEP을 DOING으로 둔다. CRITERIA 실패는 현재 STEP과 TEST를 FAIL로 표시한다.\n- 실행 전 오류는 표준 오류에 한 줄로 쓴다. 인자 오류는 `kiotty-test: invalid argument at position N`이고, 인자 내용은 잘못된 UTF-8일 수 있어 쓰지 않는다. 그 밖은 `kiotty-test: <이유>`.\n- 종료 코드: 모두 성공 0, 실패 있음 1, 실행 전 오류 2.\n\n## 의존\nDSN-02 (정의), DSN-08 (선택과 순서), DSN-09 (Suite), DSN-10 (결과 배열, 리포트), DSN-06 (상태가 바뀔 때마다 레코드), DSN-11 (섹션 순회, 파일).\n판정 함수(DSN-04), 환경 저장소(DSN-07), 매크로(DSN-03), JNI 브리지(DSN-12)는 이 모듈을 부르는 쪽이다. 기록기와 리포트 함수는 코드에서 `Runner&`를 받지만 결과 배열, 정의, 자기 버퍼만 쓴다.\n\n## 이렇게 한 이유\n개수를 실행 전에 모두 알 수 있어 확보를 한 번에 끝낼 수 있다. 실행 순서를 미리 정해 재귀가 없다 (RULE-011).\n
 body	O	bea7c613	## 대상\r\n`tauri-plugin-saf` (DSN-54), SM-X710 (Android 16)\r\n\r\n## 전제 조건\r\n뷰어 debug APK 설치. adb 로 `Documents/ut50/` 에 `a.ktf`(KTEV 머리), `b.bin`, 하위 디렉토리 `sub/` 를 만든다.\r\n\r\n## 행동\r\nadb 입력으로 진행한다 (기기 화면 선택 창):\r\n1. `pick_dir` → `Documents/ut50` 선택·허용.\r\n2. 앱을 강제 종료하고 다시 켜서 `persisted` 와 `list_dir`.\r\n3. `open_fd(a.ktf)` 로 읽는 동안 adb 로 16바이트씩 3번 덧붙인다.\r\n4. `delete(a.ktf)`.\r\n5. `release` 뒤 `list_dir`.\r\n\r\n## 기대 결과\r\n1. tree URI 와 `primary:Documents/ut50` 를 돌려준다. 저장소 최상위는 선택 창이 막는다.\r\n2. 다시 켠 뒤에도 유지 권한에 있고, 목록은 `a.ktf`, `b.bin` 두 개 (디렉토리 제외).\r\n3. 읽은 크기가 8 → 24 → 40 → 56 으로 늘고 늘어난 바이트만 읽힌다.\r\n4. 기기에서 `a.ktf` 가 없어진다.\r\n5. `ACCESS_DENIED`.\r\n
@@ -2944,9 +3138,10 @@ body	O	c98e81cc	- Release 준비 단계에서만 "왜" 를 설명하는 주석�
 body	O	c9a3e428	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: numbering_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\nPRE·STEP·CRITERIA 각각 깊이 1~4 번호와 parent_index가 맞고, 소스 순서와 무관하게 번호 순으로 놓인다.\n
 body	O	ca09df60	- 에러 enum 은 공개 헤더 `include/<library_name>.h` 의 하나뿐이다. `core/`, `domain/`, `data/`, `context/` 는 에러 enum 을 새로 만들지 않는다.\n- 새 에러가 필요하면 공개 enum 끝에 값을 추가한다. 기존 값의 번호는 바꾸지 않는다.\n- 내부 모듈은 공개 enum 값을 그대로 `Result` 와 `failure` 에 넣는다.\n
 body	O	ca0cda1a	## 준비\n공통 준비 (DSN-24 형태):\n- 드라이버 `tests/unit/export_check.ps1`(Windows, build 스킬 `export`)과 CI의 Linux 단계. 임시 git 저장소를 만들어 조건마다 `tools/export_header.sh`와 `.ps1`을 밖에서 실행하고 종료 코드와 출력 파일만 본다. 이미 밖에서 보는 검사이므로 ST가 그대로 가리킨다.\n\n- `v0.1.0` tag가 붙은 임시 저장소.\n\n## 절차\n1. `acme`, `ACME_`, `Acme`로 두 스크립트를 돌린다.\n2. 원본 헤더와 `acme_test.hpp`를 각각 쓰는 파일을 한 프로그램으로 링크해 실행한다.\n3. `9abc`, `ac-me`로 돌린다.\n\n## 기대 결과\n1. 여섯 출력의 바이트가 같고 `ACME_STEP`, `namespace acme`, `acme_meta`를 쓴다.\n2. 링크 오류 없이 각 실행기가 자기 TEST·Suite만 실행한다.\n3. 종료 코드 2, 출력 파일이 생기지 않는다.\n
+body	O	ca3070ef	## 목적\nCR-004 구현(MS-08~12)을 쓰면서 나온 사용자 피드백과, 구현하면서 설계와 달라진 점을 명세에 맞춘다. 코드는 먼저 바뀌어 있고 명세를 그에 맞춘다.\n\n## 결정\n- 고른 안: 변경 요청 하나로 묶어 Step 2부터 다시 밟고, Step 7은 CR-004와 함께 한 번 한다.\n- 다른 안: 피드백과 설계 변경을 CR 둘로 나눈다 — 같은 항목(DSN-59 등)을 두 번 고치게 되어 고르지 않았다.\n- Suite 검색은 대소문자를 가리지 않는다 (TEST ID·요약 검색은 그대로 구분한다).\n- 열 순서와 접힘은 디렉토리 목록처럼 설정에 저장한다.\n- Windows 설정 파일은 실행 파일 옆 `kiotty_test\\settings.json` 에 둔다. 쓸 수 없으면 앱 데이터 폴더를 쓰고 한 번 알린다. Android 는 앱 전용 저장소 그대로다.\n- UI-712 의 `다시 열기` 는 뺀다. 권한이 없어진 디렉토리는 빼고 다시 연다. 문제가 생기면 새 CR 로 넣는다.\n- 반응형 HTML 시안(`docs/viewer_mockup.html`)은 지운다. 코드가 시안을 대신한다.\n\n## 범위\n1. 디렉토리를 열면 이름이 `.ktf` 로 끝나는 파일만 모으고, 그 가운데 magic 이 `KTEV` 인 것만 테스트 파일로 본다.\n2. 표에 Suite 열을 둔다. ID 를 뺀 열은 접고 펼치며, 끌어서 순서를 바꾼다 (ID 고정). 둘 다 설정에 남는다.\n3. Suite 태그 줄 대신 Suite 팝업: Suite 열 머리·행의 Suite·필터 줄 버튼을 누르면 검색(contains)과 체크박스 목록이 뜬다.\n4. 요약 줄의 전체·성공·실패·진행 중·미실행을 버튼으로 해 그 상태의 TEST 만 보인다.\n5. Windows 설정 파일 위치 (위 결정).\n6. UI-712 `다시 열기` 삭제, 시안 삭제와 참조 정리.\n7. MS-11·12 구현 중 바뀐 설계 반영: RunReader trait, 무시 목록, snapshot 의 오류, 신호 묶기, file_gone 두 경로, viewModel·view 파일 구성, 실패 값 문장 14종 등.\n\n## 단계 계획\n- Step 2: REQ-042, 045, 047, 053 고침, 상태 거르기 REQ 추가.\n- Step 3: UI-701, 703, 704, 708~712 고침.\n- Step 4: DSN-01, 55, 57~63 고침.\n- Step 5: UT-54, 58, 59 고침, 열·상태·설정 위치 UT 추가.\n- Step 6: MS-12 의 시안 문구를 고치고 MS-13 (화면 피드백)을 더한다.\n- Step 7: CR-004 와 함께 UTR 을 쓰고 구현 상태를 건다. 태블릿 확인(UT-50, R16)을 포함한다.\n- Step 8~12: CR-004 와 함께 밟는다.\n
 body	O	ca4bc042	## 진술\n사용자는 JNI 코드를 쓰지 않고 매크로 정의 하나와 Kotlin 클래스 하나로 Android 테스트를 연동한다.\n\n## 근거 시나리오\n개발자가 Gradle 의존성, CMake 라이브러리, `#define KT_ENABLE_JNI` 한 줄, `@RunWith(KiottyTestRunner::class)` 클래스만 쓴다.\n\n## 인수 조건\n- 전제 조건: 위 네 조각만 추가한 Android 모듈이 있다.\n  행동: Instrumented Test를 실행한다.\n  기대 결과: TEST가 JUnit 테스트로 실행된다.\n
 body	O	caa76f63	## 준비\n공통 준비 (DSN-23 형태, `tests/system/`):\n- 샘플 프로그램은 사용자 코드처럼 `include/kiotty_test.hpp` 하나만 include 경로에 두고 빌드한다. `kt::implementation`을 쓰지 않는다.\n- 드라이버 `tests/system/run_case.cmake`가 프로그램을 인자와 함께 실행하고 종료 코드, 표준 출력, 표준 오류를 정규식으로 판정한다. 테스트 파일은 `event_dump`(UI-301·302만 보고 레코드를 한 줄씩 글로 바꾸는 도구)로 읽어 판정한다.\n- 각 ST는 CTest 이름 `ST-xx-…`로 등록하고, MinGW·MSVC·Linux·macOS(CI)에서 같은 절차로 돈다.\n\n- `sample_cycle`: `ST_CYCLE_A`와 `ST_CYCLE_B`가 서로를 선행 조건으로 쓰고, 본문 첫 줄이 표준 오류에 `BODY_RAN`을 쓴다. 순환과 무관한 TEST도 하나 있다.\n\n## 절차\n1. `sample_cycle --output cycle.ktf`\n\n## 기대 결과\n1. 종료 코드 2, 표준 오류에 순환 오류 한 줄, `BODY_RAN` 없음, 표준 출력에 `RESULT` 없음. 테스트 파일은 만들어지지 않거나 RUNNING 레코드가 없다.\n
-body	O	cbb1ce3f	## 시그니처\r\n- `+ 디렉토리 열기` → Android 문서 트리 선택 창 (Storage Access Framework, `ACTION_OPEN_DOCUMENT_TREE`). 사용자가 고른 디렉토리 하나에 대한 읽기·지우기 권한을 받는다.\r\n- 노드의 경로는 사람이 읽는 이름으로 보인다 (예: `내부 저장소/Documents/sensor-hal`).\r\n\r\n## 사전조건\r\n- 테스트 프로그램은 테스트 파일을 공유 저장소(예: `Documents/`, `Download/`의 하위 디렉토리)에 쓴다.\r\n- OS가 막는 곳은 고를 수 없다: 저장소 최상위, `Download/` 최상위, 다른 앱의 전용 디렉토리(`Android/data/...`, `Android/obb/...`).\r\n\r\n## 사후조건\r\n- 받은 권한은 유지 권한으로 저장해, 다시 실행해도 디렉토리를 다시 고르지 않는다 (REQ-052).\r\n- 공유 저장소는 파일 변경 알림을 주지 않으므로, 활성 탭은 짧은 주기로 파일 크기를, 트리는 그보다 긴 주기로 파일 목록을 확인한다 (UI-701, 702).\r\n- 지우기(UI-706)는 받은 권한으로 그 파일을 지운다.\r\n- 디렉토리를 목록에서 빼면(UI-707) 그 권한을 반납한다.\r\n\r\n## 에러 코드\r\n- 권한이 없어졌으면 (사용자가 앱 데이터를 지움, 권한 취소) 그 노드 아래에 "접근 권한이 없습니다"와 `다시 열기` 버튼을 보인다. `다시 열기`는 선택 창을 그 디렉토리에서 연다.\r\n- 사용자가 선택 창을 그냥 닫으면 아무것도 바뀌지 않는다.\r\n\r\n## 소유권\r\n디렉토리 접근 권한은 뷰어 설정이 소유한다. 뷰어를 지우면 OS가 거둔다.\r\n
+body	O	cbb1ce3f	## 시그니처\n- `+ 디렉토리 열기` → Android 문서 트리 선택 창 (Storage Access Framework, `ACTION_OPEN_DOCUMENT_TREE`). 사용자가 고른 디렉토리 하나에 대한 읽기·지우기 권한을 받는다.\n- 노드의 경로는 사람이 읽는 이름으로 보인다 (예: `내부 저장소/Documents/sensor-hal`).\n- 뷰어 설정은 앱 전용 저장소에 둔다. 다른 앱과 사용자 파일 앱에서는 보이지 않는다.\n\n## 사전조건\n- 테스트 프로그램은 테스트 파일을 공유 저장소(예: `Documents/`, `Download/`의 하위 디렉토리)에 쓴다.\n- OS가 막는 곳은 고를 수 없다: 저장소 최상위, `Download/` 최상위, 다른 앱의 전용 디렉토리(`Android/data/...`, `Android/obb/...`).\n\n## 사후조건\n- 받은 권한은 유지 권한으로 저장해, 다시 실행해도 디렉토리를 다시 고르지 않는다 (REQ-052).\n- 공유 저장소는 파일 변경 알림을 주지 않으므로, 활성 탭은 짧은 주기로 파일 크기를, 트리는 그보다 긴 주기로 파일 목록을 확인한다 (UI-701, 702).\n- 지우기(UI-706)는 받은 권한으로 그 파일을 지운다.\n- 디렉토리를 목록에서 빼면(UI-707) 그 권한을 반납한다.\n- 앱을 지우거나 앱 데이터를 지우면 설정과 권한이 함께 사라진다.\n\n## 에러 코드\n- 권한이 없어졌으면 (사용자가 앱 데이터를 지움, 권한 취소) 그 노드 아래에 "접근 권한이 없습니다"를 보인다. 사용자는 그 노드를 목록에서 빼고(UI-707) `+ 디렉토리 열기`로 다시 고른다.\n- 사용자가 선택 창을 그냥 닫으면 아무것도 바뀌지 않는다.\n\n## 소유권\n디렉토리 접근 권한은 뷰어 설정이 소유한다. 뷰어를 지우면 OS가 거둔다.\n
 body	O	cbbc6459	## 대상\n증분 읽기\n\n## 전제 조건\nUT-17의 파일.\n\n## 행동\n임의 지점 두 곳에서 끊어 세 번에 나눠 읽는다.\n\n## 기대 결과\n한 번에 읽은 모델과 같다.\n
 body	O	cc153576	## 시그니처\n```cpp\nKT_TEST(ID, "요약") { 본문 }\nKT_TEST(ID, "요약", EnvironmentType) { 본문 }\nKT_TEST_DECLARE(ID);\nKT_TEST_DECLARE(ID, EnvironmentType);\nKT_POST_CONDITION(ID, "요약") { 본문 }\n```\n- `ID`는 C++ 식별자다 (`UNIT_CTX_01`). 문자열이 아니다.\n- `EnvironmentType`은 `KT_SUCCESS`로 넘길 환경의 타입이다. 이동 생성 가능해야 한다.\n\n## 사전조건\n- 파일 범위(namespace 범위)에 쓴다.\n- 아래에 정의된 TEST나 다른 파일의 TEST를 `KT_PRE_CONDITION`으로 참조하려면 그보다 앞에 `KT_TEST_DECLARE`가 있어야 한다. 위에 이미 `KT_TEST`가 있으면 필요 없다.\n- `KT_POST_CONDITION(ID, …)`의 `ID`는 앞에서 정의되거나 선언된 TEST다.\n\n## 사후조건\n- 본문은 실행기가 정한 순서에 한 번 실행된다.\n- 환경 타입이 없는 TEST는 실패한 통과조건 없이 끝나면 SUCCESS다. 환경 타입이 있는 TEST는 `KT_SUCCESS(값)`으로 끝나야 SUCCESS다.\n- POST_CONDITION은 대상 TEST를 직접·간접으로 쓰는 모든 테스트가 끝난 뒤 실행된다. 대상 TEST가 실패했으면 본문을 실행하지 않고 FAIL이다.\n\n## 에러 코드\n- 같은 ID를 한 파일에 두 번 쓰면 컴파일 오류, 다른 파일에 쓰면 링크 오류.\n- 식별자가 아닌 ID는 컴파일 오류.\n\n## 소유권\n본문의 지역 변수는 본문이 끝나면 사라진다. 환경은 `KT_SUCCESS`로 넘긴 순간 실행기가 소유한다 (UI-105).\n
 body	O	cc284a4d	## 역할\n`android/` Android 라이브러리 모듈에 `dev.kiotty.test` 패키지의 `KiottyNative`, `KiottyLibrary`, `KiottyTestRunner`를 둔다.\n\n## 구성\n- `KiottyNative`: JNI 함수 3개의 `external` 선언.\n- `KiottyTestRunner(testClass)`: 생성 시 `System.loadLibrary(name)` → `list(suite)`로 `Description`을 만든다. `run`에서 위치마다 `fireTestStarted` → `KiottyNative.run` → 실패면 `AssertionError`(스택 트레이스 첫 줄 = C++ `파일:줄`) → `fireTestFinished`. 끝에 `finish`.\n- 배포: 처음에는 소스 포함(`includeBuild`), 첫 버전부터 JitPack.\n- 로컬 JVM Unit Test: 같은 러너가 `java.library.path`의 호스트 공유 라이브러리를 읽는다. 호스트 라이브러리는 같은 CMakeLists를 호스트 컴파일러(MinGW)와 JDK의 `include`로 빌드하고, `testOptions.unitTests.all { systemProperty("java.library.path", …) }`로 넘긴다 (R6 해소, `android/check`).\n- 러너는 생성 때 `list`로 Description을 만들고, `run` 시작 때 `list`를 다시 불러 목록이 같은지 확인한다. 네이티브 실행 목록은 프로세스 전역이라 AndroidJUnitRunner가 러너를 모두 만든 뒤 실행하면 위치가 어긋나기 때문이다.\n- `android/`는 Gradle 8.14 wrapper, `:kiotty`(배포 모듈)와 `:check`(자체 검증: UT-29 실패 프로그램의 JNI 라이브러리, 계측·로컬 테스트)로 이뤄진다.\n\n## 의존\nDSN-12.\n\n## 이렇게 한 이유\nexp03 구조를 그대로 옮긴다. 사용자는 클래스 세 줄만 쓴다 (REQ-040).\n
@@ -2958,7 +3153,7 @@ body	O	ce070641	## 진술\n테스트 파일을 열면 탭이 생기고, 활성 �
 body	O	cf0420fd	## 수칙\n7. 디렉토리 구조와 의존 방향\n
 body	O	d2f90095	## 수칙\n- 라이브러리 자신의 에러는 `Result<Value, Code>` 리턴값으로만 전달한다. `Code`는 헤더의 공개 에러 enum이고 0이 성공이다. 예외, `errno`, 전역 에러 상태는 쓰지 않는다.\n- `__cpp_exceptions`가 켜진 빌드에서만 TEST 본문 호출을 `try`로 감싸, 예외를 현재 STEP과 TEST의 실패로 기록한다.\n- `-fno-exceptions` 빌드에서는 `try`가 없다.\n\n## 범위\n실행기가 TEST 본문을 부르는 곳.\n\n## 공통 수칙과 다른 이유\n사용자 코드가 던진 예외로 테스트 프로그램이 죽으면 그때까지의 결과와 나머지 테스트를 잃는다.\n\n## 대체하는 공통 수칙\nRULE-053\n
 body	O	d3cbada1	## 실행 명령\r\n- `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/build/build.ps1 -Toolchain mingw` 와 `-Toolchain msvc` (CTest `ST-25-tree`)\r\n- GitHub Actions `checks` 실행 48004267770 (커밋 54a5416, ubuntu-latest g++·clang++, macos-latest clang++)\r\n\r\n## 실패 내용\r\n없음. MinGW·MSVC·Linux GCC·Linux clang·macOS clang에서 모두 통과 (CTest 69/69).\n
-body	O	d400d594	## 역할\r\n화면 문장의 Key 와 언어별 값을 두고 viewModel 이 문장을 조립하게 한다 (RULE-073, PRULE-013).\r\n\r\n## 구성\r\n- `i18n/keys.ts`: Key 이름 목록. `ko.ts`, `en.ts`: Key → 문장. 빠진 Key 는 타입 검사로 막는다 (`Record<Key, string>`).\r\n- 치환은 `core/format.ts` 의 `format(template, args)` 로 `{0}`, `{1}` 자리표시자만 쓴다.\r\n- 처음 언어는 OS 언어(`navigator.language`)가 한국어면 ko, 아니면 en. 상단 막대 버튼으로 바꾼다.\r\n- 백엔드 오류 코드 → Key 표는 viewModel 하나(`dialog_view_model`·`table_view_model` 이 같이 쓰는 `error_text.ts`)에만 둔다.\r\n\r\n## 의존\r\nDSN-50.\r\n\r\n## 이렇게 한 이유\r\ndomain·datalayer 는 문장을 만들지 않으므로(RULE-073) 백엔드에는 i18n 이 없다.\r\n
+body	O	d400d594	## 역할\n\n화면 문장의 Key 와 언어별 값을 두고 viewModel 이 문장을 조립하게 한다 (RULE-073, PRULE-013).\n\n\n\n## 구성\n\n- `i18n/keys.ts`: Key 이름 목록. `ko.ts`, `en.ts`: Key → 문장. 빠진 Key 는 타입 검사로 막는다 (`Record<Key, string>`).\n\n- 치환은 `core/format.ts` 의 `format(template, args)` 로 `{0}`, `{1}` 자리표시자만 쓴다.\n\n- 처음 언어는 OS 언어(`navigator.language`)가 한국어면 ko, 아니면 en. 상단 막대 버튼으로 바꾼다.\n\n- 백엔드 오류 코드 → Key 표는 viewModel 하나(`dialog_view_model`·`table_view_model` 이 같이 쓰는 `error_text.ts`)에만 둔다. `ACCESS_DENIED` 는 파일과 디렉토리에 같은 문장(`접근 권한이 없습니다`)을 쓴다.\n- `i18n/locale.ts`: `lookupText(key, language, args)`, 처음 언어 고르기, 언어 바꾸기.\n- `core/format.ts` 의 `formatTime(ms)` 가 시각을 `YYYY-MM-DD HH:MM:SS` 로 만든다.\n\n\n\n## 의존\n\nDSN-50.\n\n\n\n## 이렇게 한 이유\n\ndomain·datalayer 는 문장을 만들지 않으므로(RULE-073) 백엔드에는 i18n 이 없다.\n\n
 body	O	d4b82d3a	## 진술\n테스트 프로그램은 종료 시 전체·성공·실패 수와 실패 항목을 짧은 텍스트로 출력한다.\n\n## 근거 시나리오\nAI가 아주 적은 토큰으로 테스트 결과를 파악하고 리포트를 쓴다.\n\n## 인수 조건\n- 전제 조건: 모든 TEST가 성공하는 테스트 프로그램이 있다.\n  행동: 실행한다.\n  기대 결과: 요약 한 줄만 출력된다.\n- 전제 조건: 실패한 TEST가 둘 있다.\n  행동: 실행한다.\n  기대 결과: 요약 한 줄 뒤에 실패 항목 두 개만 출력된다.\n
 body	O	d4c5c486	## 대상\n값 문자열화\n\n## 전제 조건\nbool, int, `uint64_t` 최댓값, double 0.1, `const char*` "abc", 문자열 뷰, enum, 포인터, 출력 규칙이 없는 구조체.\n\n## 행동\n각 값으로 실패하는 EQUAL을 실행하고 `CriteriaResult.actual`을 읽는다.\n\n## 기대 결과\n`false`, 10진수, `18446744073709551615`, `0.10000000000000001`, `"abc"`, 따옴표 친 내용, 정수 값, 16진 주소, `<sizeof=N>`.\n
 body	O	d4def30b	- 알 수 없는 값은 거부한다 (deny-by-default). `-Wswitch -Werror` 로 누락을 컴파일 에러로 만든다.\n\n```cpp\nswitch (kind)\n{\ncase Kind::READ:\ncase Kind::READ_UNTIL:\n    break;\ncase Kind::WRITE:\n    write();\n    break;\n}\n```\n
@@ -2970,7 +3165,7 @@ body	O	d7cfd2d9	## 시그니처\n`app/viewer`의 Tauri 데스크톱 앱. 왼쪽 
 body	O	d8b23d96	## 역할\n기기 없이 개발 PC의 JVM(Android Unit Test)에서 같은 테스트를 실행하는 형태.\n\n## 구성\n- 네이티브: DSN-25와 같은 CMakeLists를 호스트 컴파일러와 JDK의 `include`로 빌드해 호스트 공유 라이브러리(`.dll`, `.so`, `.dylib`)를 만든다.\n- Kotlin: 같은 러너와 같은 테스트 클래스를 `src/test`에 둔다.\n- 연결: `testOptions.unitTests.all { systemProperty("java.library.path", …) }`로 라이브러리 디렉토리를 넘긴다. `android/check/build.gradle.kts`가 예시다.\n- 밖에서 보이는 것: DSN-25와 같은 JUnit 결과.\n\n## 의존\nDSN-12 (JNI 브리지), DSN-13 (Kotlin 러너), DSN-25 (같은 소스와 클래스).\n\n## 이렇게 한 이유\n기기 없이 같은 테스트를 돌릴 수 있어야 한다 (REQ-024). JNI 함수는 Android에 기대지 않으므로 호스트에서도 그대로 빌드된다.\n
 body	O	d91a914c	## 진술\n활성 탭은 테스트 프로그램이 파일에 레코드를 덧붙이면 다시 열거나 새로 고치지 않아도 표를 갱신한다.\n\n## 근거 시나리오\n사용자는 오래 걸리는 테스트를 돌려 두고 뷰어로 어디까지 진행했는지 지켜본다 (요구사항 문서 Use-case 9).\n\n## 인수 조건\n- 전제 조건: 테스트 프로그램이 `--output`으로 활성 탭의 파일에 쓰고 있다.\n  행동: STEP 하나가 DOING에서 SUCCESS가 된다.\n  기대 결과: 사용자 조작 없이 표의 그 STEP 상태가 바뀐다.\n- 전제 조건: 레코드가 반쯤만 쓰인 순간에 뷰어가 파일을 읽는다.\n  행동: 다음 갱신을 기다린다.\n  기대 결과: 오류 없이 그 레코드를 마저 읽어 반영한다.\n
 body	O	db51b3ed	## 역할\n`KT_ENABLE_JNI`가 정의된 파일에 UI-401의 JNI 함수 3개를 정의한다.\n\n## 구성\n- `list`: `listTests`로 순서를 정하고 TEST마다 탭으로 구분한 문자열 하나를 만든다. 오류면 `IllegalStateException`.\n- `run`: 그 위치를 `runOne`으로 실행하고, 실패면 DSN-10의 실패 블록과 같은 메시지 + 파일 + 줄을 돌려준다.\n- `finish`: 환경을 소멸시킨다.\n- 실패 메시지는 리포트와 같은 함수(`putFailureBlock`)가 만든다. 리포트·`--list`·JNI 메시지는 `TextOutput`(FILE* 또는 고정 버퍼)에 쓴다. JNI 메시지 버퍼는 `list` 때 가장 긴 정의 기준으로 한 번 확보한다.\n- JNI 함수 3개는 `KT_ENABLE_JNI`를 정의한 번역 단위에만 생기는 외부 링크 정의다.\n- 문자열은 `NewStringUTF`로 만든다. 한글(BMP)은 그대로 전달되지만, BMP 밖 문자(이모지 등)는 Modified UTF-8 차이로 깨질 수 있다 (문서에 적는다).\n\n## 의존\nDSN-05, DSN-10.\n\n## 이렇게 한 이유\nexp03에서 같은 구조로 실기 JUnit 7건 보고를 확인했다. JNI 이름 규칙은 PRULE-012를 따른다.\n
-body	O	db776ae5	## 진술\n탭은 파일에 정의된 Suite를 태그로 보여 주고, 사용자가 고른 태그 중 하나라도 속한 TEST만 남긴다. 검색과 함께 쓰면 둘 다 맞는 TEST만 남는다.\n\n## 근거 시나리오\nSuite로 묶어 둔 테스트를 영역별로 본다 (요구사항 문서 Use-case 11).\n\n## 인수 조건\n- 전제 조건: Suite A, B, C가 있다.\n  행동: 태그 A와 B를 고른다.\n  기대 결과: A나 B에 속한 TEST만 남는다.\n- 전제 조건: 태그를 하나도 고르지 않았다.\n  행동: 표를 본다.\n  기대 결과: 모든 TEST가 보인다.\n- 전제 조건: 태그 A를 고르고 검색창에 패턴을 넣었다.\n  행동: 표를 본다.\n  기대 결과: A에 속하고 패턴에도 맞는 TEST만 남는다.\n
+body	O	db776ae5	## 진술\n사용자는 Suite 목록 팝업에서 Suite를 여러 개 골라 표의 행을 추린다. 팝업은 표의 Suite 열 머리, 행의 Suite, 필터 줄의 Suite 버튼을 누르면 열리고, 이름에 검색어가 들어 있는 Suite만 보여 주는 검색창(대소문자 무시)과 체크박스 목록을 둔다. 고른 Suite 중 하나라도 속한 TEST만 남는다. 검색창과 함께 쓰면 둘 다 맞는 TEST만 남는다.\n\n## 근거 시나리오\nSuite로 묶어 둔 테스트를 영역별로 본다 (요구사항 문서 Use-case 11). Suite가 많으면 이름 일부로 찾아 고른다.\n\n## 인수 조건\n- 전제 조건: Suite A, B, C가 있다.\n  행동: 팝업에서 A와 B를 고른다.\n  기대 결과: A나 B에 속한 TEST만 남는다.\n- 전제 조건: Suite를 하나도 고르지 않았다.\n  행동: 표를 본다.\n  기대 결과: 모든 TEST가 보인다.\n- 전제 조건: Suite A를 고르고 검색창에 패턴을 넣었다.\n  행동: 표를 본다.\n  기대 결과: A에 속하고 패턴에도 맞는 TEST만 남는다.\n- 전제 조건: Suite `NET_IO`, `net_cache`, `DISK`가 있다.\n  행동: Suite 열 머리를 눌러 팝업을 열고 `net`을 검색한다.\n  기대 결과: `NET_IO`, `net_cache`만 목록에 남는다.\n
 body	O	dd99a559	```cpp\r\r\nnamespace {\r\r\nint32_t sumWithOffset(int32_t a, int32_t b, int32_t offset) { return a + b + offset; }\r\r\n}\r\r\n\r\r\nbool A::doSomething(int32_t a, int32_t b)\r\r\n{\r\r\n    _c = sumWithOffset(a, b, _d);\r\r\n    return _c > 10;\r\r\n}\r\r\n```\r\r\n
 body	O	ddd163ce	- 헤더: `public` → `private`.\r\r\n- 소스: 익명 namespace 에 보조 함수 선언 → 공개 함수 정의 → 보조 함수 정의.\r\r\n
 body	O	de504b72	## 진술\n표의 선행조건·과정·통과조건 줄은 상태에 따라 색이 다르다. 아직 오지 않은 것은 회색, 진행 중은 검정, 실패는 빨강, 성공은 파랑이다.\n\n## 근거 시나리오\n사용자가 글을 읽지 않고도 어디까지 왔고 어디서 실패했는지 본다 (요구사항 문서 Use-case 17).\n\n## 인수 조건\n- 전제 조건: STEP이 DOING이다.\n  행동: 그 STEP이 SUCCESS가 된다.\n  기대 결과: 그 줄이 검정에서 파랑으로 바뀐다.\n- 전제 조건: CRITERIA가 실패했다.\n  행동: 표를 본다.\n  기대 결과: 그 CRITERIA와 그것이 속한 STEP은 빨강이다.\n- 전제 조건: 실패로 TEST가 끝나 뒤의 STEP과 CRITERIA에 도달하지 않았다.\n  행동: 표를 본다.\n  기대 결과: 도달하지 않은 줄은 회색이다.\n
@@ -2993,7 +3188,7 @@ body	O	e50e9456	## 진술\n실패한 CRITERIA 줄은 종류에 맞는 값(expect
 body	O	e589ee07	## 진술\nSTEP은 호출 시 DOING이 되고, 다음 STEP으로 넘어가거나 테스트가 끝나면 SUCCESS가 된다.\n\n## 근거 시나리오\nGUI가 현재 진행 중인 STEP을 검정, 끝난 STEP을 파랑으로 보여 줘야 한다.\n\n## 인수 조건\n- 전제 조건: STEP 1, STEP 2를 차례로 실행하는 TEST가 있다.\n  행동: STEP 2에 들어간 시점의 상태를 읽는다.\n  기대 결과: STEP 1은 SUCCESS, STEP 2는 DOING이다.\n- 전제 조건: 같은 TEST가 STEP 2 뒤에 끝난다.\n  행동: TEST가 끝난 뒤 상태를 읽는다.\n  기대 결과: STEP 2는 SUCCESS다.\n- 전제 조건: 어떤 STEP에도 도달하기 전인 TEST가 있다.\n  행동: 상태를 읽는다.\n  기대 결과: 모든 STEP이 TO_DO다.\n
 body	O	e5c3a88e	## 역할\r\nAndroid 기기에 설치되는 뷰어 APK 의 모양을 정한다.\r\n\r\n## 구성\r\n- `npm run tauri android build --apk` → arm64-v8a, armeabi-v7a APK. minSdk 30, 식별자 `dev.kiotty.viewer`.\r\n- `gen/android` 는 `tauri android init` 생성물이다. 손대는 파일(`app/build.gradle.kts` 의 minSdk, `gradle.properties` 의 `kotlin.incremental=false`)만 커밋하고 나머지는 `.gitignore` 한다.\r\n- 빌드 환경: `ANDROID_HOME`, `NDK_HOME`(NDK 28.2), `JAVA_HOME`(Android Studio JBR 21). build 스킬이 정한다 (DSN-67).\r\n- 테스트 프로그램(Kotlin 러너를 쓰는 앱)은 테스트 파일을 공유 저장소 `Documents/<앱 이름>/` 에 써야 뷰어가 고를 수 있다 (UI-712). 이것이 API 30 이상에서 되는지는 구현 때 확인한다 (위험 R16).\r\n\r\n## 의존\r\nDSN-50, DSN-54.\r\n\r\n## 이렇게 한 이유\r\n실험에서 찾은 빌드 문제(minSdk, Kotlin 증분 캐시)를 고정한다.\r\n
 body	O	e62fd20c	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: multi_file_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\n네 툴체인 모두 TEST 3개와 각자의 STEP·CRITERIA가 나오고, 실행하면 3개 모두 통과한다.\n
-body	O	e6e6067c	## 시그니처\r\n배치는 장비 종류가 아니라 창 폭으로 정한다.\r\n\r\n| 창 폭 | 배치 | 주로 쓰는 장비 |\r\n|:--|:--|:--|\r\n| 900px 이상 | 넓음: 트리와 탭 영역이 나란히, 표는 열 5개 | Desktop (UI-709), 가로 Tablet (UI-710) |\r\n| 600~899px | 중간: 트리는 상단 막대 `☰`로 여닫는 서랍, 표는 TEST마다 카드 하나 (열 이름이 카드 안의 머리) | 세로 Tablet (UI-710), 좁힌 Desktop 창 |\r\n| 600px 미만 | 좁음: 중간과 같고, 상단 막대에 활성 파일 이름, Suite 태그 줄은 가로로 밀어 봄 | Phone (UI-711) |\r\n\r\n- 입력은 마우스, 키보드, 터치를 모두 받는다. 포인터가 터치(굵은 포인터)이면 터치 규칙을 쓴다: 누르는 자리 44px 이상, 마우스를 올려야만 보이는 버튼 없음.\r\n\r\n## 사전조건\r\n없음.\r\n\r\n## 사후조건\r\n- 창 크기를 바꾸거나 기기를 돌리면 곧바로 배치를 바꾼다. 열린 탭, 필터, 스크롤 위치는 그대로다.\r\n- 서랍에서 파일을 열면 서랍이 닫힌다.\r\n\r\n## 에러 코드\r\n없음.\r\n\r\n## 소유권\r\n없음.\r\n
+body	O	e6e6067c	## 시그니처\n배치는 장비 종류가 아니라 창 폭으로 정한다.\n\n| 창 폭 | 배치 | 주로 쓰는 장비 |\n|:--|:--|:--|\n| 900px 이상 | 넓음: 트리와 탭 영역이 나란히, 표는 열로 | Desktop (UI-709), 가로 Tablet (UI-710) |\n| 600~899px | 중간: 트리는 상단 막대 `☰`로 여닫는 서랍, 표는 TEST마다 카드 하나 (열 이름이 카드 안의 머리). 열 머리는 표 위에 줄 바꿈되는 칩 줄로 보이고, 칩에서 접기와 끌어 옮기기를 한다. 접힌 열은 카드에서 빠진다. | 세로 Tablet (UI-710), 좁힌 Desktop 창 |\n| 600px 미만 | 좁음: 중간과 같고, 상단 막대에 활성 파일 이름 | Phone (UI-711) |\n\n- 입력은 마우스, 키보드, 터치를 모두 받는다. 포인터가 터치(굵은 포인터)이면 터치 규칙을 쓴다: 누르는 자리 44px 이상(열 머리의 손잡이와 접기는 36px 이상), 마우스를 올려야만 보이는 버튼 없음.\n\n## 사전조건\n없음.\n\n## 사후조건\n- 창 크기를 바꾸거나 기기를 돌리면 곧바로 배치를 바꾼다. 열린 탭, 필터, 열 순서와 접힘, 스크롤 위치는 그대로다.\n- 서랍에서 파일을 열면 서랍이 닫힌다.\n\n## 에러 코드\n없음.\n\n## 소유권\n없음.\n
 body	O	e7577277	- 전역 상태를 읽거나 쓰지 않는다.\n- 인자는 `const&` 가 기본이다.\n- 상태 변경이 목적인 함수는 그 객체를 유일한 non-const 인자로 받고, 이름이 동사로 그것을 말한다 (`appendToStream(Stream&, Span<const char>)`).\n
 body	O	e75f0c3a	## 실행 명령\n- `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/build/build.ps1 -Toolchain export` (`tests/unit/export_check.ps1`: 임시 git 저장소에서 `tools/export_header.sh`와 `.ps1`을 밖에서 실행)\n- GitHub Actions `checks` 실행 48004267770의 Linux 단계 (tag 없는 HEAD에서 `export_header.sh` 거부)\n\n## 실패 내용\n없음. export_check 49/0, prefix_check 10/0. `acme`·`ACME_`·`Acme` × 두 스크립트의 출력 6개가 바이트로 같고 `ACME_STEP`·`namespace acme`·`acme_meta`를 쓴다. 원본과 `acme_test.hpp`를 함께 링크한 프로그램에서 각 실행기가 자기 TEST·Suite만 실행했다. `9abc`·`ac-me`는 종료 코드 2, 출력 없음.\n
 body	O	ea229024	## 역할\r\n`app/viewer` 아래 프런트엔드·백엔드·SAF 플러그인의 디렉토리와 각 디렉토리가 담는 것을 정한다. RULE-070(GUI)과 RULE-071 의존 방향을 두 언어에 나눠 적용한다.\r\n\r\n## 구성\r\n```\r\napp/viewer/\r\n  package.json, vite.config.ts, tsconfig.json, index.html\r\n  src/                          프런트엔드 (TypeScript, 프레임워크 없음)\r\n    main.ts                     di: 브리지 · viewModel · view 조립 (프런트엔드의 유일한 조립 지점)\r\n    core/                       format.ts({0} 치환), wildcard.ts, subscribers.ts\r\n    i18n/                       keys.ts, ko.ts, en.ts (DSN-40)\r\n    presentation/\r\n      view/                     app, tree, tab_bar, filter, summary, table, dialog, toast (+ styles/)\r\n      viewModel/                tree, tabs, table, filter, dialog, layout (DSN-39)\r\n    infra/                      tauri_bridge.ts: invoke · listen 래퍼 (DSN-38)\r\n  src-tauri/                    백엔드 (Rust)\r\n    Cargo.toml, build.rs, tauri.conf.json, capabilities/, icons/\r\n    src/\r\n      main.rs, lib.rs           진입. lib.rs 의 run() 은 di 만 부른다\r\n      di/                       저장소 구현 고르기, 상태 만들기, handler 등록 (유일한 조립 지점)\r\n      core/                     byte_reader.rs (길이 검사하는 little-endian 읽기)\r\n      domain/\r\n        entity/                 record, test_run, file_summary, directory, error_code (DSN-31, 32)\r\n        usecases/               directories/, scan/, watch/, files/ (DSN-37)\r\n        repository/             file_source.rs, settings_store.rs (trait 만)\r\n        states/                 app_state.rs (DSN-37)\r\n      datalayer/\r\n        repository/             native_file_source, saf_file_source, mock_file_source, json_settings_store\r\n        datasource/             record_parser.rs, settings_parser.rs (신뢰 경계, DSN-31, 35)\r\n      infra/                    directory_watcher.rs, ticker.rs, picker.rs (DSN-36)\r\n      presentation/handler/     commands.rs, events.rs (IPC 진입, DSN-38)\r\n    tests/                      통합 검증 (DSN-47)\r\n    gen/android/                tauri android init 생성물. 손댄 파일만 커밋한다 (DSN-46)\r\n  plugins/tauri-plugin-saf/     SAF 플러그인: Cargo.toml, build.rs, src/lib.rs, android/ (DSN-34)\r\n  fixtures/                     표본 테스트 파일 (*.ktf) 과 그것을 만드는 프로그램 (DSN-47)\r\n```\r\n- 이름 꼴은 언어 관례를 따른다 (PRULE-011): Rust 는 snake_case 파일·함수, TypeScript 는 snake_case 파일 + camelCase 함수, Kotlin 은 PascalCase 파일.\r\n- 의존 방향 (왼쪽을 오른쪽이 쓴다):\r\n  - 백엔드: `core ← domain, datalayer, infra, presentation` · `domain ← datalayer, presentation` · `infra ← datalayer, presentation` · `모두 ← di`.\r\n  - 프런트엔드: `core ← presentation, infra` · `i18n ← presentation/viewModel` · `infra ← presentation/viewModel` · `모두 ← main.ts`.\r\n- 프런트엔드는 domain·datalayer 를 두지 않는다. 화면 밖 상태와 판단은 모두 백엔드 domain 에 있고, 프런트엔드는 IPC 로 받은 값으로 문장을 조립해 그린다.\r\n\r\n## 의존\r\nDSN-01.\r\n\r\n## 이렇게 한 이유\r\n- 테스트 파일은 신뢰 경계 밖에서 오므로 해석과 실행 모델을 한 언어(Rust)에 모으고, Windows 와 Android 가 같은 코드를 쓴다 (실험 `temp/viewer/spike`: Android 도 fd 로 Rust 가 직접 읽음).\r\n- RULE-073 은 문장 조립을 View·ViewModel 에서만 하라고 하므로 i18n 은 프런트엔드에 둔다.\r\n- Tauri IPC 는 presentation 이 쓰는 third party 라 프런트엔드 `infra/` 에 둔다 (RULE-071). 백엔드 쪽 IPC 진입은 화면이 없으므로 GUI 의 view 가 아니라 데몬 꼴의 `presentation/handler` 를 쓴다.\r\n
@@ -3002,6 +3197,7 @@ body	O	eb342b96	## 목표\r\n테스트 파일 바이트를 레코드로 검증�
 body	O	ec65f5ec	## 시그니처\n`include/kiotty_test.hpp`를 include한 C++17 소스에서 쓰는 `KT_` 매크로 묶음 (UI-101~106).\n\n## 사전조건\nC++17 컴파일러. RULE-023의 빌드 옵션(`-fno-exceptions -fno-rtti` 포함)에서도 컴파일된다.\n\n## 사후조건\n매크로가 펼쳐진 자리에 정적 정의가 링커 섹션에 남는다. 테스트는 `kt::run`이 실행한다.\n\n## 에러 코드\n잘못된 사용은 컴파일 오류다 (번호 5개 이상, 없는 ID 참조, 환경 타입 불일치).\n\n## 소유권\n정적 정의는 프로그램 수명 동안 산다. 사용자는 아무것도 해제하지 않는다.\n
 body	O	ee3f22bf	C++ 에서 `std::unique_ptr` 을 `std::move` 로 넘기는 자리는 C 에서 다음 꼴로 쓴다. handle 이 `{ index, generation, type }` 값이라 소유권이 넘어간 뒤에도 호출자 손에 멀쩡해 보이는 복사본이 남는데, 코드만 봐서는 어느 호출에서 죽었는지 알 수 없다. 시그니처의 포인터 유무가 곧 이동 여부가 되게 한다.\n\n1. 소유권을 가져가는 함수는 handle 을 **포인터로, 마지막 인자** 에 받는다. 소유권을 가져가지 않는 함수는 handle 을 값으로 받는다.\n2. 성공하면 `*handle` 을 0 으로 지운다. 실패하면 손대지 않는다 (호출자가 그대로 다시 쓰거나 release 한다).\n3. 0 handle 은 어떤 함수에서도 `INVALID_HANDLE` 이다. handle 의 `type` 0 은 NONE 으로 예약한다.\n4. 가져간 실체는 새 소유자를 통해서만 본다. 옛 handle 로 조회하는 함수를 두지 않는다.\n5. 라이브러리는 그 포인터를 호출 동안만 쓰고 보관하지 않는다 (2.5 유지).\n\n지키는 예\n```c\n/* 소유권을 가져간다 — 포인터, 마지막 인자. 성공하면 *frame == 0 */\nAcmeImageResult Acme_appendImage(AcmeContext* context, AcmeRequest request, AcmeCineFrame* frame);\n/* 가져가지 않는다 — 값 */\nAcmeFrameInfoResult Acme_getCineFrameInfo(AcmeContext* context, AcmeCineFrame frame);\n\nAcmeCineFrame frame = Acme_createCineFrame(context, 33.3).frame;\nAcmeImageResult image = Acme_appendImage(context, request, &frame);   /* 여기서 죽는다 */\nAcme_releaseCineFrame(context, frame);                                 /* frame 은 0 — INVALID_HANDLE */\n```\n\n어기는 예\n```c\nAcmeImageResult Acme_appendImage(AcmeContext* context, AcmeRequest request, AcmeCineFrame frame);   /* 값으로 받아 가져감 — 읽는 사람이 모른다 */\nAcmeFrameInfoResult Acme_getFrameInfo(AcmeContext* context, AcmeCineFrame sealed_frame);         /* 옛 handle 로 조회 */\n```\n\n예외: 값을 **복사** 해 넣는 함수(예: Queue 의 push)는 가져가지 않으므로 값으로 받는다.\n
 body	O	ef4046db	## 대상\n`reportPreCondition`\n\n## 전제 조건\n실패하는 선행 TEST와 그것을 `KT_CHECK_PRECONDITION(1, …)`으로 쓰는 TEST.\n\n## 행동\n실행한다.\n\n## 기대 결과\n쓰는 TEST는 그 줄에서 FAIL로 끝나고, 선행 조건 1은 FAIL이며 대상 ID와 요약이 결과에 있다.\n
+body	O	f06b3d37	## 대상\n`columns_view_model`, `column_actions` (DSN-59, UI-703)\n\n## 전제 조건\n가짜 port. `load_columns` 는 [CRITERIA, SUMMARY(접힘), SUITES, PRE_CONDITIONS, STEPS] 를 돌려준다.\n\n## 행동\n1. 시작해 열 설정을 받는다.\n2. SUMMARY 를 펼친다. STEPS 를 맨 앞으로 옮긴다. `Alt+→` 에 해당하는 한 칸 옮기기를 맨 끝 열에 한다.\n3. 저장이 실패하는 port 로 한 번 더 옮긴다.\n\n## 기대 결과\n1. 열 머리 순서가 ID, CRITERIA, SUMMARY, SUITES, PRE_CONDITIONS, STEPS 이고 SUMMARY 가 접혀 있다. ID 는 늘 맨 앞이고 접기 · 옮기기 대상이 아니다.\n2. 바꿀 때마다 `set_columns` 가 새 순서 · 접힘으로 한 번 불린다. 맨 끝 열의 한 칸 옮기기는 아무것도 바꾸지 않고 `set_columns` 도 부르지 않는다.\n3. 화면은 바뀐 순서를 유지하고 오류 알림을 한 번 보인다.\n
 body	O	f0f64af3	## 대상\n기록기와 검증용 읽기 함수\n\n## 전제 조건\n성공·실패·건너뛴 POST가 섞인 프로그램을 실행했다.\n\n## 행동\n`tests/`의 검증용 읽기 함수로 파일을 읽는다.\n\n## 기대 결과\nTEST·STEP·CRITERIA·PRE의 상태와 문자열이 `viewResults`와 같다.\n
 body	O	f1253195	## 준비\n공통 준비 (DSN-23 형태, `tests/system/`):\n- 샘플 프로그램은 사용자 코드처럼 `include/kiotty_test.hpp` 하나만 include 경로에 두고 빌드한다. `kt::implementation`을 쓰지 않는다.\n- 드라이버 `tests/system/run_case.cmake`가 프로그램을 인자와 함께 실행하고 종료 코드, 표준 출력, 표준 오류를 정규식으로 판정한다. 테스트 파일은 `event_dump`(UI-301·302만 보고 레코드를 한 줄씩 글로 바꾸는 도구)로 읽어 판정한다.\n- 각 ST는 CTest 이름 `ST-xx-…`로 등록하고, MinGW·MSVC·Linux·macOS(CI)에서 같은 절차로 돈다.\n\n- `sample_app`의 `ST_COMPARE_<종류>_<경우>`: 비교 6종 × (같은 값, 1 큰 값) = TEST 12개. TEST마다 CRITERIA 하나.\n\n## 절차\n1. `sample_app --filter ST_COMPARE_*`\n\n## 기대 결과\n1. 리포트의 실패 블록이 정확히 `NOT_EQUAL·LARGER_THAN·SMALLER_THAN`의 같은 값, `EQUAL·SMALLER_THAN·NO_MORE_THAN`의 1 큰 값, 이렇게 6개이고 `RESULT total=12 passed=6 failed=6`이다.\n
 body	O	f1dcaa96	## 대상\nPOST 순서\n\n## 전제 조건\nA, A를 쓰는 B(실패), B를 쓰는 C, A의 POST.\n\n## 행동\n실행한다.\n\n## 기대 결과\nPOST는 C 뒤에 한 번 실행되고 본문이 돈다.\n
@@ -3018,6 +3214,7 @@ body	O	f7c19b60	## 진술\r\n사용자는 파일 목록에서 테스트 파일�
 body	O	f85cdbcd	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: environment_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\nA·B 환경(이동 전용 타입)을 쓰는 TEST가 값 11·22와 같은 객체(같은 주소)를 받는다. TEST가 도는 동안 소멸 0번, 끝난 뒤 B, A 순서로 한 번씩. 두 번째 runTests도 다시 만들고 소멸시킨다.\n
 body	O	f94e267c	## 준비\n공통 준비 (DSN-23 형태, `tests/system/`):\n- 샘플 프로그램은 사용자 코드처럼 `include/kiotty_test.hpp` 하나만 include 경로에 두고 빌드한다. `kt::implementation`을 쓰지 않는다.\n- 드라이버 `tests/system/run_case.cmake`가 프로그램을 인자와 함께 실행하고 종료 코드, 표준 출력, 표준 오류를 정규식으로 판정한다. 테스트 파일은 `event_dump`(UI-301·302만 보고 레코드를 한 줄씩 글로 바꾸는 도구)로 읽어 판정한다.\n- 각 ST는 CTest 이름 `ST-xx-…`로 등록하고, MinGW·MSVC·Linux·macOS(CI)에서 같은 절차로 돈다.\n\n- `sample_app`의 `ST_END_PLAIN`(환경 타입 없음, 실패 없이 끝남), `ST_END_MISSING`(환경 타입 선언, `KT_SUCCESS` 없음).\n\n## 절차\n1. `sample_app --filter ST_END_*`\n\n## 기대 결과\n1. `total=2 passed=1 failed=1`. 실패 블록은 `ST_END_MISSING` 하나이고 `MISSING_ENVIRONMENT`와 `파일:줄`이 있다.\n
 body	O	f99161e2	## 수칙\n1.9 모든 변수는 선언과 동시에 `{}` 로 초기화한다.\n
+body	O	fae1f29c	## 실행 명령\n- `powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain viewer` (2026-12-10, 이 PC): cargo test 33 passed, node --test 32 passed, NSIS 설치 파일 생성.\n- `cargo check --target aarch64-linux-android` 경고 없음.\n- `build.ps1 -Toolchain viewer-android`: APK 를 만들어 SM-X710 에 설치하고 실행 (UT-66). 앱 전용 저장소 설정이라 설정 위치 알림은 보이지 않는다 (`temp/viewer/shots/ms13_tablet.png`).\n- Windows 손 확인 (release 실행 파일, `temp/viewer/shots/ms13_*.png`):\n  - 처음 실행에 `%APPDATA%\\dev.kiotty.viewer\\settings.json` 이 `<exe>\\kiotty_test\\settings.json` 으로 복사되고 디렉토리 3개가 그대로 보인다.\n  - Suite 열 접기, 통과조건 열을 끌어 맨 앞으로 → 설정 파일의 `columns` 가 바로 바뀌고, 다시 켜도 순서와 접힘이 남는다.\n  - `kiotty_test` 자리에 같은 이름의 파일을 두면 앱 데이터 설정으로 시작하고 알림 `실행 파일 옆 kiotty_test 폴더에 쓸 수 없어…` 가 한 번 보인다.\n\n## 실패 내용\n없음.\n\n## 확인한 것\n- UT-54 `ut54_scan_lists_only_files_named_ktf`, `ut54_scan_keeps_test_files_and_summarizes_only_changed_files`\n- UT-58 `UT-58 *` 5개 (모든 행 run_changed 포함)\n- UT-59 `UT-59 *` 7개 (상태 버튼, Suite 팝업 대소문자 무시·맞는 것 없음·해제)\n- UT-67 `UT-67 *` 7개\n- UT-68 `ut68_*` 3개\n- UT-69 `ut69_*` 3개\n- 같은 실행에서 MS-08~12 의 UT-40~49, 51~65 도 모두 통과했다. UT-50 (SAF 기기 확인) 은 기기에서 따로 확인한다.\n\n## 설계와 다르게 한 것\n- 프런트엔드가 Android 인지는 `navigator.userAgent` 로 보고 (`main.ts`), Android 에서는 `APP_DATA` 알림을 내지 않는다 (DSN-55 의 "Android 는 알림 없음").\n- `set_columns` 는 다섯 열이 한 번씩 나오지 않는 값이나 같은 값이면 저장하지 않고 성공으로 돌아온다.\n
 body	O	fc4a0279	## 실행 명령\r\n- `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/build/build.ps1 -Toolchain mingw` 와 `-Toolchain msvc` (CTest `ST-04-flow`)\r\n- GitHub Actions `checks` 실행 48004267770 (커밋 54a5416, ubuntu-latest g++·clang++, macos-latest clang++)\r\n\r\n## 실패 내용\r\n없음. MinGW·MSVC·Linux GCC·Linux clang·macOS clang에서 모두 통과 (CTest 69/69).\n
 body	O	fc715552	C# 등 다른 언어가 C interface 를 마샬링할 수 있게 출력 메모리 배치를 단순하게 둔다.\n\n- 출력 인자·반환 struct 에 `union` 을 쓰지 않는다. 필드를 순차(sequential)로 나열한다. 종류에 따라 쓰는 필드가 다르면 종류 enum 과 필드를 모두 두고 안 쓰는 필드는 0 으로 둔다.\n- `bool` 을 쓰지 않는다. C# 의 `bool` 기본 마샬링은 4 바이트(Win32 BOOL)라 C 의 1 바이트 `bool` 과 크기가 어긋난다.\n- 참·거짓 의미가 필요하면 `typedef int32_t <Organization><Project>Bool;` 을 정의해 그 타입을 쓴다. 값은 0 이 거짓, 1 이 참이다. 맨 `int32_t` 나 `uint8_t` 로 참·거짓을 담지 않는다.\n- 위 항목은 함수 인자, 반환값, 콜백 인자, 그리고 그 안에 든 struct 전부에 적용한다.\n\n```c\ntypedef int32_t AcmeNetBool;\n\ntypedef struct AcmeNetValue\n{\n    int32_t              kind;    /* 어느 필드가 유효한지 */\n    AcmeNetBool       is_set;  /* bool 대신 */\n    int64_t              number;\n    AcmeNetStringView text;\n} AcmeNetValue;                /* union 없음 */\n```\n
 body	O	fcad5ab0	## 대상\nwildcard 매칭 함수\n\n## 전제 조건\n패턴과 문자열 쌍: (`*`, ``), (`UNIT_*`, `UNIT_A`), (`U?IT_A`, `UNIT_A`), (`*_A*_B`, `X_AY_AZ_B`), (`UNIT_*`, `TEST_A`), (``, `A`).\n\n## 행동\n매칭 함수를 부른다.\n\n## 기대 결과\n앞의 넷은 일치, 뒤의 둘은 불일치다.\n

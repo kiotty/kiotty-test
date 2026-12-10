@@ -3,6 +3,7 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import {
   type Parsed,
   parseAddValue,
+  parseColumnsValue,
   parseErrorValue,
   parseFileGone,
   parseRunChanged,
@@ -12,6 +13,7 @@ import {
 } from "./ipc_parse.ts";
 import type {
   AddValue,
+  ColumnValue,
   ErrorValue,
   FileGone,
   RunChanged,
@@ -45,12 +47,15 @@ function parseNothing(value: unknown): Parsed<null> {
 }
 
 export const loadTree = () => call("load_tree", parseTree);
+export const loadColumns = () => call("load_columns", parseColumnsValue);
+export const setColumns = (columns: readonly ColumnValue[]) =>
+  call("set_columns", parseNothing, { columns });
 export const addDirectory = (): Promise<Outcome<AddValue>> => call("add_directory", parseAddValue);
 export const removeDirectory = (index: number) => call("remove_directory", parseTree, { index });
 export const moveDirectory = (from: number, to: number) =>
   call("move_directory", parseTree, { from, to });
-export const setExpanded = (index: number, expanded: boolean) =>
-  call("set_expanded", parseTree, { index, expanded });
+export const setExpanded = (index: number, expansion: "EXPANDED" | "COLLAPSED") =>
+  call("set_expanded", parseTree, { index, expanded: expansion === "EXPANDED" });
 export const activateFile = (location: string): Promise<Outcome<RunSnapshot>> =>
   call("activate_file", parseRunSnapshot, { location });
 export const deactivateFile = () => call("deactivate_file", parseNothing);

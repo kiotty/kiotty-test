@@ -2,6 +2,7 @@ use crate::domain::entity::error_code::ErrorCode;
 use crate::domain::entity::record::{
     CriteriaStatus, CriteriaType, StepStatus, TestKind, TestStatus,
 };
+use crate::domain::entity::settings::{ColumnSetting, SettingsKind};
 use crate::domain::entity::test_run::FileState;
 use serde::Serialize;
 
@@ -128,4 +129,11 @@ pub struct RunFailed {
 #[serde(rename_all = "camelCase")]
 pub struct FileGone {
     pub location: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ColumnsValue {
+    pub columns: Vec<ColumnSetting>,
+    pub place: SettingsKind,
 }

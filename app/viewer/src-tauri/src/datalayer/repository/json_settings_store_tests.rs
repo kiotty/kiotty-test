@@ -24,7 +24,7 @@ fn ut51_save_and_load_keep_order_and_expansion() {
     let folder = TestDirectory::new("ut51");
     let store = JsonSettingsStore::new(folder.path().to_path_buf());
     let directories = vec![directory("a", true), directory("b", false), directory("c", true)];
-    let settings = Settings { directories };
+    let settings = Settings::with_directories(directories);
     store.save(&settings).unwrap();
     assert_eq!(store.load(), Ok(settings));
 }

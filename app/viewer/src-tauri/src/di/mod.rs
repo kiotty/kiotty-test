@@ -1,5 +1,9 @@
 use crate::datalayer::repository::json_settings_store::JsonSettingsStore;
+#[cfg(not(target_os = "android"))]
+use crate::datalayer::repository::settings_place::choose_settings_place;
+use crate::datalayer::repository::settings_place::{SettingsPlace, app_data_place};
 use crate::domain::repository::file_source::FileSource;
+use crate::domain::repository::settings_store::SettingsStore;
 use crate::infra::signal::Signal;
 use crate::infra::ticker::Ticker;
 use crate::presentation::handler::commands;
@@ -25,6 +29,8 @@ pub fn run_app() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::load_tree,
+            commands::load_columns,
+            commands::set_columns,
             commands::add_directory,
             commands::remove_directory,
             commands::move_directory,
@@ -39,14 +45,30 @@ pub fn run_app() {
 
 fn start(app: &AppHandle) {
     let (sender, receiver) = channel();
-    let directory = app.path().app_data_dir().unwrap_or_default();
-    let store = Arc::new(JsonSettingsStore::new(directory));
-    let context = ViewerContext::start(file_source(app), store, watcher(sender.clone()));
+    let place = settings_place(app);
+    let store: Arc<dyn SettingsStore> = Arc::new(JsonSettingsStore::new(place.directory));
+    let context =
+        ViewerContext::start(file_source(app), (store, place.kind), watcher(sender.clone()));
     app.manage(context);
     app.manage(Background { _ticker: Ticker::start(sender.clone()) });
     let _ = sender.send(Signal::AllDirectories);
     let handle = app.clone();
     std::thread::spawn(move || handle_signals(&handle, &receiver));
+}
+
+#[cfg(not(target_os = "android"))]
+fn settings_place(app: &AppHandle) -> SettingsPlace {
+    let app_data = app.path().app_data_dir().unwrap_or_default();
+    let executable = std::env::current_exe().unwrap_or_default();
+    match executable.parent() {
+        Some(app_directory) => choose_settings_place(app_directory, &app_data),
+        None => app_data_place(&app_data),
+    }
+}
+
+#[cfg(target_os = "android")]
+fn settings_place(app: &AppHandle) -> SettingsPlace {
+    app_data_place(&app.path().app_data_dir().unwrap_or_default())
 }
 
 fn handle_signals(app: &AppHandle, receiver: &Receiver<Signal>) {

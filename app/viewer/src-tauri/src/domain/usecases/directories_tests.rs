@@ -26,14 +26,14 @@ fn names(state: &AppState) -> Vec<&str> {
 
 fn assert_saved(store: &MemorySettingsStore, state: &AppState, count: usize) {
     assert_eq!(store.save_count(), count);
-    assert_eq!(store.saved(), settings_of(&state.directories));
+    assert_eq!(store.saved(), settings_of(&state.directories, &state.columns));
 }
 
 fn prepared() -> (MockFileSource, MemorySettingsStore, AppState) {
     let files = MockFileSource::default();
     files.write("A/a.ktf", &read_fixture("passed.ktf"));
     let directories = ["A", "B", "C"].map(setting).to_vec();
-    let store = MemorySettingsStore::with(Settings { directories });
+    let store = MemorySettingsStore::with(Settings::with_directories(directories));
     let mut state = AppState::new(store.load().unwrap());
     scan_directory(&mut state, &files, 0);
     activate_file(&mut state, &files, &Location("A/a.ktf".to_string())).unwrap();

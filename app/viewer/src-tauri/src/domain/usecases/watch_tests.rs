@@ -30,7 +30,7 @@ fn prepared(first_half: &[u8]) -> (MockFileSource, AppState) {
         display_name: "D".to_string(),
         is_expanded: true,
     };
-    (files, AppState::new(Settings { directories: vec![setting] }))
+    (files, AppState::new(Settings::with_directories(vec![setting])))
 }
 
 #[test]

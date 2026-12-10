@@ -32,6 +32,9 @@ export const CRITERIA_TYPES = [
   "IS_STRICTLY_NEAR",
 ] as const;
 export const ADD_RESULTS = ["ADDED", "DUPLICATE", "CANCELLED"] as const;
+export const COLUMN_NAMES = ["SUMMARY", "SUITES", "PRE_CONDITIONS", "STEPS", "CRITERIA"] as const;
+export const FOLDINGS = ["SHOWN", "FOLDED"] as const;
+export const SETTINGS_KINDS = ["BESIDE_APP", "APP_DATA"] as const;
 
 export type FileState = (typeof FILE_STATES)[number];
 export type ErrorName = (typeof ERROR_NAMES)[number];
@@ -143,4 +146,18 @@ export interface RunFailed {
 
 export interface FileGone {
   readonly location: string;
+}
+
+export type ColumnName = (typeof COLUMN_NAMES)[number];
+export type Folding = (typeof FOLDINGS)[number];
+export type SettingsKind = (typeof SETTINGS_KINDS)[number];
+
+export interface ColumnValue {
+  readonly column: ColumnName;
+  readonly folding: Folding;
+}
+
+export interface ColumnsValue {
+  readonly columns: readonly ColumnValue[];
+  readonly place: SettingsKind;
 }

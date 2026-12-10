@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex};
 struct Stored {
     settings: Settings,
     save_count: usize,
+    failure: Option<ErrorCode>,
 }
 
 #[derive(Debug, Default, Clone)]
@@ -16,7 +17,12 @@ pub struct MemorySettingsStore {
 
 impl MemorySettingsStore {
     pub fn with(settings: Settings) -> Self {
-        let stored = Stored { settings, save_count: 0 };
+        let stored = Stored { settings, save_count: 0, failure: None };
+        Self { stored: Arc::new(Mutex::new(stored)) }
+    }
+
+    pub fn failing(settings: Settings, failure: ErrorCode) -> Self {
+        let stored = Stored { settings, save_count: 0, failure: Some(failure) };
         Self { stored: Arc::new(Mutex::new(stored)) }
     }
 
@@ -36,6 +42,9 @@ impl SettingsStore for MemorySettingsStore {
 
     fn save(&self, settings: &Settings) -> Result<(), ErrorCode> {
         let mut stored = self.stored.lock().unwrap();
+        if let Some(failure) = stored.failure {
+            return Err(failure);
+        }
         stored.settings = settings.clone();
         stored.save_count += 1;
         Ok(())

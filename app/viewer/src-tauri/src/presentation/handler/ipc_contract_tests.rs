@@ -1,3 +1,4 @@
+use super::column_handler::load_columns;
 use super::directory_handler::load_tree;
 use super::file_handler::activate_file;
 use super::flow_support::{RecordingSink, start_context, store_with};
@@ -62,6 +63,8 @@ fn ut56_ipc_values_match_the_contract_files() {
     let added =
         [AddValue::Added { index: 2 }, AddValue::Duplicate { index: 0 }, AddValue::Cancelled];
     check_contract("add_result", &added);
+    let empty = start_context(&MockFileSource::default(), &store_with(&[]));
+    check_contract("columns_result", &load_columns(&empty));
 
     let files = MockFileSource::default();
     files.write("fixtures/failed.ktf", &read_fixture("failed.ktf"));

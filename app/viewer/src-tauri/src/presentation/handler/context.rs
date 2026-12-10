@@ -1,4 +1,5 @@
 use crate::domain::entity::file_entry::Location;
+use crate::domain::entity::settings::SettingsKind;
 use crate::domain::repository::file_source::FileSource;
 use crate::domain::repository::settings_store::SettingsStore;
 use crate::domain::states::app_state::AppState;
@@ -10,17 +11,19 @@ pub struct ViewerContext {
     state: Mutex<AppState>,
     pub files: Arc<dyn FileSource>,
     pub store: Arc<dyn SettingsStore>,
+    pub place: SettingsKind,
     watch: WatchDirectories,
 }
 
 impl ViewerContext {
     pub fn start(
         files: Arc<dyn FileSource>,
-        store: Arc<dyn SettingsStore>,
+        (store, place): (Arc<dyn SettingsStore>, SettingsKind),
         watch: WatchDirectories,
     ) -> Self {
         let settings = store.load().unwrap_or_default();
-        let context = Self { state: Mutex::new(AppState::new(settings)), files, store, watch };
+        let state = Mutex::new(AppState::new(settings));
+        let context = Self { state, files, store, place, watch };
         context.watch(&context.lock());
         context
     }

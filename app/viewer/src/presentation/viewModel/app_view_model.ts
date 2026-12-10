@@ -1,16 +1,114 @@
 import type { Language } from "../../i18n/keys.ts";
 import { lookupText } from "../../i18n/locale.ts";
+import type { DeleteDialog, Toast } from "./dialog_view_model.ts";
+import type { LayoutScreen } from "./layout_view_model.ts";
+import { buildTable, type TableScreen, type TabMark } from "./table_view_model.ts";
+import type { DirectoryNode } from "./tree_view_model.ts";
+import type { Viewer } from "./viewer.ts";
 
-export interface AppScreen {
-  readonly title: string;
-  readonly empty_message: string;
-  readonly open_label: string;
+export interface TreeScreen {
+  readonly nodes: readonly DirectoryNode[];
+  readonly emptyText: string | null;
+  readonly addText: string;
+  readonly reorderText: string;
+  readonly removeText: string;
+  readonly deleteText: string;
+  readonly dragFrom: number | null;
 }
 
-export function buildAppScreen(language: Language): AppScreen {
+export interface TabScreen {
+  readonly location: string;
+  readonly text: string;
+  readonly title: string;
+  readonly isActive: boolean;
+  readonly mark: TabMark;
+}
+
+export interface FilterScreen {
+  readonly placeholder: string;
+  readonly query: string;
+  readonly clearText: string;
+  readonly followText: string;
+  readonly isFollowing: boolean;
+}
+
+export interface AppScreen {
+  readonly language: Language;
+  readonly title: string;
+  readonly languageButton: string;
+  readonly menuText: string;
+  readonly currentName: string;
+  readonly activeLocation: string | null;
+  readonly tree: TreeScreen;
+  readonly tabs: readonly TabScreen[];
+  readonly table: TableScreen | null;
+  readonly filter: FilterScreen;
+  readonly noTabText: string;
+  readonly dialog: DeleteDialog | null;
+  readonly toast: Toast | null;
+  readonly layout: LayoutScreen;
+}
+
+function treeScreen(viewer: Viewer, active: string | null): TreeScreen {
+  const language = viewer.options.language;
+  const nodes = viewer.tree.build(language, active);
   return {
+    nodes,
+    emptyText: nodes.length === 0 ? lookupText("NO_DIRECTORY", language) : null,
+    addText: `+ ${lookupText("OPEN_DIRECTORY", language)}`,
+    reorderText: lookupText("REORDER", language),
+    removeText: lookupText("REMOVE_DIRECTORY", language),
+    deleteText: lookupText("DELETE", language),
+    dragFrom: viewer.drag.preview?.from ?? null,
+  };
+}
+
+function tabScreens(viewer: Viewer): readonly TabScreen[] {
+  return viewer.tabs.labels().map((label) => ({
+    ...label,
+    mark: viewer.table.markOf(label.location),
+  }));
+}
+
+function filterScreen(viewer: Viewer, active: string | null): FilterScreen {
+  const language = viewer.options.language;
+  return {
+    placeholder: lookupText("SEARCH_PLACEHOLDER", language),
+    query: active === null ? "" : viewer.filters.filterOf(active).query,
+    clearText: lookupText("CLEAR_SUITES", language),
+    followText: lookupText("FOLLOW", language),
+    isFollowing: viewer.options.following === "ON",
+  };
+}
+
+function tableScreen(viewer: Viewer, active: string | null): TableScreen | null {
+  const run = active === null ? null : viewer.table.runOf(active);
+  if (active === null || run === null) {
+    return null;
+  }
+  const filter = viewer.filters.filterOf(active);
+  const input = { run, filter, menu: viewer.suiteMenu.menu, columns: viewer.columns.columns };
+  return buildTable(input, viewer.options.language);
+}
+
+export function buildAppScreen(viewer: Viewer): AppScreen {
+  const language = viewer.options.language;
+  const active = viewer.tabs.active;
+  const location = active?.location ?? null;
+  return {
+    language,
     title: lookupText("APP_TITLE", language),
-    empty_message: lookupText("NO_DIRECTORY", language),
-    open_label: lookupText("OPEN_DIRECTORY", language),
+    languageButton: lookupText("LANGUAGE_BUTTON", language),
+    menuText: lookupText("MENU", language),
+    currentName: active?.name ?? "",
+    activeLocation: location,
+    tree: treeScreen(viewer, location),
+    tabs: tabScreens(viewer),
+    table: tableScreen(viewer, location),
+    filter: filterScreen(viewer, location),
+    noTabText: lookupText("NO_TAB", language),
+    dialog: viewer.dialog.build(language),
+    toast: viewer.dialog.toast,
+    layout: viewer.layout.screen,
   };
 }

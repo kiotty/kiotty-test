@@ -13,18 +13,23 @@ import {
   ADD_RESULTS,
   type AddValue,
   CRITERIA_STATUSES,
+  COLUMN_NAMES,
+  type ColumnsValue,
+  type ColumnValue,
   CRITERIA_TYPES,
   type CriteriaRow,
   type DirectoryValue,
   ERROR_NAMES,
   type ErrorValue,
   FILE_STATES,
+  FOLDINGS,
   type FileGone,
   type FileValue,
   type PreConditionRow,
   type RunChanged,
   type RunFailed,
   type RunSnapshot,
+  SETTINGS_KINDS,
   STEP_STATUSES,
   type StepRow,
   type SummaryValue,
@@ -193,4 +198,19 @@ export function parseFileGone(value: unknown): Parsed<FileGone> {
 
 export function parseErrorValue(value: unknown): Parsed<ErrorValue> {
   return parseWith(value, () => readError(value));
+}
+
+function readColumn(value: unknown): ColumnValue {
+  const fields = readFields(value);
+  return {
+    column: readChoice(fields.column, COLUMN_NAMES),
+    folding: readChoice(fields.folding, FOLDINGS),
+  };
+}
+
+export function parseColumnsValue(value: unknown): Parsed<ColumnsValue> {
+  return parseWith(value, (fields) => ({
+    columns: readList(fields.columns, readColumn),
+    place: readChoice(fields.place, SETTINGS_KINDS),
+  }));
 }

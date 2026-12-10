@@ -1,0 +1,90 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { parseRunChanged, parseRunSnapshot } from "../src/infra/ipc_parse.ts";
+import type { RunChanged, RunSnapshot } from "../src/infra/ipc_values.ts";
+import {
+  buildTable,
+  type TableScreen,
+  TableViewModel,
+} from "../src/presentation/viewModel/table_view_model.ts";
+import { readContract } from "./support/contract.ts";
+
+const NO_FILTER = { query: "", suites: new Set<string>(), status: "ALL" as const };
+const CLOSED = { isOpen: false, search: "" };
+
+function contract<Value>(name: string, parse: (raw: unknown) => { ok: boolean }): Value {
+  const parsed = parse(readContract(name)) as { ok: true; value: Value };
+  assert.ok(parsed.ok);
+  return parsed.value;
+}
+
+function prepared(): { table: TableViewModel; snapshot: RunSnapshot } {
+  const snapshot = contract<RunSnapshot>("run_snapshot", parseRunSnapshot);
+  const table = new TableViewModel();
+  table.applySnapshot(snapshot);
+  return { table, snapshot };
+}
+
+function screenOf(table: TableViewModel, location: string): TableScreen {
+  const run = table.runOf(location);
+  assert.ok(run !== null);
+  return buildTable({ run, filter: NO_FILTER, menu: CLOSED, columns: [] }, "ko");
+}
+
+function valueOf(screen: TableScreen, id: string): string | null {
+  const row = screen.rows.find((candidate) => candidate.id === id);
+  return row?.criteria.find((line) => line.value !== null)?.value ?? null;
+}
+
+test("UT-58 summary numbers follow the run summary", () => {
+  const { table, snapshot } = prepared();
+  const values = screenOf(table, snapshot.location).summary.map((item) => item.value);
+  const { total, passed, failed, running, notRun } = snapshot.summary;
+  assert.deepEqual(values, [total, passed, failed, running, notRun].map(String));
+});
+
+test("UT-58 failed criteria get a value sentence for all fourteen types", () => {
+  const { table, snapshot } = prepared();
+  const screen = screenOf(table, snapshot.location);
+  assert.equal(valueOf(screen, "FX_FAIL_EQUAL"), "기대 4 · 실제 3");
+  assert.equal(valueOf(screen, "FX_FAIL_CLOSED"), "범위 1~3 · 실제 5");
+  assert.equal(valueOf(screen, "FX_FAIL_NEAR"), "기대 1 ± 0.25 · 실제 1.5");
+  assert.equal(valueOf(screen, "FX_FAIL_TRUE"), "기대 참 · 실제 거짓");
+  const failed = snapshot.rows.flatMap((row) => row.criteria).filter((c) => c.status === "FAIL");
+  assert.equal(new Set(failed.map((criteria) => criteria.type)).size, 14);
+  const lines = screen.rows.flatMap((row) => row.criteria).filter((line) => line.color === "red");
+  assert.equal(lines.length, failed.length);
+  assert.ok(lines.every((line) => line.value !== null && !line.value.includes("{")));
+});
+
+test("UT-58 post condition rows carry the post mark", () => {
+  const { table, snapshot } = prepared();
+  const rows = screenOf(table, snapshot.location).rows;
+  const marked = rows.filter((row) => row.postText !== null);
+  assert.deepEqual(marked.map((row) => row.postText), ["후행"]);
+  const kinds = snapshot.rows.filter((row) => row.kind === "POST_CONDITION");
+  assert.deepEqual(marked.map((row) => row.index), kinds.map((row) => row.index));
+});
+
+test("UT-58 only the changed rows are flashed after run_changed", () => {
+  const { table, snapshot } = prepared();
+  assert.ok(screenOf(table, snapshot.location).rows.every((row) => !row.isFlashed));
+  const changed = contract<RunChanged>("run_changed", parseRunChanged);
+  table.applyChanged(changed);
+  const flashed = screenOf(table, snapshot.location).rows.filter((row) => row.isFlashed);
+  assert.deepEqual(flashed.map((row) => row.index), changed.rows.map((row) => row.index));
+  assert.equal(flashed.length, 2);
+});
+
+test("UT-58 a run_changed with every row replaces the rows and clears the old error", () => {
+  const { table, snapshot } = prepared();
+  const error = { code: "CORRUPTED_RECORD" as const, offset: 9 };
+  table.applyFailed({ location: snapshot.location, error });
+  assert.notEqual(table.runOf(snapshot.location)?.error, null);
+  const rows = snapshot.rows.map((row) => ({ ...row, status: "NOT_RUN" as const }));
+  table.applyChanged({ location: snapshot.location, rows, summary: snapshot.summary });
+  const run = table.runOf(snapshot.location);
+  assert.equal(run?.error, null);
+  assert.ok(run?.rows.every((row) => row.status === "NOT_RUN"));
+  assert.ok(screenOf(table, snapshot.location).rows.every((row) => row.suites !== undefined));
+});

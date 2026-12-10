@@ -19,7 +19,7 @@ fn commit(
 ) -> Result<(), ErrorCode> {
     let mut directories = state.directories.clone();
     change(&mut directories);
-    store.save(&settings_of(&directories))?;
+    store.save(&settings_of(&directories, &state.columns))?;
     state.directories = directories;
     Ok(())
 }

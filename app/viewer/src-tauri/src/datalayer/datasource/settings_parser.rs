@@ -1,14 +1,18 @@
 use crate::domain::entity::error_code::ErrorCode;
 use crate::domain::entity::file_entry::Location;
 use crate::domain::entity::settings::{
-    DirectorySetting, MAX_DIRECTORIES, SETTINGS_VERSION, Settings,
+    ColumnSetting, DirectorySetting, MAX_DIRECTORIES, SETTINGS_VERSION, Settings, default_columns,
+    is_column_order,
 };
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 #[derive(Serialize, Deserialize)]
 struct SettingsFile {
     version: u32,
     directories: Vec<DirectoryFile>,
+    #[serde(default)]
+    columns: Value,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -36,7 +40,14 @@ pub fn parse_settings(bytes: &[u8]) -> Result<Settings, ErrorCode> {
         display_name: directory.display_name,
         is_expanded: directory.is_expanded,
     });
-    Ok(Settings { directories: directories.collect() })
+    Ok(Settings { directories: directories.collect(), columns: parse_columns(file.columns) })
+}
+
+fn parse_columns(value: Value) -> Vec<ColumnSetting> {
+    match serde_json::from_value::<Vec<ColumnSetting>>(value) {
+        Ok(columns) if is_column_order(&columns) => columns,
+        _ => default_columns(),
+    }
 }
 
 pub fn encode_settings(settings: &Settings) -> Vec<u8> {
@@ -45,6 +56,8 @@ pub fn encode_settings(settings: &Settings) -> Vec<u8> {
         display_name: directory.display_name.clone(),
         is_expanded: directory.is_expanded,
     });
-    let file = SettingsFile { version: SETTINGS_VERSION, directories: directories.collect() };
+    let columns = serde_json::to_value(&settings.columns).unwrap_or_default();
+    let file =
+        SettingsFile { version: SETTINGS_VERSION, directories: directories.collect(), columns };
     serde_json::to_vec_pretty(&file).unwrap_or_default()
 }

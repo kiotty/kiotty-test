@@ -4,7 +4,8 @@ use super::ipc_values::Tree;
 use crate::datalayer::repository::memory_settings_store::MemorySettingsStore;
 use crate::datalayer::repository::mock_file_source::MockFileSource;
 use crate::domain::entity::file_entry::Location;
-use crate::domain::entity::settings::{DirectorySetting, Settings};
+use crate::domain::entity::settings::{DirectorySetting, Settings, SettingsKind};
+use crate::domain::repository::settings_store::SettingsStore;
 use std::sync::{Arc, Mutex};
 
 #[derive(Default)]
@@ -25,7 +26,9 @@ impl EventSink for RecordingSink {
 }
 
 pub fn start_context(files: &MockFileSource, store: &MemorySettingsStore) -> ViewerContext {
-    ViewerContext::start(Arc::new(files.clone()), Arc::new(store.clone()), Box::new(|_| {}))
+    let store: (Arc<dyn SettingsStore>, SettingsKind) =
+        (Arc::new(store.clone()), SettingsKind::BesideApp);
+    ViewerContext::start(Arc::new(files.clone()), store, Box::new(|_| {}))
 }
 
 pub fn store_with(directories: &[(&str, bool)]) -> MemorySettingsStore {
@@ -34,7 +37,7 @@ pub fn store_with(directories: &[(&str, bool)]) -> MemorySettingsStore {
         display_name: name.to_string(),
         is_expanded: *is_expanded,
     });
-    MemorySettingsStore::with(Settings { directories: settings.collect() })
+    MemorySettingsStore::with(Settings::with_directories(settings.collect()))
 }
 
 pub fn file_names(tree: &Tree, index: usize) -> Vec<&str> {

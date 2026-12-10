@@ -1,3 +1,4 @@
+pub mod column_handler;
 pub mod commands;
 pub mod context;
 pub mod directory_handler;

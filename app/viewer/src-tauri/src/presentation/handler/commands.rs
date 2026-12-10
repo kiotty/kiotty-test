@@ -1,10 +1,10 @@
 use super::context::ViewerContext;
 use super::events::TauriSink;
-use super::ipc_values::{AddValue, RunSnapshot, Tree};
-use super::{directory_handler, file_handler};
+use super::ipc_values::{AddValue, ColumnsValue, RunSnapshot, Tree};
+use super::{column_handler, directory_handler, file_handler};
 use crate::domain::entity::error_code::ErrorCode;
 use crate::domain::entity::file_entry::Location;
-use crate::domain::entity::settings::Expansion;
+use crate::domain::entity::settings::{ColumnSetting, Expansion};
 use crate::infra::picker::pick_directory;
 use tauri::{AppHandle, State};
 
@@ -13,6 +13,19 @@ type Context<'a> = State<'a, ViewerContext>;
 #[tauri::command]
 pub async fn load_tree(context: Context<'_>) -> Result<Tree, ErrorCode> {
     Ok(directory_handler::load_tree(&context))
+}
+
+#[tauri::command]
+pub async fn load_columns(context: Context<'_>) -> Result<ColumnsValue, ErrorCode> {
+    Ok(column_handler::load_columns(&context))
+}
+
+#[tauri::command]
+pub async fn set_columns(
+    context: Context<'_>,
+    columns: Vec<ColumnSetting>,
+) -> Result<(), ErrorCode> {
+    column_handler::set_columns(&context, columns)
 }
 
 #[tauri::command]

@@ -41,6 +41,7 @@ fn summarize_entries(
     directory: &DirectoryState,
     mut entries: Vec<FileEntry>,
 ) -> Listing {
+    entries.retain(|entry| has_test_extension(&entry.name));
     entries.sort_by(|left, right| left.name.cmp(&right.name));
     let mut listing = Listing::default();
     for entry in entries {
@@ -50,6 +51,13 @@ fn summarize_entries(
         }
     }
     listing
+}
+
+const TEST_EXTENSION: &str = ".ktf";
+
+fn has_test_extension(name: &str) -> bool {
+    let cut = name.len().saturating_sub(TEST_EXTENSION.len());
+    name.get(cut..).is_some_and(|tail| tail.eq_ignore_ascii_case(TEST_EXTENSION))
 }
 
 fn reuse(directory: &DirectoryState, entry: &FileEntry) -> Option<Summary> {

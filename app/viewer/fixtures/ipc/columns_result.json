@@ -1,0 +1,25 @@
+{
+  "columns": [
+    {
+      "column": "SUMMARY",
+      "folding": "SHOWN"
+    },
+    {
+      "column": "SUITES",
+      "folding": "SHOWN"
+    },
+    {
+      "column": "PRE_CONDITIONS",
+      "folding": "SHOWN"
+    },
+    {
+      "column": "STEPS",
+      "folding": "SHOWN"
+    },
+    {
+      "column": "CRITERIA",
+      "folding": "SHOWN"
+    }
+  ],
+  "place": "BESIDE_APP"
+}
