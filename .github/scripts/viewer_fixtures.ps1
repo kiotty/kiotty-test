@@ -19,3 +19,4 @@ foreach ($name in $expected.Keys) {
     if ($LASTEXITCODE -ne $expected[$name]) { throw "fixture $name ended with $LASTEXITCODE" }
 }
 "KIOTTY_VIEWER_FIXTURES=$directory" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+exit 0

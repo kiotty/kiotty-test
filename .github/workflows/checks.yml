@@ -127,6 +127,8 @@ jobs:
           arch: x86_64
           target: default
           disable-animations: true
+          disk-size: 2048M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
           script: bash .github/scripts/android_unit_checks.sh build/android-x86_64 x86_64
       - name: Build the host JNI libraries
         run: |
