@@ -35,7 +35,7 @@ checkpoint	O	27	26	3	done	1796882870	뷰어 화면 피드백 외부 인터페이
 checkpoint	O	28	27	4	done	1796883005	뷰어 화면 피드백 설계 (CR-011)
 checkpoint	O	29	28	5	done	1796883481	뷰어 화면 피드백 유닛 테스트 (CR-011)
 checkpoint	O	30	29	6	done	1796883619	뷰어 화면 피드백 개발 계획 (CR-011)
-checkpoint	O	31	30	7	running	1796883645	뷰어 화면 피드백 구현 (CR-011)
+checkpoint	O	31	30	7	done	1796883645	뷰어 화면 피드백 구현 (CR-011)
 TABLE	item	O/X	key	id
 item	O	00215c83	UI-501
 item	O	004df3a7	DSN-15
@@ -385,6 +385,7 @@ item	O	cc31c276	UTR-016
 item	O	cc832e00	RULE-053
 item	O	cca06942	UT-26
 item	O	cce7635b	UI-104
+item	O	cdf2b9ff	UTR-039
 item	O	ce070641	REQ-026
 item	O	cf0420fd	RULE-068
 item	O	d2f90095	PRULE-004
@@ -866,6 +867,7 @@ item_version	O	cc31c276	8	unit_test_result	-	UT-29 결과		4a48ad612a3ddeac
 item_version	O	cc832e00	2	rule	0c065b14	5.1 에러는 Result<Value, Code> 리턴값으로만 전달한다.	5.1 에러는 Result<Value, Code> 리턴값으로만 전달한다. 예외, errno, 전역 상태는 쓰지 않는다.	a0ebd6b3cdbccc7f
 item_version	O	cca06942	6	unit_test_plan	-	선행 조건 순환은 실행 전 오류다		966ad81c3f19f932
 item_version	O	cce7635b	4	external_interface	ec65f5ec	KT_CRITERIA 범위 4종과 NEAR, STRICTLY_NEAR		c0749dcf285215da
+item_version	O	cdf2b9ff	31	unit_test_result	-	UT-50 SAF 기기 확인 (CR-011)		9ba974d5ad139f88
 item_version	O	ce070641	3	requirement	-	테스트 파일을 열면 탭이 생기고, 활성 탭의 파일만 감시된다.		8804d66bb4dda7ce
 item_version	X	ce070641	10	requirement	-	테스트 파일을 열면 탭이 생기고, 활성 탭의 파일만 감시된다.		8804d66bb4dda7ce
 item_version	O	cf0420fd	2	rule	-	7. 디렉토리 구조와 의존 방향		159fdaf523e29272
@@ -1132,6 +1134,7 @@ tag	O	48dbf869	구현 상태	8	변경 필요
 tag	O	48dbf869	구현 상태	14	구현 완료
 tag	O	492f09f5	설계 종류	21	동작 흐름
 tag	O	492f09f5	구현 상태	21	미구현
+tag	O	492f09f5	구현 상태	31	구현 완료
 tag	O	494bdacf	인터페이스 종류	4	C 함수
 tag	O	4957e9ab	요구사항 종류	3	기능 요구사항
 tag	O	4a934253	인터페이스 종류	4	C 함수
@@ -1189,6 +1192,7 @@ tag	O	5ecc26ba	구현 상태	21	미구현
 tag	O	5ecc26ba	구현 상태	31	구현 완료
 tag	O	5f89838c	설계 종류	21	모듈,디렉토리
 tag	O	5f89838c	구현 상태	21	미구현
+tag	O	5f89838c	구현 상태	31	구현 완료
 tag	O	601993b7	요구사항 종류	3	기능 요구사항
 tag	O	602dbff4	인터페이스 종류	20	GUI 뷰
 tag	O	607eb599	결과	8	PASS
@@ -1196,6 +1200,7 @@ tag	O	61353ed7	수칙 종류	2	아키텍처
 tag	O	620aa980	결과	8	PASS
 tag	O	637a062d	설계 종류	21	동작 흐름
 tag	O	637a062d	구현 상태	21	미구현
+tag	O	637a062d	구현 상태	31	구현 완료
 tag	O	648e5679	결과	8	PASS
 tag	O	652a9289	설계 종류	5	모듈
 tag	O	652a9289	구현 상태	5	미구현
@@ -1290,6 +1295,7 @@ tag	O	8da41061	구현 상태	22	미구현
 tag	O	8da41061	구현 상태	31	구현 완료
 tag	O	8deaabe5	설계 종류	21	동작 흐름
 tag	O	8deaabe5	구현 상태	21	미구현
+tag	O	8deaabe5	구현 상태	31	구현 완료
 tag	O	8fac6baf	수칙 종류	2	코딩 제약
 tag	O	903f3c53	요구사항 종류	3	기능 요구사항
 tag	O	907113be	결과	16	PASS
@@ -1397,6 +1403,7 @@ tag	O	be9314ad	구현 상태	5	미구현
 tag	O	be9314ad	구현 상태	8	변경 필요
 tag	O	be9314ad	구현 상태	14	구현 완료
 tag	O	bea7c613	구현 상태	22	미구현
+tag	O	bea7c613	구현 상태	31	구현 완료
 tag	O	c10ee739	수칙 종류	2	코딩 제약
 tag	O	c1441cd9	요구사항 종류	3	기능 요구사항
 tag	O	c1e378ae	설계 종류	12	동작 흐름
@@ -1419,6 +1426,7 @@ tag	O	ca09df60	수칙 종류	2	컨벤션
 tag	O	ca3070ef	출처	24	사용자 피드백
 tag	O	ca3070ef	상태	24	열림
 tag	O	ca3070ef	상태	28	반영 중
+tag	O	ca3070ef	상태	31	완료
 tag	O	ca3070ef	진입 단계	24	Step 2
 tag	O	ca4bc042	요구사항 종류	3	기능 요구사항
 tag	O	cbb1ce3f	인터페이스 종류	20	GUI 뷰
@@ -1434,6 +1442,7 @@ tag	O	cc832e00	수칙 종류	2	아키텍처
 tag	O	cca06942	구현 상태	6	미구현
 tag	O	cca06942	구현 상태	8	구현 완료
 tag	O	cce7635b	인터페이스 종류	4	C 함수
+tag	O	cdf2b9ff	결과	31	PASS
 tag	O	ce070641	요구사항 종류	3	기능 요구사항
 tag	O	cf0420fd	수칙 종류	2	아키텍처
 tag	O	d2f90095	수칙 종류	3	코딩 제약
@@ -2641,6 +2650,7 @@ relation	O	cca06942	unit_test_plan	검증 설계 사항	c1e378ae	13
 relation	O	cce7635b	external_interface	관련 요구사항	0c34f883	4
 relation	O	cce7635b	external_interface	관련 요구사항	0e822a49	4
 relation	O	cce7635b	external_interface	관련 요구사항	2a8b8df0	4
+relation	O	cdf2b9ff	unit_test_result	대상 유닛 테스트	bea7c613	31
 relation	O	ce070641	requirement	관련 요구사항	601993b7	3
 relation	X	ce070641	requirement	관련 요구사항	601993b7	10
 relation	O	ce070641	requirement	관련 요구사항	c1441cd9	3
@@ -3149,6 +3159,7 @@ body	O	cc31c276	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass
 body	O	cc832e00	- `Code` 는 `include/` 의 공개 에러 enum 이다. 값 0 이 성공이다.\n- 예외, `errno`, 전역 상태는 쓰지 않는다.\n\n```cpp\ntemplate<typename Value, typename Code>\nstruct Result\n{\n    Code  code;   // 0 이면 성공\n    Value value;  // default constructible\n\n    explicit operator bool() const { return code == Code{}; }\n\n    static Result success(Value content) { return Result{Code{}, std::move(content)}; }\n    static Result failure(Code error_code) { return Result{error_code, Value{}}; }\n};\n// Result<Value&, Code> 특수화는 내부적으로 포인터를 보관한다.\n```\n
 body	O	cca06942	## 대상\n순환 검사\n\n## 전제 조건\nA가 B를, B가 A를 선행 조건으로 쓴다. 관계없는 TEST C도 있다.\n\n## 행동\n`runTests`를 부른다.\n\n## 기대 결과\n`CYCLIC_PRECONDITION`이고 C를 포함해 어떤 TEST도 실행되지 않는다.\n
 body	O	cce7635b	## 시그니처\n```cpp\nKT_CRITERIA_IN_OPEN_RANGE(n…, "설명", value, low, high);         // low <  value <  high\nKT_CRITERIA_IN_CLOSED_RANGE(n…, "설명", value, low, high);       // low <= value <= high\nKT_CRITERIA_IN_HALF_OPEN_RANGE(n…, "설명", value, low, high);    // low <= value <  high\nKT_CRITERIA_IN_HALF_CLOSED_RANGE(n…, "설명", value, low, high);  // low <  value <= high\nKT_CRITERIA_NEAR(n…, "설명", actual, expected, delta);           // |actual - expected| <= delta\nKT_CRITERIA_STRICTLY_NEAR(n…, "설명", actual, expected, delta);  // |actual - expected| <  delta\n```\n\n## 사전조건\nUI-103과 같다. `low`와 `high`는 같은 타입이다.\n\n## 사후조건\nUI-103과 같다. 실패하면 범위는 actual, expected(low), expected2(high)를, 근접은 actual, expected, delta를 기록한다.\n\n## 에러 코드\nUI-103과 같다.\n\n## 소유권\nUI-103과 같다.\n
+body	O	cdf2b9ff	## 실행 명령\n- `build.ps1 -Toolchain viewer-android` 로 만든 APK (커밋 21e477f) 를 SM-X710 에 설치.\n- 사용자가 기기에서 직접 확인 (2026-12-10): `+ 디렉토리 열기` 로 문서 트리 선택, 목록 읽기, 파일 열기, 지우기, 목록에서 빼기.\n\n## 실패 내용\n없음. 사용자 확인 결과 "SAF 잘 돌아가 OK".\n
 body	O	ce070641	## 진술\n테스트 파일을 열면 탭이 생기고, 활성 탭의 파일만 감시된다.\n\n## 근거 시나리오\n사용자가 여러 테스트 파일을 탭으로 열어 두고 하나씩 본다.\n\n## 인수 조건\n- 전제 조건: 탭 두 개가 열려 있고 A 탭이 활성이다.\n  행동: B 탭의 파일에 레코드가 덧붙는다.\n  기대 결과: B 파일은 읽히지 않는다.\n- 전제 조건: 같은 상태다.\n  행동: B 탭을 활성으로 바꾼다.\n  기대 결과: B 파일의 최신 내용이 보인다.\n
 body	O	cf0420fd	## 수칙\n7. 디렉토리 구조와 의존 방향\n
 body	O	d2f90095	## 수칙\n- 라이브러리 자신의 에러는 `Result<Value, Code>` 리턴값으로만 전달한다. `Code`는 헤더의 공개 에러 enum이고 0이 성공이다. 예외, `errno`, 전역 에러 상태는 쓰지 않는다.\n- `__cpp_exceptions`가 켜진 빌드에서만 TEST 본문 호출을 `try`로 감싸, 예외를 현재 STEP과 TEST의 실패로 기록한다.\n- `-fno-exceptions` 빌드에서는 `try`가 없다.\n\n## 범위\n실행기가 TEST 본문을 부르는 곳.\n\n## 공통 수칙과 다른 이유\n사용자 코드가 던진 예외로 테스트 프로그램이 죽으면 그때까지의 결과와 나머지 테스트를 잃는다.\n\n## 대체하는 공통 수칙\nRULE-053\n
