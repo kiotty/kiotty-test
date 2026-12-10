@@ -16,7 +16,9 @@ checks=$(ctest --test-dir "$build_directory" -N | sed -n 's/.*Test *#[0-9]*: *\(
 failed=()
 for check in $checks; do
   adb push "$build_directory/tests/unit/$check" "$target/" > /dev/null
-  if ! adb shell "cd $target && chmod 755 $check && LD_LIBRARY_PATH=. ./$check; echo exit=\$?" | tee /dev/stderr | grep -q '^exit=0'; then
+  output=$(adb shell "cd $target && chmod 755 $check && LD_LIBRARY_PATH=. ./$check; echo exit=\$?" | tr -d '')
+  echo "$output"
+  if ! grep -q '^exit=0$' <<< "$output"; then
     failed+=("$check")
   fi
 done
