@@ -1,0 +1,98 @@
+name: viewer
+
+# Builds the GUI viewer (app/viewer): tests and NSIS installer on Windows (DSN-65), debug APK for
+# arm64-v8a and armeabi-v7a (DSN-66). The product version is the x.y.z line of README.md (PRULE-006).
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    name: windows
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/viewer/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/viewer/src-tauri
+      - uses: msys2/setup-msys2@v2
+        id: msys2
+        with:
+          msystem: MINGW64
+          install: mingw-w64-x86_64-gcc
+      - name: Version
+        run: ./.github/scripts/viewer_version.ps1
+      - name: Frontend tests
+        working-directory: app/viewer
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+      - name: Fixture test files
+        run: >
+          ./.github/scripts/viewer_fixtures.ps1
+          -MingwBin "${{ steps.msys2.outputs.msys2-location }}\mingw64\bin"
+      - name: Backend tests
+        working-directory: app/viewer/src-tauri
+        run: cargo test
+      - name: Build
+        working-directory: app/viewer
+        run: npx tauri build --ci --config ../../build/viewer/version.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kiotty-test-viewer-windows
+          path: |
+            app/viewer/src-tauri/target/release/kiotty-test-viewer.exe
+            app/viewer/src-tauri/target/release/bundle/nsis/*.exe
+
+  android:
+    name: android
+    runs-on: ubuntu-latest
+    env:
+      NDK_VERSION: 28.2.13676358
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/viewer/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/viewer/src-tauri
+      - name: Install NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" > /dev/null
+          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+      - name: Version
+        shell: pwsh
+        run: ./.github/scripts/viewer_version.ps1
+      - name: Build
+        working-directory: app/viewer
+        run: |
+          npm ci --no-audit --no-fund
+          npx tauri android build --apk --target aarch64 --target armv7 --debug --ci \
+            --config ../../build/viewer/version.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kiotty-test-viewer-android
+          path: app/viewer/src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk
