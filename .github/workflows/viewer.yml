@@ -96,3 +96,44 @@ jobs:
         with:
           name: kiotty-test-viewer-android
           path: app/viewer/src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk
+
+  release:
+    # On a v* tag, publishes the installer, the portable exe and the APK as GitHub release assets.
+    name: release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the tag against README.md
+        run: |
+          version=$(grep -m1 -E '^[0-9]+\.[0-9]+\.[0-9]+$' README.md)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "tag $GITHUB_REF_NAME does not match README.md version $version" >&2
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Collect assets
+        run: |
+          mkdir dist
+          cp artifacts/kiotty-test-viewer-windows/bundle/nsis/*.exe \
+            "dist/kiotty-test-viewer-$VERSION-windows-x64-setup.exe"
+          cp artifacts/kiotty-test-viewer-windows/kiotty-test-viewer.exe \
+            "dist/kiotty-test-viewer-$VERSION-windows-x64-portable.exe"
+          cp artifacts/kiotty-test-viewer-android/app-universal-debug.apk \
+            "dist/kiotty-test-viewer-$VERSION-android-debug.apk"
+          ls -l dist
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --title "kiotty-test $VERSION" --generate-notes
+          fi
