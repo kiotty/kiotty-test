@@ -4,9 +4,9 @@ C++17 single header 테스트 라이브러리: `include/kiotty_test.hpp`.
 
 ## Version
 
-0.1.1
+0.1.2
 
-버전은 이 파일에만 적는다. 릴리스는 같은 이름의 git tag(`v0.1.1`)로 표시하고, export 스크립트는 그 tag 위에서만 헤더를 내준다.
+버전은 이 파일에만 적는다. 릴리스는 같은 이름의 git tag(`v0.1.2`)로 표시하고, export 스크립트는 그 tag 위에서만 헤더를 내준다.
 
 ## 특징
 
