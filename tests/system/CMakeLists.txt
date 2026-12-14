@@ -84,6 +84,14 @@ kiotty_add_system_case(ST-33-enum sample_app)
 kiotty_add_system_case(ST-34-hex sample_app)
 kiotty_add_system_case(ST-35-folders sample_app)
 kiotty_add_system_case(ST-35-blocked sample_app)
+# kt::run reads argv as UTF-8, so a Korean argument only arrives intact when the Windows
+# ANSI code page is UTF-8 (65001). GitHub runners use 1252, where the case cannot pass.
 if(WIN32)
-    kiotty_add_system_case(ST-35-korean sample_app)
+    execute_process(COMMAND reg query "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Nls\\CodePage" /v ACP
+        OUTPUT_VARIABLE KIOTTY_ACP ERROR_QUIET)
+    if(KIOTTY_ACP MATCHES "65001")
+        kiotty_add_system_case(ST-35-korean sample_app)
+    else()
+        message(STATUS "ST-35-korean skipped: the Windows ANSI code page is not UTF-8")
+    endif()
 endif()
