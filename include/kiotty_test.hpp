@@ -8,7 +8,8 @@
 //
 // Program
 //     int main(int argument_count, char** arguments) { return kt::run(argument_count, arguments); }
-//     Options: --list | --suite NAME | --filter PATTERN | --output PATH (event file for the viewer).
+//     Options: --list | --suite NAME | --filter PATTERN | --output PATH (event file for the viewer; missing
+//     directories are created) | --keep-values (the event file keeps the values of passed criteria too).
 //     Exit code 0: all passed, 1: some failed, 2: not run (bad option, unknown suite, more than 63 suites,
 //     cyclic pre condition, output file cannot be opened). The report on stdout is made for AI readers:
 //     the first line is "RESULT total= passed= failed=" and every failed test gets one short block.
@@ -34,6 +35,17 @@
 //       Write KT_CRITERIA_EQUAL(1, "...", size, 3u), not KT_CRITERIA_TRUE(1, "...", size == 3): only the first
 //       one can report the actual value when it fails.
 //     - Integers of different signedness compare by value. char pointers and char arrays compare by content.
+//
+// Values in the report
+//     - A failed criteria reports its values in full. Strings are kept in a value buffer of 1 MiB per run; if it
+//       fills up, values are cut and the report ends with a NOTE line (raise RunOptions::value_buffer_bytes).
+//     - Wrap an integer or enum value with kt::hex to report it in hexadecimal; the comparison does not change:
+//       KT_CRITERIA_EQUAL(1, "The status register has the ready bit.", kt::hex(status), 0x10u);
+//     - To report an enum value by name, define kt_enum_name in the namespace of the enum. It must return a string
+//       that lives until the program ends (a string literal), or nullptr for an unnamed value:
+//       const char* kt_enum_name(Color color) { return color == Color::RED ? "RED" : nullptr; }   -> RED(1)
+//     - Do not compare whole structs: a failed struct comparison reports only <sizeof=N>. Write one criteria per
+//       member instead, e.g. one for family_name and one for given_name.
 //
 // Environment, pre condition and post condition
 //     KT_TEST(UNIT_DB_01, "The database opens.", Database) { KT_SUCCESS(Database{...}); }
@@ -77,6 +89,12 @@
 #include <utility>
 #include <vector>
 
+#include <sys/stat.h>
+#include <sys/types.h>
+#if defined(_WIN32)
+#include <direct.h>
+#endif
+
 #if defined(KT_ENABLE_JNI)
 #include <jni.h>
 #endif
@@ -85,7 +103,6 @@ namespace kt {
 
 constexpr uint32_t MAX_NUMBER_DEPTH{4};
 constexpr uint32_t MAX_SUITE_COUNT{63};
-constexpr uint32_t MAX_VALUE_TEXT_LENGTH{64};
 constexpr uint32_t INVALID_INDEX{0xFFFFFFFFu};
 
 enum class ErrorCode : int32_t {
@@ -169,11 +186,49 @@ struct Number {
 };
 static_assert(sizeof(Number) == 20, "unexpected padding");
 
-struct ValueText {
-    char text[MAX_VALUE_TEXT_LENGTH];
-    uint32_t length;
+enum class ValueKind : uint8_t {
+    IS_EMPTY = 0,
+    IS_SIGNED = 1,
+    IS_UNSIGNED = 2,
+    IS_FLOATING = 3,
+    IS_BOOLEAN = 4,
+    IS_NULL_POINTER = 5,
+    IS_POINTER = 6,
+    IS_ENUM_SIGNED = 7,
+    IS_ENUM_UNSIGNED = 8,
+    IS_TEXT = 9,
+    IS_OPAQUE = 10,
 };
-static_assert(sizeof(ValueText) == 68, "unexpected padding");
+
+enum class NumberBase : uint8_t {
+    IS_DECIMAL = 0,
+    IS_HEXADECIMAL = 1,
+};
+
+// A recorded criteria value keeps the value and its output rule, not text. formatValue makes the text.
+// IS_TEXT points into the runner's value buffer; enum_name is the pointer returned by kt_enum_name.
+struct CriteriaValue {
+    StringView text;
+    const char* enum_name;
+    uint64_t bits;
+    uint32_t byte_size;
+    ValueKind kind;
+    NumberBase base;
+    bool is_truncated;
+};
+
+template <typename Value>
+struct Hex {
+    Value value;
+};
+
+// Records an integer or enum value in hexadecimal. The comparison uses the wrapped value unchanged.
+template <typename Value>
+constexpr Hex<Value> hex(Value value) {
+    static_assert((std::is_integral_v<Value> && !std::is_same_v<Value, bool>) || std::is_enum_v<Value>,
+                  "kt::hex takes an integer or an enum value");
+    return Hex<Value>{value};
+}
 
 struct SourceLocation {
     StringView file;
@@ -214,10 +269,10 @@ struct StepResult {
 };
 
 struct CriteriaResult {
-    ValueText actual;
-    ValueText expected;
-    ValueText expected2;
-    ValueText delta;
+    CriteriaValue actual;
+    CriteriaValue expected;
+    CriteriaValue expected2;
+    CriteriaValue delta;
     SourceLocation location;
     StringView description;
     Number number;
@@ -239,12 +294,17 @@ struct Results {
     Span<StepResult> steps;
     Span<CriteriaResult> criterias;
     Span<SuiteResult> suites;
+    bool is_value_buffer_full;
 };
+
+constexpr uint32_t DEFAULT_VALUE_BUFFER_BYTES{1024u * 1024u};
 
 struct RunOptions {
     StringView suite_name;
     StringView test_filter;
     StringView output_path;
+    bool keep_values;
+    uint32_t value_buffer_bytes;
 };
 
 struct RunSummary {
@@ -257,6 +317,7 @@ inline int run(int argument_count, char** arguments);
 inline Result<RunSummary, ErrorCode> runTests(const RunOptions& options);
 inline Result<Results, ErrorCode> listTests(const RunOptions& options);
 inline Results viewResults();
+inline size_t formatValue(const CriteriaValue& value, char* buffer, size_t capacity);
 
 namespace file {
 
@@ -656,18 +717,17 @@ enum class FileMode : uint8_t {
 // Windows fopen interprets the path in the ANSI code page, so the UTF-8 path is converted to UTF-16 here without
 // including windows.h, whose macros would leak into every test file.
 #if defined(_WIN32)
-inline Result<std::FILE*, ErrorCode> openFile(StringView path, FileMode mode) {
-    const Result<std::FILE*, ErrorCode> failure{nullptr, ErrorCode::FILE_OPEN_FAILED};
+// A UTF-8 path of at most MAX_PATH_LENGTH bytes needs at most MAX_PATH_LENGTH UTF-16 units.
+inline bool convertToWidePath(StringView path, wchar_t (&wide_path)[MAX_PATH_LENGTH + 1]) {
     if (path.length == 0 || path.length > MAX_PATH_LENGTH) {
-        return failure;
+        return false;
     }
-    wchar_t wide_path[MAX_PATH_LENGTH + 1];
     size_t wide_length = 0;
     size_t offset = 0;
     while (offset < path.length) {
         const DecodedCodePoint decoded = decodeUtf8(path, offset);
         if (decoded.length == 0 || decoded.code_point == 0) {
-            return failure;
+            return false;
         }
         offset += decoded.length;
         if (decoded.code_point >= 0x10000u) {
@@ -679,6 +739,49 @@ inline Result<std::FILE*, ErrorCode> openFile(StringView path, FileMode mode) {
         }
     }
     wide_path[wide_length] = L'\0';
+    return true;
+}
+
+inline bool isSeparator(char character) {
+    return character == '/' || character == '\\';
+}
+
+inline bool isDirectory(StringView path) {
+    wchar_t wide_path[MAX_PATH_LENGTH + 1];
+    struct _stat64 information {};
+    return convertToWidePath(path, wide_path) && _wstat64(wide_path, &information) == 0 && (information.st_mode & _S_IFMT) == _S_IFDIR;
+}
+
+inline bool makeDirectory(StringView path) {
+    wchar_t wide_path[MAX_PATH_LENGTH + 1];
+    return convertToWidePath(path, wide_path) && _wmkdir(wide_path) == 0;
+}
+
+// Skips a drive letter (C:) or the server and share of a UNC path (\\server\share), which cannot be created.
+inline size_t findCreatableStart(StringView path) {
+    if (path.length >= 2 && path.pointer[1] == ':') {
+        return 2;
+    }
+    if (path.length >= 2 && isSeparator(path.pointer[0]) && isSeparator(path.pointer[1])) {
+        size_t offset = 2;
+        uint32_t separator_count = 0;
+        while (offset < path.length && separator_count < 2) {
+            if (isSeparator(path.pointer[offset])) {
+                ++separator_count;
+            }
+            ++offset;
+        }
+        return offset;
+    }
+    return 0;
+}
+
+inline Result<std::FILE*, ErrorCode> openFile(StringView path, FileMode mode) {
+    const Result<std::FILE*, ErrorCode> failure{nullptr, ErrorCode::FILE_OPEN_FAILED};
+    wchar_t wide_path[MAX_PATH_LENGTH + 1];
+    if (!convertToWidePath(path, wide_path)) {
+        return failure;
+    }
     const wchar_t* wide_mode = mode == FileMode::WRITE ? L"wb" : L"rb";
     std::FILE* handle = nullptr;
 #if defined(_MSC_VER)
@@ -713,7 +816,71 @@ inline Result<std::FILE*, ErrorCode> openFile(StringView path, FileMode mode) {
     }
     return Result<std::FILE*, ErrorCode>{handle, ErrorCode::SUCCESS};
 }
+
+inline bool isSeparator(char character) {
+    return character == '/';
+}
+
+inline bool copyNarrowPath(StringView path, char (&narrow_path)[MAX_PATH_LENGTH + 1]) {
+    if (path.length == 0 || path.length > MAX_PATH_LENGTH) {
+        return false;
+    }
+    for (size_t index = 0; index < path.length; ++index) {
+        if (path.pointer[index] == '\0') {
+            return false;
+        }
+        narrow_path[index] = path.pointer[index];
+    }
+    narrow_path[path.length] = '\0';
+    return true;
+}
+
+inline bool isDirectory(StringView path) {
+    char narrow_path[MAX_PATH_LENGTH + 1];
+    struct stat information {};
+    return copyNarrowPath(path, narrow_path) && ::stat(narrow_path, &information) == 0 && S_ISDIR(information.st_mode);
+}
+
+inline bool makeDirectory(StringView path) {
+    char narrow_path[MAX_PATH_LENGTH + 1];
+    return copyNarrowPath(path, narrow_path) && ::mkdir(narrow_path, 0777) == 0;
+}
+
+inline size_t findCreatableStart(StringView) {
+    return 0;
+}
 #endif
+
+// Creates every missing directory before the last separator of path. An existing directory is kept; a file with
+// the same name as a directory, or a directory that cannot be made, fails.
+inline ErrorCode createDirectories(StringView path) {
+    if (path.length == 0 || path.length > MAX_PATH_LENGTH || !isValidUtf8(path)) {
+        return ErrorCode::FILE_OPEN_FAILED;
+    }
+    size_t last_separator = path.length;
+    for (size_t index = 0; index < path.length; ++index) {
+        if (isSeparator(path.pointer[index])) {
+            last_separator = index;
+        }
+    }
+    if (last_separator == path.length) {
+        return ErrorCode::SUCCESS;
+    }
+    const size_t start = findCreatableStart(path);
+    for (size_t index = start; index <= last_separator; ++index) {
+        if (!isSeparator(path.pointer[index]) || index == 0 || isSeparator(path.pointer[index - 1]) || index <= start) {
+            continue;
+        }
+        const StringView prefix{path.pointer, index};
+        if (isDirectory(prefix)) {
+            continue;
+        }
+        if (!makeDirectory(prefix) && !isDirectory(prefix)) {
+            return ErrorCode::FILE_OPEN_FAILED;
+        }
+    }
+    return ErrorCode::SUCCESS;
+}
 
 inline ErrorCode writeFile(std::FILE* handle, const void* data, size_t length) {
     if (handle == nullptr) {
@@ -775,6 +942,10 @@ struct Runner {
     ErrorCode write_code;
     std::vector<char> suite_name_buffer;
     std::vector<char> message_buffer;
+    std::vector<char> value_buffer;
+    size_t value_buffer_used;
+    bool is_value_buffer_full;
+    bool keep_values;
 };
 
 inline Runner& accessRunner() {
@@ -968,7 +1139,7 @@ inline void sortSuites(Runner& runner) {
     });
 }
 
-inline void createTables(Runner& runner) {
+inline void createTables(Runner& runner, const RunOptions& options) {
     const size_t test_count = runner.test_definitions.size();
     runner.tests.assign(test_count, TestResult{});
     runner.pre_conditions.assign(runner.pre_condition_definitions.size(), PreConditionResult{});
@@ -989,6 +1160,10 @@ inline void createTables(Runner& runner) {
     runner.failure_reasons.assign(test_count, 0);
     runner.record_length = 0;
     runner.write_code = ErrorCode::SUCCESS;
+    runner.value_buffer.assign(options.value_buffer_bytes == 0 ? DEFAULT_VALUE_BUFFER_BYTES : options.value_buffer_bytes, char{0});
+    runner.value_buffer_used = 0;
+    runner.is_value_buffer_full = false;
+    runner.keep_values = options.keep_values;
 }
 
 inline SourceLocation locate(const Definition& definition) {
@@ -1243,13 +1418,111 @@ inline ErrorCode prepareTests(Runner& runner, const RunOptions& options) {
     sortItems(runner, runner.step_definitions);
     sortItems(runner, runner.criteria_definitions);
     sortSuites(runner);
-    createTables(runner);
+    createTables(runner, options);
     linkDefinitions(runner);
     const ErrorCode suite_code = assignSuites(runner);
     if (suite_code != ErrorCode::SUCCESS) {
         return suite_code;
     }
     return selectTests(runner, options);
+}
+
+// Longest text of a value that is not a string: "<sizeof=18446744073709551615>" (29), "-1.7976931348623157e+308"
+// (24), "-9223372036854775808" (20), "0xffffffffffffffff" (18), plus the terminating NUL.
+constexpr size_t MAX_NUMBER_TEXT_LENGTH{32};
+static_assert(sizeof("<sizeof=18446744073709551615>") <= MAX_NUMBER_TEXT_LENGTH, "number text does not fit");
+static_assert(sizeof("-1.7976931348623157e+308") <= MAX_NUMBER_TEXT_LENGTH, "number text does not fit");
+static_assert(sizeof("-9223372036854775808") <= MAX_NUMBER_TEXT_LENGTH, "number text does not fit");
+static_assert(sizeof("0xffffffffffffffff") <= MAX_NUMBER_TEXT_LENGTH, "number text does not fit");
+
+inline uint64_t maskToSize(uint64_t bits, uint32_t byte_size) {
+    if (byte_size == 0 || byte_size >= sizeof(uint64_t)) {
+        return bits;
+    }
+    return bits & ((uint64_t{1} << (byte_size * 8u)) - 1u);
+}
+
+inline size_t clampFormatted(int length) {
+    if (length < 0) {
+        return 0;
+    }
+    const auto size = static_cast<size_t>(length);
+    return size < MAX_NUMBER_TEXT_LENGTH ? size : MAX_NUMBER_TEXT_LENGTH - 1;
+}
+
+// Writes the integer part of a value (integer, enum, pointer) with constant formats only (RULE-017).
+inline size_t formatInteger(const CriteriaValue& value, char (&buffer)[MAX_NUMBER_TEXT_LENGTH]) {
+    const bool is_signed = value.kind == ValueKind::IS_SIGNED || value.kind == ValueKind::IS_ENUM_SIGNED;
+    if (value.base == NumberBase::IS_HEXADECIMAL || value.kind == ValueKind::IS_POINTER) {
+        const auto bits = static_cast<unsigned long long>(maskToSize(value.bits, value.byte_size));
+        return clampFormatted(std::snprintf(buffer, sizeof(buffer), "0x%llx", bits));
+    }
+    if (is_signed) {
+        int64_t signed_value = 0;
+        std::memcpy(&signed_value, &value.bits, sizeof(signed_value));
+        return clampFormatted(std::snprintf(buffer, sizeof(buffer), "%lld", static_cast<long long>(signed_value)));
+    }
+    return clampFormatted(std::snprintf(buffer, sizeof(buffer), "%llu", static_cast<unsigned long long>(value.bits)));
+}
+
+// Hands the text of a value to sink(const char*, size_t) in pieces. A string comes straight from value.text, so a
+// value that still points at the user's string is written without a copy.
+template <typename Sink>
+void forEachValuePiece(const CriteriaValue& value, Sink&& sink) {
+    char buffer[MAX_NUMBER_TEXT_LENGTH];
+    switch (value.kind) {
+    case ValueKind::IS_EMPTY:
+        return;
+    case ValueKind::IS_BOOLEAN:
+        if (value.bits != 0) {
+            sink("true", 4);
+        } else {
+            sink("false", 5);
+        }
+        return;
+    case ValueKind::IS_NULL_POINTER:
+        sink("nullptr", 7);
+        return;
+    case ValueKind::IS_FLOATING: {
+        double number = 0.0;
+        std::memcpy(&number, &value.bits, sizeof(number));
+        sink(buffer, clampFormatted(std::snprintf(buffer, sizeof(buffer), "%.17g", number)));
+        return;
+    }
+    case ValueKind::IS_SIGNED:
+    case ValueKind::IS_UNSIGNED:
+    case ValueKind::IS_POINTER:
+        sink(buffer, formatInteger(value, buffer));
+        return;
+    case ValueKind::IS_ENUM_SIGNED:
+    case ValueKind::IS_ENUM_UNSIGNED:
+        if (value.enum_name != nullptr) {
+            sink(value.enum_name, std::strlen(value.enum_name));
+            sink("(", 1);
+            sink(buffer, formatInteger(value, buffer));
+            sink(")", 1);
+        } else {
+            sink(buffer, formatInteger(value, buffer));
+        }
+        return;
+    case ValueKind::IS_TEXT:
+        sink("\"", 1);
+        sink(value.text.pointer, value.text.length);
+        if (value.is_truncated) {
+            sink("...", 3);
+        }
+        sink("\"", 1);
+        return;
+    case ValueKind::IS_OPAQUE:
+        sink(buffer, clampFormatted(std::snprintf(buffer, sizeof(buffer), "<sizeof=%llu>", static_cast<unsigned long long>(value.byte_size))));
+        return;
+    }
+}
+
+inline size_t measureValue(const CriteriaValue& value) {
+    size_t length = 0;
+    forEachValuePiece(value, [&length](const char*, size_t piece_length) { length += piece_length; });
+    return length;
 }
 
 inline size_t measureText(const char* text) {
@@ -1261,8 +1534,7 @@ inline size_t alignRecord(size_t length) {
 }
 
 inline size_t measureRecordCapacity(const Runner& runner) {
-    constexpr size_t VALUE_COUNT = 4;
-    size_t capacity = sizeof(file::RecordHeader) + sizeof(file::ChangeCriteriaStatusBody) + VALUE_COUNT * (sizeof(uint32_t) + MAX_VALUE_TEXT_LENGTH);
+    size_t capacity = sizeof(file::RecordHeader) + sizeof(file::ChangeCriteriaStatusBody);
     const auto keepLarger = [&capacity](size_t length) {
         capacity = length > capacity ? length : capacity;
     };
@@ -1408,18 +1680,54 @@ inline void writeStepStatus(Runner& runner, uint32_t step_index) {
     writeStatus(runner, file::RecordKind::CHANGE_STEP_STATUS, step_index, static_cast<uint8_t>(runner.steps[step_index].status));
 }
 
-inline void writeCriteriaStatus(Runner& runner, uint32_t criteria_index) {
-    if (runner.output_file == nullptr) {
+constexpr size_t CRITERIA_VALUE_COUNT{4};
+
+inline void writeRaw(Runner& runner, const void* data, size_t length) {
+    if (runner.write_code != ErrorCode::SUCCESS || length == 0) {
+        return;
+    }
+    if (runner.output_file == nullptr || std::fwrite(data, 1, length, runner.output_file) != length) {
+        runner.write_code = ErrorCode::FILE_WRITE_FAILED;
+    }
+}
+
+// Value texts have no length limit, so this record is written in pieces straight from the values (a string still
+// points at the user's text) and flushed once at the end. A reader waits on the length header until it is whole.
+inline void writeCriteriaStatus(Runner& runner, uint32_t criteria_index, const CriteriaValue* values) {
+    if (runner.output_file == nullptr || runner.write_code != ErrorCode::SUCCESS) {
         return;
     }
     const CriteriaResult& criteria = runner.criterias[criteria_index];
     const file::ChangeCriteriaStatusBody body{criteria_index, criteria.step_index, criteria.status, {}};
-    if (beginRecord(runner, file::RecordKind::CHANGE_CRITERIA_STATUS, &body, sizeof(body))) {
-        appendText(runner, StringView{criteria.actual.text, criteria.actual.length});
-        appendText(runner, StringView{criteria.expected.text, criteria.expected.length});
-        appendText(runner, StringView{criteria.expected2.text, criteria.expected2.length});
-        appendText(runner, StringView{criteria.delta.text, criteria.delta.length});
-        finishRecord(runner);
+    uint32_t lengths[CRITERIA_VALUE_COUNT]{};
+    size_t length = sizeof(file::RecordHeader) + sizeof(body);
+    for (size_t index = 0; index < CRITERIA_VALUE_COUNT; ++index) {
+        const size_t value_length = values == nullptr ? 0 : measureValue(values[index]);
+        if (value_length > UINT32_MAX - length) {
+            runner.write_code = ErrorCode::FILE_WRITE_FAILED;
+            return;
+        }
+        lengths[index] = static_cast<uint32_t>(value_length);
+        length += sizeof(uint32_t) + value_length;
+    }
+    const size_t aligned = alignRecord(length);
+    if (aligned > UINT32_MAX) {
+        runner.write_code = ErrorCode::FILE_WRITE_FAILED;
+        return;
+    }
+    const file::RecordHeader header{static_cast<uint32_t>(aligned), file::RecordKind::CHANGE_CRITERIA_STATUS, 0};
+    writeRaw(runner, &header, sizeof(header));
+    writeRaw(runner, &body, sizeof(body));
+    for (size_t index = 0; index < CRITERIA_VALUE_COUNT; ++index) {
+        writeRaw(runner, &lengths[index], sizeof(lengths[index]));
+        if (values != nullptr) {
+            forEachValuePiece(values[index], [&runner](const char* piece, size_t piece_length) { writeRaw(runner, piece, piece_length); });
+        }
+    }
+    constexpr uint8_t PADDING[file::RECORD_ALIGNMENT]{};
+    writeRaw(runner, PADDING, aligned - length);
+    if (runner.write_code == ErrorCode::SUCCESS && std::fflush(runner.output_file) != 0) {
+        runner.write_code = ErrorCode::FILE_WRITE_FAILED;
     }
 }
 
@@ -1477,17 +1785,57 @@ inline CriteriaResult* findCriteria(const RunContext& context, const Definition&
     return index == INVALID_INDEX ? nullptr : &runner.criterias[index];
 }
 
-inline bool finishCriteria(RunContext& context, CriteriaResult* criteria, bool is_passed) {
+// Copies a string value into the value buffer so that it outlives the user's string (DSN-27). When the buffer is
+// short, the copy ends at a UTF-8 character boundary and the run is marked as having a full value buffer.
+inline CriteriaValue keepValue(Runner& runner, const CriteriaValue& value) {
+    CriteriaValue kept = value;
+    if (value.kind != ValueKind::IS_TEXT) {
+        return kept;
+    }
+    const size_t room = runner.value_buffer.size() - runner.value_buffer_used;
+    size_t length = value.text.length;
+    if (length > room) {
+        length = room;
+        while (length > 0 && (static_cast<uint8_t>(value.text.pointer[length]) & 0xC0u) == 0x80u) {
+            --length;
+        }
+        kept.is_truncated = true;
+        runner.is_value_buffer_full = true;
+    }
+    char* destination = runner.value_buffer.data() + runner.value_buffer_used;
+    if (length > 0) {
+        std::memcpy(destination, value.text.pointer, length);
+    }
+    kept.text = StringView{destination, length};
+    runner.value_buffer_used += length;
+    return kept;
+}
+
+// values holds actual, expected, expected2 and delta. They are described only when they are recorded: always for a
+// failure, and for a pass only when keep_values is on.
+inline bool finishCriteria(RunContext& context, CriteriaResult* criteria, const CriteriaValue (&values)[CRITERIA_VALUE_COUNT],
+                           bool is_passed) {
     if (criteria != nullptr) {
+        Runner& runner = accessRunner();
         criteria->status = is_passed ? CriteriaStatus::SUCCESS : CriteriaStatus::FAIL;
         criteria->step_index = context.step_index;
-        Runner& runner = accessRunner();
-        writeCriteriaStatus(runner, static_cast<uint32_t>(criteria - runner.criterias.data()));
+        if (!is_passed) {
+            criteria->actual = keepValue(runner, values[0]);
+            criteria->expected = keepValue(runner, values[1]);
+            criteria->expected2 = keepValue(runner, values[2]);
+            criteria->delta = keepValue(runner, values[3]);
+        }
+        const bool has_values = !is_passed || runner.keep_values;
+        writeCriteriaStatus(runner, static_cast<uint32_t>(criteria - runner.criterias.data()), has_values ? values : nullptr);
     }
     if (!is_passed) {
         markFailure(context);
     }
     return is_passed;
+}
+
+inline bool isRecordingValues(bool is_passed) {
+    return !is_passed || accessRunner().keep_values;
 }
 
 inline bool isTestSucceeded(const Definition* definition) {
@@ -1595,42 +1943,6 @@ inline bool reportPreCondition(RunContext& context, const Definition& definition
     return is_satisfied;
 }
 
-inline void setValueText(ValueText& output, const char* text, size_t length, bool is_quoted) {
-    constexpr size_t CAPACITY = MAX_VALUE_TEXT_LENGTH - 1;
-    constexpr char ELLIPSIS[] = "...";
-    constexpr size_t ELLIPSIS_LENGTH = sizeof(ELLIPSIS) - 1;
-    const size_t quote_length = is_quoted ? 2 : 0;
-    size_t written = 0;
-    if (is_quoted) {
-        output.text[written++] = '"';
-    }
-    if (length + quote_length <= CAPACITY) {
-        if (length > 0) {
-            std::memcpy(output.text + written, text, length);
-        }
-        written += length;
-        if (is_quoted) {
-            output.text[written++] = '"';
-        }
-    } else {
-        size_t cut = CAPACITY - ELLIPSIS_LENGTH - written;
-        while (cut > 0 && (static_cast<uint8_t>(text[cut]) & 0xC0u) == 0x80u) {
-            --cut;
-        }
-        std::memcpy(output.text + written, text, cut);
-        written += cut;
-        std::memcpy(output.text + written, ELLIPSIS, ELLIPSIS_LENGTH);
-        written += ELLIPSIS_LENGTH;
-    }
-    output.text[written] = '\0';
-    output.length = static_cast<uint32_t>(written);
-}
-
-inline void setFormattedText(ValueText& output, int formatted_length, const char* buffer) {
-    const size_t length = formatted_length < 0 ? 0 : static_cast<size_t>(formatted_length);
-    setValueText(output, buffer, length < MAX_VALUE_TEXT_LENGTH ? length : MAX_VALUE_TEXT_LENGTH - 1, false);
-}
-
 template <typename Value, typename = void>
 struct HasTextData : std::false_type {};
 
@@ -1663,48 +1975,94 @@ StringView viewCharacterText(const Value& value) {
     }
 }
 
+// kt_enum_name(value) is a user function found by argument dependent lookup when the template is instantiated.
+template <typename Value, typename = void>
+struct HasEnumName : std::false_type {};
+
 template <typename Value>
-void writeInteger(ValueText& output, Value value) {
-    char buffer[MAX_VALUE_TEXT_LENGTH];
-    int length = 0;
+struct HasEnumName<Value, std::void_t<decltype(kt_enum_name(std::declval<Value>()))>>
+    : std::is_convertible<decltype(kt_enum_name(std::declval<Value>())), const char*> {};
+
+template <typename Value>
+CriteriaValue describeInteger(Value value, ValueKind signed_kind, ValueKind unsigned_kind) {
+    CriteriaValue described{};
+    described.byte_size = static_cast<uint32_t>(sizeof(Value));
     if constexpr (std::is_signed_v<Value>) {
-        length = std::snprintf(buffer, sizeof(buffer), "%lld", static_cast<long long>(value));
+        const auto signed_value = static_cast<int64_t>(value);
+        std::memcpy(&described.bits, &signed_value, sizeof(described.bits));
+        described.kind = signed_kind;
     } else {
-        length = std::snprintf(buffer, sizeof(buffer), "%llu", static_cast<unsigned long long>(value));
+        described.bits = static_cast<uint64_t>(value);
+        described.kind = unsigned_kind;
     }
-    setFormattedText(output, length, buffer);
+    return described;
+}
+
+inline CriteriaValue describeText(StringView text) {
+    CriteriaValue described{};
+    if (text.pointer == nullptr) {
+        described.kind = ValueKind::IS_NULL_POINTER;
+        return described;
+    }
+    described.kind = ValueKind::IS_TEXT;
+    described.text = text;
+    return described;
+}
+
+// Describes a value without copying it: a string still points at the user's text until keepValue copies it.
+template <typename Value>
+CriteriaValue describeValue(const Value& value) {
+    using Plain = PlainType<Value>;
+    CriteriaValue described{};
+    if constexpr (std::is_same_v<Plain, bool>) {
+        described.kind = ValueKind::IS_BOOLEAN;
+        described.bits = value ? 1u : 0u;
+    } else if constexpr (std::is_same_v<Plain, std::nullptr_t>) {
+        described.kind = ValueKind::IS_NULL_POINTER;
+    } else if constexpr (IS_INTEGER<Plain>) {
+        described = describeInteger(value, ValueKind::IS_SIGNED, ValueKind::IS_UNSIGNED);
+    } else if constexpr (std::is_floating_point_v<Plain>) {
+        const auto number = static_cast<double>(value);
+        described.kind = ValueKind::IS_FLOATING;
+        described.byte_size = static_cast<uint32_t>(sizeof(Plain));
+        std::memcpy(&described.bits, &number, sizeof(described.bits));
+    } else if constexpr (std::is_enum_v<Plain>) {
+        described = describeInteger(static_cast<std::underlying_type_t<Plain>>(value), ValueKind::IS_ENUM_SIGNED, ValueKind::IS_ENUM_UNSIGNED);
+        if constexpr (HasEnumName<Plain>::value) {
+            described.enum_name = kt_enum_name(value);
+        }
+    } else if constexpr (IS_CHARACTER_TEXT<Plain>) {
+        described = describeText(viewCharacterText(value));
+    } else if constexpr (std::is_pointer_v<Plain>) {
+        described.kind = ValueKind::IS_POINTER;
+        described.bits = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(value));
+    } else if constexpr (HasTextData<Plain>::value) {
+        described = describeText(StringView{value.data(), static_cast<size_t>(value.size())});
+        if (described.kind == ValueKind::IS_NULL_POINTER) {
+            described = describeText(StringView{"", 0});
+        }
+    } else {
+        described.kind = ValueKind::IS_OPAQUE;
+        described.byte_size = static_cast<uint32_t>(sizeof(Plain));
+    }
+    return described;
 }
 
 template <typename Value>
-void writeValue(ValueText& output, const Value& value) {
-    using Plain = PlainType<Value>;
-    char buffer[MAX_VALUE_TEXT_LENGTH];
-    if constexpr (std::is_same_v<Plain, bool>) {
-        setValueText(output, value ? "true" : "false", value ? 4 : 5, false);
-    } else if constexpr (std::is_same_v<Plain, std::nullptr_t>) {
-        setValueText(output, "nullptr", 7, false);
-    } else if constexpr (IS_INTEGER<Plain>) {
-        writeInteger(output, value);
-    } else if constexpr (std::is_floating_point_v<Plain>) {
-        setFormattedText(output, std::snprintf(buffer, sizeof(buffer), "%.17g", static_cast<double>(value)), buffer);
-    } else if constexpr (std::is_enum_v<Plain>) {
-        writeInteger(output, static_cast<std::underlying_type_t<Plain>>(value));
-    } else if constexpr (IS_CHARACTER_TEXT<Plain>) {
-        const StringView text = viewCharacterText(value);
-        if (text.pointer == nullptr) {
-            setValueText(output, "nullptr", 7, false);
-        } else {
-            setValueText(output, text.pointer, text.length, true);
-        }
-    } else if constexpr (std::is_pointer_v<Plain>) {
-        const auto address = static_cast<unsigned long long>(reinterpret_cast<uintptr_t>(value));
-        setFormattedText(output, std::snprintf(buffer, sizeof(buffer), "0x%llx", address), buffer);
-    } else if constexpr (HasTextData<Plain>::value) {
-        setValueText(output, value.data(), static_cast<size_t>(value.size()), true);
-    } else {
-        const auto size = static_cast<unsigned long long>(sizeof(Plain));
-        setFormattedText(output, std::snprintf(buffer, sizeof(buffer), "<sizeof=%llu>", size), buffer);
-    }
+CriteriaValue describeValue(const Hex<Value>& value) {
+    CriteriaValue described = describeValue(value.value);
+    described.base = NumberBase::IS_HEXADECIMAL;
+    return described;
+}
+
+template <typename Value>
+const Value& unwrapValue(const Value& value) {
+    return value;
+}
+
+template <typename Value>
+const Value& unwrapValue(const Hex<Value>& value) {
+    return value.value;
 }
 
 // Comparing integers of different signedness directly would convert -1 to a huge unsigned value and would make
@@ -1794,114 +2152,124 @@ bool isNearValue(const Actual& actual, const Expected& expected, const Delta& de
 }
 
 inline bool checkTrue(RunContext& context, const Definition& definition, bool value) {
-    CriteriaResult* criteria = findCriteria(context, definition);
-    if (!value && criteria != nullptr) {
-        writeValue(criteria->actual, value);
-        writeValue(criteria->expected, true);
+    CriteriaValue values[CRITERIA_VALUE_COUNT]{};
+    if (isRecordingValues(value)) {
+        values[0] = describeValue(value);
+        values[1] = describeValue(true);
     }
-    return finishCriteria(context, criteria, value);
+    return finishCriteria(context, findCriteria(context, definition), values, value);
 }
 
 inline bool checkFalse(RunContext& context, const Definition& definition, bool value) {
-    CriteriaResult* criteria = findCriteria(context, definition);
-    if (value && criteria != nullptr) {
-        writeValue(criteria->actual, value);
-        writeValue(criteria->expected, false);
+    CriteriaValue values[CRITERIA_VALUE_COUNT]{};
+    if (isRecordingValues(!value)) {
+        values[0] = describeValue(value);
+        values[1] = describeValue(false);
     }
-    return finishCriteria(context, criteria, !value);
+    return finishCriteria(context, findCriteria(context, definition), values, !value);
 }
 
 template <typename Actual, typename Expected>
 bool finishComparison(RunContext& context, const Definition& definition, const Actual& actual, const Expected& expected, bool is_passed) {
-    CriteriaResult* criteria = findCriteria(context, definition);
-    if (!is_passed && criteria != nullptr) {
-        writeValue(criteria->actual, actual);
-        writeValue(criteria->expected, expected);
+    CriteriaValue values[CRITERIA_VALUE_COUNT]{};
+    if (isRecordingValues(is_passed)) {
+        values[0] = describeValue(actual);
+        values[1] = describeValue(expected);
     }
-    return finishCriteria(context, criteria, is_passed);
+    return finishCriteria(context, findCriteria(context, definition), values, is_passed);
 }
 
 template <typename Actual, typename Expected>
 bool checkEqual(RunContext& context, const Definition& definition, const Actual& actual, const Expected& expected) {
-    return finishComparison(context, definition, actual, expected, isEqualValue(actual, expected));
+    return finishComparison(context, definition, actual, expected, isEqualValue(unwrapValue(actual), unwrapValue(expected)));
 }
 
 template <typename Actual, typename Expected>
 bool checkNotEqual(RunContext& context, const Definition& definition, const Actual& actual, const Expected& expected) {
-    return finishComparison(context, definition, actual, expected, !isEqualValue(actual, expected));
+    return finishComparison(context, definition, actual, expected, !isEqualValue(unwrapValue(actual), unwrapValue(expected)));
 }
 
 template <typename Actual, typename Expected>
 bool checkLargerThan(RunContext& context, const Definition& definition, const Actual& actual, const Expected& expected) {
-    return finishComparison(context, definition, actual, expected, isLessValue(expected, actual));
+    return finishComparison(context, definition, actual, expected, isLessValue(unwrapValue(expected), unwrapValue(actual)));
 }
 
 template <typename Actual, typename Expected>
 bool checkSmallerThan(RunContext& context, const Definition& definition, const Actual& actual, const Expected& expected) {
-    return finishComparison(context, definition, actual, expected, isLessValue(actual, expected));
+    return finishComparison(context, definition, actual, expected, isLessValue(unwrapValue(actual), unwrapValue(expected)));
 }
 
 template <typename Actual, typename Expected>
 bool checkNoLessThan(RunContext& context, const Definition& definition, const Actual& actual, const Expected& expected) {
-    return finishComparison(context, definition, actual, expected, isNoMoreValue(expected, actual));
+    return finishComparison(context, definition, actual, expected, isNoMoreValue(unwrapValue(expected), unwrapValue(actual)));
 }
 
 template <typename Actual, typename Expected>
 bool checkNoMoreThan(RunContext& context, const Definition& definition, const Actual& actual, const Expected& expected) {
-    return finishComparison(context, definition, actual, expected, isNoMoreValue(actual, expected));
+    return finishComparison(context, definition, actual, expected, isNoMoreValue(unwrapValue(actual), unwrapValue(expected)));
 }
 
 template <typename Actual, typename Low, typename High>
 bool finishRange(RunContext& context, const Definition& definition, const Actual& actual, const Low& low, const High& high, bool is_passed) {
-    CriteriaResult* criteria = findCriteria(context, definition);
-    if (!is_passed && criteria != nullptr) {
-        writeValue(criteria->actual, actual);
-        writeValue(criteria->expected, low);
-        writeValue(criteria->expected2, high);
+    CriteriaValue values[CRITERIA_VALUE_COUNT]{};
+    if (isRecordingValues(is_passed)) {
+        values[0] = describeValue(actual);
+        values[1] = describeValue(low);
+        values[2] = describeValue(high);
     }
-    return finishCriteria(context, criteria, is_passed);
+    return finishCriteria(context, findCriteria(context, definition), values, is_passed);
 }
 
 template <typename Actual, typename Low, typename High>
 bool checkInOpenRange(RunContext& context, const Definition& definition, const Actual& actual, const Low& low, const High& high) {
-    return finishRange(context, definition, actual, low, high, isLessValue(low, actual) && isLessValue(actual, high));
+    const auto& value = unwrapValue(actual);
+    return finishRange(context, definition, actual, low, high,
+                       isLessValue(unwrapValue(low), value) && isLessValue(value, unwrapValue(high)));
 }
 
 template <typename Actual, typename Low, typename High>
 bool checkInClosedRange(RunContext& context, const Definition& definition, const Actual& actual, const Low& low, const High& high) {
-    return finishRange(context, definition, actual, low, high, isNoMoreValue(low, actual) && isNoMoreValue(actual, high));
+    const auto& value = unwrapValue(actual);
+    return finishRange(context, definition, actual, low, high,
+                       isNoMoreValue(unwrapValue(low), value) && isNoMoreValue(value, unwrapValue(high)));
 }
 
 template <typename Actual, typename Low, typename High>
 bool checkInHalfOpenRange(RunContext& context, const Definition& definition, const Actual& actual, const Low& low, const High& high) {
-    return finishRange(context, definition, actual, low, high, isNoMoreValue(low, actual) && isLessValue(actual, high));
+    const auto& value = unwrapValue(actual);
+    return finishRange(context, definition, actual, low, high,
+                       isNoMoreValue(unwrapValue(low), value) && isLessValue(value, unwrapValue(high)));
 }
 
 template <typename Actual, typename Low, typename High>
 bool checkInHalfClosedRange(RunContext& context, const Definition& definition, const Actual& actual, const Low& low, const High& high) {
-    return finishRange(context, definition, actual, low, high, isLessValue(low, actual) && isNoMoreValue(actual, high));
+    const auto& value = unwrapValue(actual);
+    return finishRange(context, definition, actual, low, high,
+                       isLessValue(unwrapValue(low), value) && isNoMoreValue(value, unwrapValue(high)));
 }
 
 template <typename Actual, typename Expected, typename Delta>
 bool finishNear(RunContext& context, const Definition& definition, const Actual& actual, const Expected& expected, const Delta& delta,
                 bool is_passed) {
-    CriteriaResult* criteria = findCriteria(context, definition);
-    if (!is_passed && criteria != nullptr) {
-        writeValue(criteria->actual, actual);
-        writeValue(criteria->expected, expected);
-        writeValue(criteria->delta, delta);
+    CriteriaValue values[CRITERIA_VALUE_COUNT]{};
+    if (isRecordingValues(is_passed)) {
+        values[0] = describeValue(actual);
+        values[1] = describeValue(expected);
+        values[3] = describeValue(delta);
     }
-    return finishCriteria(context, criteria, is_passed);
+    return finishCriteria(context, findCriteria(context, definition), values, is_passed);
 }
 
 template <typename Actual, typename Expected, typename Delta>
 bool checkNear(RunContext& context, const Definition& definition, const Actual& actual, const Expected& expected, const Delta& delta) {
-    return finishNear(context, definition, actual, expected, delta, isNearValue(actual, expected, delta, false));
+    return finishNear(context, definition, actual, expected, delta,
+                      isNearValue(unwrapValue(actual), unwrapValue(expected), unwrapValue(delta), false));
 }
 
 template <typename Actual, typename Expected, typename Delta>
 bool checkStrictlyNear(RunContext& context, const Definition& definition, const Actual& actual, const Expected& expected, const Delta& delta) {
-    return finishNear(context, definition, actual, expected, delta, isNearValue(actual, expected, delta, true));
+    return finishNear(context, definition, actual, expected, delta,
+                      isNearValue(unwrapValue(actual), unwrapValue(expected), unwrapValue(delta), true));
 }
 
 inline bool callBody(TestBody body, RunContext& context) {
@@ -1997,7 +2365,7 @@ Span<Value> viewItems(const std::vector<Value>& items) {
 
 inline Results viewRunnerResults(const Runner& runner) {
     return Results{viewItems(runner.tests), viewItems(runner.pre_conditions), viewItems(runner.steps), viewItems(runner.criterias),
-                   viewItems(runner.suites)};
+                   viewItems(runner.suites), runner.is_value_buffer_full};
 }
 
 constexpr uint32_t MAX_ARGUMENT_LENGTH{4096};
@@ -2086,11 +2454,11 @@ inline void putLocation(TextOutput& output, const SourceLocation& location) {
     putUnsigned(output, location.line);
 }
 
-inline void putValueField(TextOutput& output, const char* name, const ValueText& value) {
+inline void putValueField(TextOutput& output, const char* name, const CriteriaValue& value) {
     putText(output, " ");
     putText(output, name);
     putText(output, "=");
-    putBytes(output, value.text, value.length < MAX_VALUE_TEXT_LENGTH ? value.length : MAX_VALUE_TEXT_LENGTH);
+    forEachValuePiece(value, [&output](const char* piece, size_t length) { putBytes(output, piece, length); });
 }
 
 inline void putCriteriaValues(TextOutput& output, const CriteriaResult& criteria) {
@@ -2259,6 +2627,13 @@ inline void writeReport(std::FILE* stream, const Runner& runner, const RunSummar
             putFailureBlock(output, runner, test_index);
         }
     }
+    if (runner.is_value_buffer_full) {
+        char size_text[MAX_NUMBER_TEXT_LENGTH];
+        const int length = std::snprintf(size_text, sizeof(size_text), "%llu", static_cast<unsigned long long>(runner.value_buffer.size()));
+        putText(output, "NOTE value buffer full (");
+        putBytes(output, size_text, clampFormatted(length));
+        putText(output, " bytes), raise RunOptions::value_buffer_bytes\n");
+    }
     std::fflush(stream);
 }
 
@@ -2349,6 +2724,10 @@ inline Result<ParsedArguments, ErrorCode> parseArguments(int argument_count, cha
             parsed.is_listing = true;
             continue;
         }
+        if (isOption(argument, "--keep-values")) {
+            parsed.options.keep_values = true;
+            continue;
+        }
         StringView* target = nullptr;
         if (isOption(argument, "--suite")) {
             target = &parsed.options.suite_name;
@@ -2405,6 +2784,9 @@ inline Result<RunSummary, ErrorCode> runSelectedTests(Runner& runner, const RunO
     ErrorCode code = prepareTests(runner, options);
     if (code == ErrorCode::SUCCESS) {
         code = orderTests(runner);
+    }
+    if (code == ErrorCode::SUCCESS && options.output_path.pointer != nullptr) {
+        code = createDirectories(options.output_path);
     }
     if (code == ErrorCode::SUCCESS && options.output_path.pointer != nullptr) {
         const Result<std::FILE*, ErrorCode> opened = openFile(options.output_path, FileMode::WRITE);
@@ -2473,6 +2855,21 @@ inline Results viewResults() {
     return implementation::viewRunnerResults(implementation::accessRunner());
 }
 
+inline size_t formatValue(const CriteriaValue& value, char* buffer, size_t capacity) {
+    size_t length = 0;
+    implementation::forEachValuePiece(value, [&length, buffer, capacity](const char* piece, size_t piece_length) {
+        if (piece_length > 0 && capacity > 0 && length < capacity - 1) {
+            const size_t room = capacity - 1 - length;
+            std::memcpy(buffer + length, piece, piece_length < room ? piece_length : room);
+        }
+        length += piece_length;
+    });
+    if (capacity > 0) {
+        buffer[length < capacity - 1 ? length : capacity - 1] = char{0};
+    }
+    return length;
+}
+
 }
 
 #if defined(KT_ENABLE_JNI)
@@ -2487,10 +2884,13 @@ inline void throwJava(JNIEnv* environment, const char* class_name, const char* m
     }
 }
 
+// A failure message holds the definition texts of one test and at most four values of that test. String values are
+// in the value buffer, so it bounds them; the margin covers numbers, enum names and fixed words.
 inline size_t measureMessageCapacity(const Runner& runner) {
     constexpr size_t MESSAGE_PARTS = 4;
-    constexpr size_t MESSAGE_MARGIN = 1024;
-    return measureRecordCapacity(runner) * MESSAGE_PARTS + MESSAGE_MARGIN;
+    constexpr size_t MESSAGE_MARGIN = 4096;
+    return measureRecordCapacity(runner) * MESSAGE_PARTS + runner.value_buffer.size() + CRITERIA_VALUE_COUNT * MAX_NUMBER_TEXT_LENGTH +
+           MESSAGE_MARGIN;
 }
 
 inline void putTab(TextOutput& output) {

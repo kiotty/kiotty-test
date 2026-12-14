@@ -236,7 +236,8 @@ function New-ViewerFixtures {
     $directory = Join-Path $Root 'build\viewer\fixtures'
     New-Item -ItemType Directory -Force $directory | Out-Null
     $env:PATH = "$MingwBin;$env:PATH"
-    $expected = @{ passed = 0; failed = 1; running = 3; suites = 0 }
+    $expected = @{ passed = 0; failed = 1; running = 3; suites = 0; kept = 1; filters = 1 }
+    $extra = @{ kept = '--keep-values' }
     foreach ($name in $expected.Keys) {
         $program = Join-Path $directory "$name.exe"
         $source = Join-Path $Root "app\viewer\fixtures\$name.cpp"
@@ -244,7 +245,7 @@ function New-ViewerFixtures {
         $output = Join-Path $directory $name
         Invoke-Native "fixture $name list" { cmd /c "`"$program`" --list > `"$output.list.txt`"" }
         Remove-Item -Force -ErrorAction SilentlyContinue "$output.ktf"
-        cmd /c "`"$program`" --output `"$output.ktf`" > `"$output.report.txt`""
+        cmd /c "`"$program`" --output `"$output.ktf`" $($extra[$name]) > `"$output.report.txt`""
         if ($LASTEXITCODE -ne $expected[$name]) { throw "fixture $name ended with $LASTEXITCODE" }
     }
     $env:KIOTTY_VIEWER_FIXTURES = $directory

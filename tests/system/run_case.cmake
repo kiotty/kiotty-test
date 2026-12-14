@@ -12,6 +12,7 @@
 #   <S>_ORDER        texts that must appear in this order
 #   <S>_COUNT        "N:text": text appears exactly N times
 #   STDOUT_LINES     exact number of lines of standard output
+#   SETUP_FILES      empty files to create in WORK before the run (relative paths)
 # Texts are plain substrings. Line ends are LF; "\n" in a text matches a line end.
 cmake_minimum_required(VERSION 3.16)
 
@@ -24,6 +25,9 @@ endfunction()
 
 file(REMOVE_RECURSE ${WORK})
 file(MAKE_DIRECTORY ${WORK})
+foreach(SETUP_FILE IN LISTS SETUP_FILES)
+    file(WRITE ${WORK}/${SETUP_FILE} "")
+endforeach()
 execute_process(
     COMMAND ${PROGRAM} ${ARGS}
     WORKING_DIRECTORY ${WORK}

@@ -31,11 +31,16 @@ sed -E \
     -e "s/${edge}KT_/\1${upper}_/g" -e "s/${edge}KT_/\1${upper}_/g" \
     -e "s/${edge}kt_/\1${lower}_/g" -e "s/${edge}kt_/\1${lower}_/g" \
     -e "s/${edge}kt([^A-Za-z0-9_]|\$)/\1${lower}\2/g" -e "s/${edge}kt([^A-Za-z0-9_]|\$)/\1${lower}\2/g" \
+    -e "s/kiotty-test/${lower}-test/g" -e "s/kiotty_test\.hpp/${lower}_test.hpp/g" \
     "$input" | tr -d '\r' > "$temporary"
 
 if [ "$lower" != "kt" ] && grep -Eq "${edge}(KT_|kt_|kt([^A-Za-z0-9_]|\$))" "$temporary"; then
     rm -f "$temporary"
     fail 1 "some kt names were left unreplaced"
+fi
+if [ "$lower" != "kiotty" ] && grep -Eq 'kiotty-test|kiotty_test\.hpp' "$temporary"; then
+    rm -f "$temporary"
+    fail 1 "some kiotty-test names were left unreplaced"
 fi
 mv "$temporary" "$output"
 echo "$output ($tag, prefix ${upper}_)"

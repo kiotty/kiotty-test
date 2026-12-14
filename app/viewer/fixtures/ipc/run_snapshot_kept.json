@@ -1,0 +1,79 @@
+{
+  "error": null,
+  "location": "fixtures/kept.ktf",
+  "rows": [
+    {
+      "criteria": [
+        {
+          "actual": "12",
+          "delta": "",
+          "description": "The time is at most 20.",
+          "expected": "20",
+          "expected2": "",
+          "line": 17,
+          "number": [
+            1
+          ],
+          "status": "SUCCESS",
+          "type": "IS_NO_MORE_THAN"
+        }
+      ],
+      "file": "kept.cpp",
+      "id": "FX_KEPT_PASS",
+      "index": 0,
+      "kind": "TEST",
+      "line": 14,
+      "preConditions": [],
+      "status": "SUCCESS",
+      "steps": [
+        {
+          "description": "Measure.",
+          "line": 16,
+          "number": [
+            1
+          ],
+          "status": "SUCCESS"
+        }
+      ],
+      "suites": [],
+      "summary": "IS_NO_MORE_THAN passes with its values kept."
+    },
+    {
+      "criteria": [
+        {
+          "actual": "3",
+          "delta": "",
+          "description": "The value is 4.",
+          "expected": "4",
+          "expected2": "",
+          "line": 23,
+          "number": [
+            1
+          ],
+          "status": "FAIL",
+          "type": "IS_EQUAL"
+        }
+      ],
+      "file": "kept.cpp",
+      "id": "FX_KEPT_FAIL",
+      "index": 1,
+      "kind": "TEST",
+      "line": 21,
+      "preConditions": [],
+      "status": "FAIL",
+      "steps": [],
+      "suites": [],
+      "summary": "IS_EQUAL fails."
+    }
+  ],
+  "summary": {
+    "failed": 1,
+    "isEnded": true,
+    "notRun": 0,
+    "passed": 1,
+    "running": 0,
+    "startedAtMilliseconds": 0,
+    "state": "HAS_FAILURE",
+    "total": 2
+  }
+}

@@ -12,7 +12,8 @@ use crate::domain::entity::record::{
 pub const FILE_HEADER_LENGTH: usize = 8;
 pub const RECORD_HEADER_LENGTH: usize = 8;
 pub const RECORD_ALIGNMENT: usize = 8;
-pub const MAX_RECORD_LENGTH: usize = 1024 * 1024;
+// CR-012: value strings have no length limit any more; the limit only stops a broken length header from taking memory.
+pub const MAX_RECORD_LENGTH: usize = 64 * 1024 * 1024;
 pub const FORMAT_VERSION: u16 = 1;
 const MAGIC: &[u8; 4] = b"KTEV";
 

@@ -90,6 +90,7 @@ Test-Failure $modified 'acme' 1 'input header differs from tag v0.1.0' 'header m
 $released = New-Repository 'released'
 Invoke-Git $released tag v0.1.0
 Test-Failure $released '9abc' 2 'prefix must start with a letter' 'prefix 9abc'
+Test-Failure $released 'ac-me' 2 'prefix must start with a letter' 'prefix ac-me'
 
 $header = Join-Path $released 'include\kiotty_test.hpp'
 $outputs = @()
@@ -116,6 +117,12 @@ Test-Expect ($exported -cmatch '#define ACME_TEST\(') 'KT_TEST became ACME_TEST'
 Test-Expect ($exported -cmatch 'acme_meta\$a') 'section kt_meta became acme_meta'
 Test-Expect (-not ($exported -cmatch '(?<![A-Za-z0-9])(KT_|kt_|kt(?![A-Za-z0-9_]))')) 'no kt name is left'
 Test-Expect ($exported -cmatch 'Java_dev_kiotty_test_KiottyNative_list') 'JNI names are unchanged'
+Test-Expect ($exported -cmatch 'KiottyTestRunner') 'the Kotlin runner name is unchanged'
+Test-Expect (-not $exported.Contains('kiotty-test')) 'no kiotty-test is left'
+Test-Expect (-not $exported.Contains('kiotty_test.hpp')) 'no kiotty_test.hpp is left'
+Test-Expect ($exported.Contains('acme-test: ')) 'messages start with acme-test'
+Test-Expect ($exported.Contains('acme_test.hpp')) 'comments name acme_test.hpp'
+Test-Expect ($exported -cmatch 'acme_enum_name') 'kt_enum_name became acme_enum_name'
 
 $linkDirectory = Join-Path $WorkDirectory 'link'
 New-Item -ItemType Directory -Force $linkDirectory | Out-Null
@@ -134,6 +141,21 @@ try {
     if ($LASTEXITCODE -eq 0) {
         & $program
         Test-Expect ($LASTEXITCODE -eq 0) 'each runner runs only its own tests with the exported header'
+    }
+    $enumProgram = Join-Path $WorkDirectory 'export_enum_check.exe'
+    $enumArguments = @('-std=c++17', '-O2', '-Wall', '-Wextra', '-Werror', '-Wconversion', '-Wshadow', '-fno-exceptions', '-fno-rtti', '-static',
+        "-I$linkDirectory", '-o', $enumProgram, (Join-Path $Root 'tests\unit\export_enum_check.cpp'))
+    & $compiler @enumArguments
+    Test-Expect ($LASTEXITCODE -eq 0) 'a program with only the exported header compiles'
+    if ($LASTEXITCODE -eq 0) {
+        $report = (& $enumProgram) -join "`n"
+        Test-Expect ($LASTEXITCODE -eq 1) 'the enum comparison fails as intended'
+        Test-Expect ($report.Contains('expected=BLUE(2) actual=RED(1)')) "acme_enum_name names the values: $report"
+        $errorFile = Join-Path $WorkDirectory 'export_enum_error.txt'
+        $process = Start-Process -FilePath $enumProgram -ArgumentList @('--x') -NoNewWindow -Wait -PassThru -RedirectStandardError $errorFile -RedirectStandardOutput (Join-Path $WorkDirectory 'export_enum_output.txt')
+        $unknownError = Get-Content -Raw $errorFile
+        Test-Expect ($process.ExitCode -eq 2) 'an unknown option is exit code 2'
+        Test-Expect ("$unknownError".StartsWith('acme-test: ')) "the reason starts with acme-test: $unknownError"
     }
 } finally {
     $env:PATH = $savedPath

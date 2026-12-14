@@ -44,9 +44,13 @@ $edge = '(?<![A-Za-z0-9])'
 $text = $text -creplace "${edge}KT_", "${upper}_"
 $text = $text -creplace "${edge}kt_", "${lower}_"
 $text = $text -creplace "${edge}kt(?![A-Za-z0-9_])", $lower
+$text = $text.Replace('kiotty-test', "$lower-test").Replace('kiotty_test.hpp', "${lower}_test.hpp")
 
 if (($lower -cne 'kt') -and ($text -cmatch "${edge}(KT_|kt_|kt(?![A-Za-z0-9_]))")) {
     Stop-Export 1 'some kt names were left unreplaced'
+}
+if (($lower -cne 'kiotty') -and ($text -cmatch 'kiotty-test|kiotty_test\.hpp')) {
+    Stop-Export 1 'some kiotty-test names were left unreplaced'
 }
 [System.IO.File]::WriteAllText($outputPath, $text, $encoding)
 Write-Output "$outputPath ($tag, prefix ${upper}_)"

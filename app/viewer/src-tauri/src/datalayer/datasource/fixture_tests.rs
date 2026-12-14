@@ -8,7 +8,7 @@ use crate::domain::entity::test_run::{TestRun, summarize};
 use crate::domain::repository::run_reader::RunReader;
 use std::collections::BTreeSet;
 
-const FIXTURES: [&str; 4] = ["passed", "failed", "running", "suites"];
+const FIXTURES: [&str; 5] = ["passed", "failed", "running", "suites", "kept"];
 const TYPE_NAMES: [&str; 14] = [
     "IS_TRUE",
     "IS_FALSE",
@@ -208,4 +208,22 @@ fn ut45_failed_criteria_fails_its_step_and_keeps_four_value_strings() {
         assert!(result.actual.is_empty() && result.expected.is_empty());
         assert!(result.expected2.is_empty() && result.delta.is_empty());
     }
+}
+
+#[test]
+fn ut45_kept_values_stay_on_a_passed_criteria() {
+    let run = read_run("kept");
+    let test = run.tests.iter().find(|t| t.definition.id == "FX_KEPT_PASS").expect("test exists");
+    let criteria = &run.criteria[usize::try_from(test.criteria[0]).unwrap()];
+    let result = &criteria.result;
+    assert_eq!(result.status, CriteriaStatus::Success);
+    assert_eq!(criteria.definition.criteria_type, CriteriaType::IsNoMoreThan);
+    let values = [&result.actual, &result.expected, &result.expected2, &result.delta];
+    assert_eq!(values.map(String::clone), ["12", "20", "", ""].map(String::from));
+    let step = &run.steps[usize::try_from(result.step_index).unwrap()];
+    assert_eq!(step.status, StepStatus::Success);
+    let test = run.tests.iter().find(|t| t.definition.id == "FX_KEPT_FAIL").expect("test exists");
+    let failed = &run.criteria[usize::try_from(test.criteria[0]).unwrap()].result;
+    assert_eq!(failed.status, CriteriaStatus::Fail);
+    assert_eq!((failed.actual.as_str(), failed.expected.as_str()), ("3", "4"));
 }

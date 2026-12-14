@@ -26,6 +26,7 @@ test("UT-56 contract files parse back to the same values", () => {
   const parsers: ReadonlyArray<[string, (value: unknown) => Parsed<unknown>]> = [
     ["tree", parseTree],
     ["run_snapshot", parseRunSnapshot],
+    ["run_snapshot_kept", parseRunSnapshot],
     ["run_changed", parseRunChanged],
     ["run_failed", parseRunFailed],
     ["file_gone", parseFileGone],

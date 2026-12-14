@@ -94,8 +94,16 @@ export function stepLine(step: StepRow): Line {
   return { color: STEP_COLORS[step.status], text, target: null, depth, value: null };
 }
 
+// A failed criteria always has values. A passed one has them only in a file written with --keep-values (CR-012);
+// the line color (success or failure) also colors the value.
+function hasValues(criteria: CriteriaRow): boolean {
+  const { actual, expected, expected2, delta } = criteria;
+  return [actual, expected, expected2, delta].some((value) => value.length > 0);
+}
+
 export function criteriaLine(criteria: CriteriaRow, language: Language): Line {
-  const value = criteria.status === "FAIL" ? valueText(criteria, language) : null;
+  const isShown = criteria.status === "FAIL" || (criteria.status === "SUCCESS" && hasValues(criteria));
+  const value = isShown ? valueText(criteria, language) : null;
   const text = `${numbered(criteria.number)} ${criteria.description}`;
   return { color: CRITERIA_COLORS[criteria.status], text, target: null, depth: 0, value };
 }

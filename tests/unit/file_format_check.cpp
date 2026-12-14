@@ -4,6 +4,9 @@
 #include "event_reader.hpp"
 #include "results_access.hpp"
 
+#include <string>
+#include <string_view>
+
 KT_TEST(UNIT_FILE_PASS, "통과하는 테스트다.")
 {
     KT_STEP(1, "통과하는 과정이다.") {
@@ -16,6 +19,25 @@ KT_TEST(UNIT_FILE_FAIL, "실패하는 테스트다.")
     KT_STEP(1, "실패하는 과정이다.") {
         KT_CRITERIA_IN_CLOSED_RANGE(1, "5는 1과 3 사이가 아니다.", 5, 1, 3);
     }
+}
+
+namespace {
+
+// 300 bytes that differ only in the last character.
+std::string makeLongText(char last) {
+    std::string text(299, 'x');
+    text += last;
+    return text;
+}
+
+const std::string long_actual = makeLongText('1');
+const std::string long_expected = makeLongText('2');
+
+}
+
+KT_TEST(UNIT_FILE_LONG, "300바이트 문자열 비교로 실패한다.")
+{
+    KT_CRITERIA_EQUAL(1, "끝 글자가 다르다.", std::string_view{long_actual}, std::string_view{long_expected});
 }
 
 KT_TEST(UNIT_FILE_USER, "실패한 테스트를 선행 조건으로 쓴다.")
@@ -59,7 +81,7 @@ void checkLayout(check::Counter& counter, const std::vector<unsigned char>& byte
 }
 
 void checkModel(check::Counter& counter, const check::EventModel& model, const kt::Results& results) {
-    check::expect(counter, model.has_end && model.passed_count == 1 && model.failed_count == 3 && model.exit_code == 1, "END_RUN counts");
+    check::expect(counter, model.has_end && model.passed_count == 1 && model.failed_count == 4 && model.exit_code == 1, "END_RUN counts");
     check::expect(counter, model.tests.size() == results.tests.length && model.steps.size() == results.steps.length &&
                                model.criterias.size() == results.criterias.length && model.pre_conditions.size() == results.pre_conditions.length,
                   "same item counts as viewResults");
@@ -86,8 +108,8 @@ void checkModel(check::Counter& counter, const check::EventModel& model, const k
         const check::ItemEntry& entry = model.criterias[index];
         check::expect(counter, check::isText(criteria.description, entry.description.c_str()) &&
                                    entry.status == static_cast<uint8_t>(criteria.status) && entry.type == static_cast<uint8_t>(criteria.type) &&
-                                   entry.actual == criteria.actual.text && entry.expected == criteria.expected.text &&
-                                   entry.expected2 == criteria.expected2.text && entry.step_index == criteria.step_index,
+                                   entry.actual == check::formatted(criteria.actual) && entry.expected == check::formatted(criteria.expected) &&
+                                   entry.expected2 == check::formatted(criteria.expected2) && entry.delta == check::formatted(criteria.delta) && entry.step_index == criteria.step_index,
                       "criteria matches");
     }
     for (size_t index = 0; index < model.pre_conditions.size() && index < results.pre_conditions.length; ++index) {
@@ -100,6 +122,18 @@ void checkModel(check::Counter& counter, const check::EventModel& model, const k
     const kt::TestResult* failed = check::findTest(results, "UNIT_FILE_FAIL");
     const check::ItemEntry& range = model.criterias[failed->first_criteria_index];
     check::expect(counter, range.actual == "5" && range.expected == "1" && range.expected2 == "3", "range failure values are in the file");
+    const kt::TestResult* long_test = check::findTest(results, "UNIT_FILE_LONG");
+    const check::ItemEntry& long_entry = model.criterias[long_test->first_criteria_index];
+    check::expect(counter, long_entry.actual.size() == 302 && long_entry.actual == "\"" + long_actual + "\"" && long_entry.expected.size() == 302 &&
+                               long_entry.expected == "\"" + long_expected + "\"",
+                  "300 byte values are in the file in full");
+    const size_t unaligned = sizeof(kt::file::RecordHeader) + sizeof(kt::file::ChangeCriteriaStatusBody) + 4 * sizeof(uint32_t) + 302 + 302;
+    const size_t record_length = (unaligned + 7) / 8 * 8;
+    bool has_record = false;
+    for (size_t index = 0; index < model.kinds.size(); ++index) {
+        has_record = has_record || (model.kinds[index] == static_cast<uint16_t>(kt::file::RecordKind::CHANGE_CRITERIA_STATUS) && model.lengths[index] == record_length);
+    }
+    check::expect(counter, has_record, "the long criteria record is header + body + 4 values rounded up to 8");
 }
 
 void checkTruncation(check::Counter& counter, const std::vector<unsigned char>& bytes, const check::EventModel& full) {
@@ -143,7 +177,7 @@ int main() {
     kt::RunOptions options{};
     options.output_path = kt::StringView{OUTPUT_PATH, std::strlen(OUTPUT_PATH)};
     const auto ran = kt::runTests(options);
-    check::expect(counter, ran.code == kt::ErrorCode::SUCCESS && ran.value.failed_count == 3, "run with output");
+    check::expect(counter, ran.code == kt::ErrorCode::SUCCESS && ran.value.failed_count == 4, "run with output");
     const std::vector<unsigned char> bytes = check::readFileBytes(OUTPUT_PATH);
     check::EventReader reader;
     check::expect(counter, reader.feed(bytes.data(), bytes.size()) && reader.offset() == bytes.size(), "whole file reads");

@@ -42,12 +42,15 @@ object BridgeChecks {
         KiottyNative.finish()
         assertTrue(report, report.startsWith("RESULT total=${entries.size} passed=${entries.size - failures.size} failed=${failures.size}\n"))
         assertEquals(splitBlocks(report), failures.map { it.split('\t')[0] })
-        val firstFailure = failures.first().split('\t')
-        assertTrue(firstFailure[1], firstFailure[1].endsWith("report_fail_tests.cpp"))
-        assertEquals("7", firstFailure[2])
-        val firstEntry = entries.first().split('\t')
-        assertEquals(listOf("TEST", "UNIT_BAD_01", "실패하는 선행 조건이다."), firstEntry.take(3))
+        val badFailure = failures.first { it.contains("UNIT_BAD_01") }.split('\t')
+        assertTrue(badFailure[1], badFailure[1].endsWith("report_fail_tests.cpp"))
+        assertEquals("7", badFailure[2])
+        val badEntry = entries.first { it.startsWith("TEST\tUNIT_BAD_01\t") }.split('\t')
+        assertEquals(listOf("TEST", "UNIT_BAD_01", "실패하는 선행 조건이다."), badEntry.take(3))
         assertTrue(entries.any { it.startsWith("POST\tUNIT_BAD_01\t") })
+        // UT-32: the 300 byte values reach the message in full.
+        val longFailure = failures.single { it.contains("UNIT_LONG_01") }
+        assertTrue(longFailure, longFailure.contains("expected=\"${"x".repeat(299)}2\" actual=\"${"x".repeat(299)}1\""))
     }
 
     fun checkBridgeErrors() {
@@ -67,15 +70,16 @@ object BridgeChecks {
     fun checkRunner() {
         val runner = KiottyTestRunner(ReportTargets::class.java)
         val names = runner.description.children.map { it.methodName }
-        assertEquals(6, names.size)
+        assertEquals(7, names.size)
         assertTrue(names.toString(), names.contains("UNIT_BAD_01 (후행) 실패한 선행 조건을 정리한다."))
         assertTrue(names.toString(), names.contains("UNIT_GOOD_01 통과하는 테스트다."))
         val result = JUnitCore().run(Request.runner(runner))
-        assertEquals(6, result.runCount)
-        assertEquals(5, result.failureCount)
+        assertEquals(7, result.runCount)
+        assertEquals(6, result.failureCount)
         result.failures.forEach { failure ->
             assertTrue(failure.exception is AssertionError)
-            assertEquals("report_fail_tests.cpp", failure.exception.stackTrace[0].fileName)
+            val fileName = failure.exception.stackTrace[0].fileName
+            assertTrue(fileName, fileName == "report_fail_tests.cpp" || fileName == "long_value_tests.cpp")
         }
         val first = result.failures.first { it.description.methodName == "UNIT_BAD_01 실패하는 선행 조건이다." }
         assertEquals(7, first.exception.stackTrace[0].lineNumber)

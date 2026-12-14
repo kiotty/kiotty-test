@@ -116,9 +116,25 @@ fn criteria_row(entry: &CriteriaEntry) -> CriteriaRow {
         line: entry.definition.line,
         criteria_type: entry.definition.criteria_type,
         status: result.status,
-        actual: result.actual.clone(),
-        expected: result.expected.clone(),
-        expected2: result.expected2.clone(),
-        delta: result.delta.clone(),
+        actual: ipc_value(&result.actual),
+        expected: ipc_value(&result.expected),
+        expected2: ipc_value(&result.expected2),
+        delta: ipc_value(&result.delta),
     }
+}
+
+/// Bytes of one value sent over IPC (DSN-58). The frontend accepts strings up to 65536 and a table cell
+/// shows far less; the whole value stays in the test file.
+pub const MAX_IPC_VALUE_BYTES: usize = 4096;
+
+/// Cuts a value longer than `MAX_IPC_VALUE_BYTES` at a UTF-8 character boundary and appends `...`.
+pub fn ipc_value(value: &str) -> String {
+    if value.len() <= MAX_IPC_VALUE_BYTES {
+        return value.to_string();
+    }
+    let mut end = MAX_IPC_VALUE_BYTES;
+    while !value.is_char_boundary(end) {
+        end -= 1;
+    }
+    format!("{}...", &value[..end])
 }

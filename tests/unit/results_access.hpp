@@ -3,6 +3,7 @@
 #include "kiotty_test.hpp"
 
 #include <cstring>
+#include <string>
 
 namespace check {
 
@@ -76,6 +77,12 @@ inline int runCaptured(int argument_count, char** arguments, const char* output_
     readWholeFile(output_path, output);
     readWholeFile(error_path, error);
     return exit_code;
+}
+
+inline std::string formatted(const kt::CriteriaValue& value) {
+    std::string text(kt::formatValue(value, nullptr, 0), '\0');
+    kt::formatValue(value, text.data(), text.size() + 1);
+    return text;
 }
 
 inline bool contains(const CapturedText& captured, const char* text) {

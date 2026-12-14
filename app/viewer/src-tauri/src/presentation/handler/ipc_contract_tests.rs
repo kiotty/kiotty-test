@@ -34,11 +34,15 @@ fn check_contract(name: &str, value: &impl Serialize) {
 }
 
 fn failed_snapshot() -> RunSnapshot {
+    fixture_snapshot("failed")
+}
+
+fn fixture_snapshot(name: &str) -> RunSnapshot {
     let files = MockFileSource::default();
-    files.write("fixtures/failed.ktf", &read_fixture("failed.ktf"));
+    let location = format!("fixtures/{name}.ktf");
+    files.write(&location, &read_fixture(&format!("{name}.ktf")));
     let context = start_context(&files, &store_with(&[]));
-    let mut snapshot =
-        activate_file(&context, Location("fixtures/failed.ktf".to_string())).unwrap();
+    let mut snapshot = activate_file(&context, Location(location)).unwrap();
     snapshot.summary.started_at_milliseconds = Some(0);
     for row in &mut snapshot.rows {
         let name = row.file.rsplit(['/', '\\']).next().unwrap_or_default();
@@ -51,6 +55,7 @@ fn failed_snapshot() -> RunSnapshot {
 fn ut56_ipc_values_match_the_contract_files() {
     let snapshot = failed_snapshot();
     check_contract("run_snapshot", &snapshot);
+    check_contract("run_snapshot_kept", &fixture_snapshot("kept"));
     let changed = RunChanged {
         location: snapshot.location.clone(),
         rows: snapshot.rows[..2].to_vec(),
@@ -76,4 +81,17 @@ fn ut56_ipc_values_match_the_contract_files() {
         file.size = 0;
     }
     check_contract("tree", &tree);
+}
+
+#[test]
+fn ut56_a_long_value_is_cut_at_a_character_boundary_for_ipc() {
+    let korean = "가".repeat(5000 / 3 + 1);
+    assert!(korean.len() >= 5000);
+    let sent = super::ipc_convert::ipc_value(&korean);
+    let kept = sent.strip_suffix("...").expect("the cut value ends with ...");
+    assert!(kept.len() <= super::ipc_convert::MAX_IPC_VALUE_BYTES);
+    assert!(kept.chars().all(|character| character == '가'));
+    assert_eq!(kept.len() % 3, 0);
+    let short = "가".repeat(10);
+    assert_eq!(super::ipc_convert::ipc_value(&short), short);
 }

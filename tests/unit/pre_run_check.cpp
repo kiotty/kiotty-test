@@ -3,6 +3,7 @@
 #include "check.hpp"
 #include "results_access.hpp"
 
+#include <cstdio>
 #include <cstring>
 
 int pre_run_body_count = 0;
@@ -39,8 +40,10 @@ int main() {
     check::expect(counter, suite_result.code == kt::ErrorCode::UNKNOWN_SUITE, "unknown suite is UNKNOWN_SUITE");
     check::expect(counter, isNothingRun(kt::viewResults()), "unknown suite runs nothing");
 
+    // A regular file stands where a folder should be, so the folder cannot be made.
+    kt::implementation::closeFile(kt::implementation::openFile(viewOf("pre_run_blocker"), kt::implementation::FileMode::WRITE).value);
     kt::RunOptions bad_output{};
-    bad_output.output_path = viewOf("missing_directory/never/result.ktev");
+    bad_output.output_path = viewOf("pre_run_blocker/never/result.ktev");
     const auto output_result = kt::runTests(bad_output);
     check::expect(counter, output_result.code == kt::ErrorCode::FILE_OPEN_FAILED, "unwritable output is FILE_OPEN_FAILED");
     check::expect(counter, isNothingRun(kt::viewResults()), "unwritable output runs nothing");

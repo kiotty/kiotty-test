@@ -57,6 +57,21 @@ test("UT-58 failed criteria get a value sentence for all fourteen types", () => 
   assert.ok(lines.every((line) => line.value !== null && !line.value.includes("{")));
 });
 
+test("UT-58 a passed criteria shows its kept values in the success color", () => {
+  const kept = contract<RunSnapshot>("run_snapshot_kept", parseRunSnapshot);
+  const table = new TableViewModel();
+  table.applySnapshot(kept);
+  const screen = screenOf(table, kept.location);
+  const passed = screen.rows.find((row) => row.id === "FX_KEPT_PASS")?.criteria[0];
+  assert.equal(passed?.value, "기대 ≤ 20 · 실제 12");
+  assert.equal(passed?.color, "blue");
+  assert.equal(valueOf(screen, "FX_KEPT_FAIL"), "기대 4 · 실제 3");
+  const { table: failedTable, snapshot } = prepared();
+  const failedScreen = screenOf(failedTable, snapshot.location);
+  const passedLines = failedScreen.rows.flatMap((row) => row.criteria).filter((line) => line.color === "blue");
+  assert.ok(passedLines.length > 0 && passedLines.every((line) => line.value === null));
+});
+
 test("UT-58 post condition rows carry the post mark", () => {
   const { table, snapshot } = prepared();
   const rows = screenOf(table, snapshot.location).rows;
