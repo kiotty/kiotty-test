@@ -79,8 +79,8 @@ tools/export_header.ps1 -Prefix acme -Output acme_test.hpp
 |:--|:--|
 | Windows (MSVC, MinGW) | 자체 검증 통과 |
 | Android (NDK clang, arm64·armv7) | 자체 검증 통과 (실기), JUnit 러너는 arm64 실기와 로컬 JVM에서 통과 |
-| Linux (GCC, clang) | 지원 대상, 아직 확인하지 않음 |
-| macOS (clang) | 지원 대상, 아직 확인하지 않음 |
+| Linux (GCC, clang) | 자체 검증 통과 (GitHub Actions ubuntu-latest, v0.1.3까지) |
+| macOS (clang) | 자체 검증 통과 (GitHub Actions macos-latest, v0.1.3까지) |
 
 ## 알려진 제약
 

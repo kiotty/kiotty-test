@@ -44,7 +44,8 @@ checkpoint	O	36	35	5	done	1797224765	CR-012 유닛 테스트 계획
 checkpoint	O	37	36	6	done	1797225372	CR-012 개발 계획
 checkpoint	O	38	37	7	done	1797225542	CR-012 구현 (MS-14~17)
 checkpoint	O	39	38	8	done	1797231503	CR-012 시스템 테스트 계획
-checkpoint	O	40	39	9	running	1797234113	CR-012 시스템 테스트 실행
+checkpoint	O	40	39	9	done	1797234113	CR-012 시스템 테스트 실행
+checkpoint	O	41	40	1	running	1797488830	CR-015 Linux·macOS CI 확인
 TABLE	item	O/X	key	id
 item	O	00215c83	UI-501
 item	O	004df3a7	DSN-15
@@ -108,6 +109,7 @@ item	O	1f8c960a	STR-016
 item	O	20187275	RULE-020
 item	O	20efd282	UT-29
 item	O	213811d7	UTR-007
+item	O	21d22c0b	CR-016
 item	O	21f3b6a6	RULE-025
 item	O	23850611	UT-05
 item	O	23ad0811	DSN-50
@@ -123,6 +125,7 @@ item	O	276a498c	UT-53
 item	O	277b96c7	ST-22
 item	O	28756c4d	STR-031
 item	O	28f55611	UTR-024
+item	O	29ee7ef6	CR-015
 item	O	2a614f5e	UTR-037
 item	O	2a8b8df0	REQ-009
 item	O	2abae3b5	DSN-22
@@ -429,6 +432,7 @@ item	O	cce7635b	UI-104
 item	O	cdf2b9ff	UTR-039
 item	O	ce070641	REQ-026
 item	O	cf0420fd	RULE-068
+item	O	d12898af	CR-013
 item	O	d2f90095	PRULE-004
 item	O	d3cbada1	STR-022
 item	O	d400d594	DSN-60
@@ -438,6 +442,7 @@ item	O	d4def30b	RULE-022
 item	O	d544a234	UT-48
 item	O	d5939538	REQ-041
 item	O	d69ea0da	DSN-06
+item	O	d6c6ee26	CR-014
 item	O	d6e1987d	RULE-007
 item	O	d7cfd2d9	UI-500
 item	O	d89f04ad	ST-034
@@ -587,6 +592,7 @@ item_version	O	1f8c960a	16	system_test_result	-	ST-16 결과		22313c4f87a84cad
 item_version	O	20187275	2	rule	47666bf7	2.6 외부 문자열은 null 종료를 가정하지 않는다.		0f7c709464cd1f89
 item_version	O	20efd282	6	unit_test_plan	-	AI 리포트가 형식을 따른다		a03fa95b443e6311
 item_version	O	213811d7	8	unit_test_result	-	UT-06 결과		6ceecac90339856a
+item_version	O	21d22c0b	40	change_request	-	문자열 Contains·StartsWith 비교 CRITERIA를 더한다	KT_CRITERIA_CONTAINS, KT_CRITERIA_STARTS_WITH, 실패 시 값 보고	7c3122ff871b80e5
 item_version	O	21f3b6a6	2	rule	-	3. 지역성		4ad4fd2921baf5c0
 item_version	O	23850611	6	unit_test_plan	-	번호 5개, 없는 ID, 같은 ID는 빌드가 실패한다		1e1512a91a61bd58
 item_version	O	23ad0811	21	design	-	뷰어 디렉토리 구조		96677a92e9244ae1
@@ -604,6 +610,8 @@ item_version	O	276a498c	22	unit_test_plan	-	디렉토리 추가, 빼기, 옮기�
 item_version	O	277b96c7	15	system_test_plan	-	Instrumented Test에서 kiotty TEST 7개가 JUnit 테스트 7개로 보고된다		d37ddf26562cddc3
 item_version	O	28756c4d	16	system_test_result	-	ST-27 결과		8973da1b32de9ae2
 item_version	O	28f55611	8	unit_test_result	-	UT-28 결과		79717c31cc784793
+item_version	O	29ee7ef6	40	change_request	-	Linux·macOS를 CI로 확인한다	ubuntu GCC·clang, macos clang job, 지원 플랫폼 표 갱신	1cf3ba59bc2dbaf2
+item_version	O	29ee7ef6	41	change_request	-	Linux·macOS를 CI로 확인한다	CI 는 이미 통과 중, README 지원 플랫폼 표만 v0.1.3 기준으로 갱신	706f20f6fbc69acc
 item_version	O	2a614f5e	14	unit_test_result	-	CR-008 이동·CI 후 전체 재실행		f38569c27f3c6674
 item_version	O	2a8b8df0	3	requirement	-	CRITERIA는 delta 이하(NEAR)와 delta 미만(STRICTLY_NEAR) 근접 비교를 제공한다.		9b5fb93dfec8dee4
 item_version	O	2abae3b5	12	design	-	흐름 5: 리포트와 이벤트 기록		b59e6e11177feb97
@@ -999,6 +1007,7 @@ item_version	O	cdf2b9ff	31	unit_test_result	-	UT-50 SAF 기기 확인 (CR-011)		
 item_version	O	ce070641	3	requirement	-	테스트 파일을 열면 탭이 생기고, 활성 탭의 파일만 감시된다.		8804d66bb4dda7ce
 item_version	X	ce070641	10	requirement	-	테스트 파일을 열면 탭이 생기고, 활성 탭의 파일만 감시된다.		8804d66bb4dda7ce
 item_version	O	cf0420fd	2	rule	-	7. 디렉토리 구조와 의존 방향		159fdaf523e29272
+item_version	O	d12898af	40	change_request	-	테스트 중 크래시를 결과에 기록한다	SEH·signal 처리, CRASH 레코드, 새 종료 코드	0b02ffb140ff4e0d
 item_version	O	d2f90095	3	private_rule	-	라이브러리는 예외를 던지지 않고, 예외를 켠 빌드에서만 TEST의 예외를 실패로 바꾼다.		9ccb1ab940f83048
 item_version	O	d3cbada1	16	system_test_result	-	ST-25 결과		4e36547b08fd7e02
 item_version	O	d400d594	21	design	-	i18n과 문장 조립		9965c155a4a44089
@@ -1013,6 +1022,7 @@ item_version	O	d69ea0da	5	design	-	테스트 파일 기록기		6226d052e62ee913
 item_version	O	d69ea0da	8	design	-	테스트 파일 기록기		0c3e9b02e44cf6e1
 item_version	O	d69ea0da	12	design	-	테스트 파일 기록기		e33017bd7e2813dc
 item_version	O	d69ea0da	35	design	-	테스트 파일 기록기		7f572393ce681d2d
+item_version	O	d6c6ee26	40	change_request	-	데스크톱 실행에서 JUnit XML 결과를 낸다	--junit PATH, TEST=testcase, Suite=testsuite	3582ea1dd7f9215f
 item_version	O	d6e1987d	2	rule	b160c0c4	1.4 Entity 는 값 객체다.	1.4 Entity 는 값 객체다. 포인터 없음, 고정 크기, 1024 바이트 이하.	0686afdb4c713b77
 item_version	O	d7cfd2d9	4	external_interface	-	GUI 테스트 어플리케이션		ef28518286bb267b
 item_version	X	d7cfd2d9	11	external_interface	-	GUI 테스트 어플리케이션		ef28518286bb267b
@@ -1173,6 +1183,8 @@ tag	O	20187275	수칙 종류	2	코딩 제약
 tag	O	20efd282	구현 상태	6	미구현
 tag	O	20efd282	구현 상태	8	구현 완료
 tag	O	213811d7	결과	8	PASS
+tag	O	21d22c0b	출처	40	사용자 피드백
+tag	O	21d22c0b	상태	40	백로그
 tag	O	21f3b6a6	수칙 종류	2	코딩 제약
 tag	O	23850611	구현 상태	6	미구현
 tag	O	23850611	구현 상태	8	구현 완료
@@ -1199,6 +1211,10 @@ tag	O	276a498c	구현 상태	22	미구현
 tag	O	276a498c	구현 상태	31	구현 완료
 tag	O	28756c4d	결과	16	PASS
 tag	O	28f55611	결과	8	PASS
+tag	O	29ee7ef6	출처	40	사용자 피드백
+tag	O	29ee7ef6	상태	40	백로그
+tag	O	29ee7ef6	상태	41	완료
+tag	O	29ee7ef6	진입 단계	41	Step 1
 tag	O	2a614f5e	결과	14	PASS
 tag	O	2a8b8df0	요구사항 종류	3	기능 요구사항
 tag	O	2abae3b5	설계 종류	12	동작 흐름
@@ -1649,6 +1665,8 @@ tag	O	cce7635b	인터페이스 종류	4	C 함수
 tag	O	cdf2b9ff	결과	31	PASS
 tag	O	ce070641	요구사항 종류	3	기능 요구사항
 tag	O	cf0420fd	수칙 종류	2	아키텍처
+tag	O	d12898af	출처	40	사용자 피드백
+tag	O	d12898af	상태	40	백로그
 tag	O	d2f90095	수칙 종류	3	코딩 제약
 tag	O	d3cbada1	결과	16	PASS
 tag	O	d400d594	설계 종류	21	모듈
@@ -1669,6 +1687,8 @@ tag	O	d69ea0da	구현 상태	8	변경 필요
 tag	O	d69ea0da	구현 상태	14	구현 완료
 tag	O	d69ea0da	구현 상태	35	변경 필요
 tag	O	d69ea0da	구현 상태	38	구현 완료
+tag	O	d6c6ee26	출처	40	사용자 피드백
+tag	O	d6c6ee26	상태	40	백로그
 tag	O	d6e1987d	수칙 종류	2	코딩 제약
 tag	O	d7cfd2d9	인터페이스 종류	4	GUI 뷰
 tag	O	d8b23d96	설계 종류	12	디렉토리
@@ -1995,6 +2015,7 @@ relation	O	276a498c	unit_test_plan	검증 설계 사항	5ecc26ba	22
 relation	O	277b96c7	system_test_plan	검증 요구사항	8beeac7a	15
 relation	O	28756c4d	system_test_result	대상 시스템 테스트	881cb2d6	16
 relation	O	28f55611	unit_test_result	대상 유닛 테스트	771fd381	8
+relation	O	29ee7ef6	change_request	영향 요구사항	c62d5f82	41
 relation	O	2a614f5e	unit_test_result	대상 유닛 테스트	06776883	14
 relation	O	2a614f5e	unit_test_result	대상 유닛 테스트	0acc31eb	14
 relation	O	2a614f5e	unit_test_result	대상 유닛 테스트	0ad685b2	14
@@ -3262,6 +3283,7 @@ body	O	1f8c960a	## 실행 명령\r\n- `powershell -NoProfile -ExecutionPolicy By
 body	O	20187275	- 경계에서는 `Span<const char>` 로 받고 UTF-8 유효성을 검사한다.\n- `FixedString` 은 항상 null 종료를 보장하고 `assign` 실패 시 비운다.\n
 body	O	20efd282	## 대상\n리포트 출력\n\n## 전제 조건\n모두 성공하는 프로그램과, CRITERIA 실패·PRE 실패·POST 건너뜀이 하나씩 있는 프로그램.\n\n## 행동\n각각 실행하고 표준 출력을 읽는다.\n\n## 기대 결과\n모두 성공이면 `RESULT total=N passed=N failed=0` 한 줄뿐. 실패 프로그램은 첫 줄 뒤에 실패 블록 세 개가 있고, CRITERIA 블록에 ID·STEP·CRITERIA·expected·actual·`파일:줄`이 모두 있다.\n
 body	O	213811d7	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: comparison_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\nint·uint64·double에서 같을 때·1 클 때·1 작을 때 여섯 비교가 기대대로다. 부호가 다른 정수(-1 대 1u, uint64 max 대 -1, uint8 200 대 int8 -56)도 수학적 값으로 비교하고, char 텍스트는 내용으로 비교한다.\n
+body	O	21d22c0b	## 목적\n문자열 일부를 확인하려면 지금은 `KT_CRITERIA_TRUE(n, "...", s.find(x) != npos)` 처럼 써야 하고, 실패하면 값 없이 false 만 보고된다.\n\n## 결정 (착수 때 정한다)\n- 후보 안: `KT_CRITERIA_CONTAINS(n, 요약, actual, expected)`, `KT_CRITERIA_STARTS_WITH(n, 요약, actual, expected)`. 실패 보고에 actual 과 expected 를 함께 남긴다. 받는 타입은 const char*, std::string, std::string_view.\n- 미정: ENDS_WITH 와 NOT 변형을 함께 넣을지, 비교 종류 이름(.ktf 의 비교 enum 값 추가와 포맷 버전), 뷰어 표시 문구, 긴 값 보고(CR-012 값 버퍼)와의 관계.\n\n## 범위\n헤더(매크로, 비교 종류), 헤더 머리 작성 요령, 뷰어 비교 표시, 이벤트 파일 포맷.\n\n## 출처\n2026-12-16 추천 목록 6번 중 문자열 비교, 사용자가 백로그로 선택.\n
 body	O	21f3b6a6	## 수칙\n3. 지역성\n
 body	O	23850611	## 대상\n매크로 계층의 컴파일 시점 검사\n\n## 전제 조건\n번호 5개 STEP, 없는 ID의 `KT_PRE_CONDITION`, 한 파일의 같은 ID, 두 파일의 같은 ID를 각각 담은 소스 네 개.\n\n## 행동\n세 컴파일러로 컴파일하고, 두 파일짜리는 링크한다.\n\n## 기대 결과\n앞의 셋은 컴파일 오류, 두 파일짜리는 링크 오류(중복 정의)다.\n
 body	O	23ad0811	## 역할\r\n`app/viewer` 아래 프런트엔드·백엔드·SAF 플러그인의 디렉토리와 각 디렉토리가 담는 것을 정한다. RULE-070(GUI)과 RULE-071 의존 방향을 두 언어에 나눠 적용한다.\r\n\r\n## 구성\r\n```\r\napp/viewer/\r\n  package.json, vite.config.ts, tsconfig.json, index.html\r\n  src/                          프런트엔드 (TypeScript, 프레임워크 없음)\r\n    main.ts                     di: 브리지 · viewModel · view 조립 (프런트엔드의 유일한 조립 지점)\r\n    core/                       format.ts({0} 치환), wildcard.ts, subscribers.ts\r\n    i18n/                       keys.ts, ko.ts, en.ts (DSN-60)\r\n    presentation/\r\n      view/                     app, tree, tab_bar, filter, summary, table, dialog, toast (+ styles/)\r\n      viewModel/                tree, tabs, table, filter, dialog, layout (DSN-59)\r\n    infra/                      tauri_bridge.ts: invoke · listen 래퍼 (DSN-58)\r\n  src-tauri/                    백엔드 (Rust)\r\n    Cargo.toml, build.rs, tauri.conf.json, capabilities/, icons/\r\n    src/\r\n      main.rs, lib.rs           진입. lib.rs 의 run() 은 di 만 부른다\r\n      di/                       저장소 구현 고르기, 상태 만들기, handler 등록 (유일한 조립 지점)\r\n      core/                     byte_reader.rs (길이 검사하는 little-endian 읽기)\r\n      domain/\r\n        entity/                 record, test_run, file_summary, directory, error_code (DSN-51, 32)\r\n        usecases/               directories/, scan/, watch/, files/ (DSN-57)\r\n        repository/             file_source.rs, settings_store.rs (trait 만)\r\n        states/                 app_state.rs (DSN-57)\r\n      datalayer/\r\n        repository/             native_file_source, saf_file_source, mock_file_source, json_settings_store\r\n        datasource/             record_parser.rs, settings_parser.rs (신뢰 경계, DSN-51, 35)\r\n      infra/                    directory_watcher.rs, ticker.rs, picker.rs (DSN-56)\r\n      presentation/handler/     commands.rs, events.rs (IPC 진입, DSN-58)\r\n    tests/                      통합 검증 (DSN-67)\r\n    gen/android/                tauri android init 생성물. 손댄 파일만 커밋한다 (DSN-66)\r\n  plugins/tauri-plugin-saf/     SAF 플러그인: Cargo.toml, build.rs, src/lib.rs, android/ (DSN-54)\r\n  fixtures/                     표본 테스트 파일 (*.ktf) 과 그것을 만드는 프로그램 (DSN-67)\r\n```\r\n- 이름 꼴은 언어 관례를 따른다 (PRULE-011): Rust 는 snake_case 파일·함수, TypeScript 는 snake_case 파일 + camelCase 함수, Kotlin 은 PascalCase 파일.\r\n- 의존 방향 (왼쪽을 오른쪽이 쓴다):\r\n  - 백엔드: `core ← domain, datalayer, infra, presentation` · `domain ← datalayer, presentation` · `infra ← datalayer, presentation` · `모두 ← di`.\r\n  - 프런트엔드: `core ← presentation, infra` · `i18n ← presentation/viewModel` · `infra ← presentation/viewModel` · `모두 ← main.ts`.\r\n- 프런트엔드는 domain·datalayer 를 두지 않는다. 화면 밖 상태와 판단은 모두 백엔드 domain 에 있고, 프런트엔드는 IPC 로 받은 값으로 문장을 조립해 그린다.\r\n\r\n## 의존\r\nDSN-01.\r\n\r\n## 이렇게 한 이유\r\n- 테스트 파일은 신뢰 경계 밖에서 오므로 해석과 실행 모델을 한 언어(Rust)에 모으고, Windows 와 Android 가 같은 코드를 쓴다 (실험 `temp/viewer/spike`: Android 도 fd 로 Rust 가 직접 읽음).\r\n- RULE-073 은 문장 조립을 View·ViewModel 에서만 하라고 하므로 i18n 은 프런트엔드에 둔다.\r\n- Tauri IPC 는 presentation 이 쓰는 third party 라 프런트엔드 `infra/` 에 둔다 (RULE-071). 백엔드 쪽 IPC 진입은 화면이 없으므로 GUI 의 view 가 아니라 데몬 꼴의 `presentation/handler` 를 쓴다.\r\n
@@ -3277,6 +3299,7 @@ body	O	276a498c	## 대상\r\n`usecases/directories` (DSN-57)\r\n\r\n## 전제 �
 body	O	277b96c7	## 준비\n공통 준비 (DSN-25·26 형태, `tests/system/android/`):\n- 샘플 Android 모듈 `:sample`이 `tests/system/android/sample_tests.cpp`(TEST 7개: 성공 5, 실패 2)를 공유 라이브러리로 빌드하고, 테스트 클래스는 `@RunWith(KiottyTestRunner::class)`와 `@KiottyLibrary`만 단 빈 클래스다.\n- 드라이버는 build 스킬의 `system-android` 단계다. Gradle을 돌린 뒤 JUnit XML 결과(`androidTest-results/connected`, `test-results/testDebugUnitTest`)를 읽어 판정한다. 실패 2건은 기대한 것이므로 Gradle 실패 자체는 판정에 쓰지 않는다.\n\n- 기기 연결.\n\n## 절차\n1. `:sample:connectedDebugAndroidTest`\n2. JUnit XML을 읽는다.\n\n## 기대 결과\n1~2. 샘플 클래스의 testcase가 7개이고, 이름이 TEST ID와 같으며, 5개 성공·2개 실패다.\n
 body	O	28756c4d	## 실행 명령\n- `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/build/build.ps1 -Toolchain export` (`tests/unit/export_check.ps1`: 임시 git 저장소에서 `tools/export_header.sh`와 `.ps1`을 밖에서 실행)\n- GitHub Actions `checks` 실행 48004267770의 Linux 단계 (tag 없는 HEAD에서 `export_header.sh` 거부)\n\n## 실패 내용\n없음. tag 없음, `nightly` tag, `v0.1.0` 뒤 헤더 수정의 세 저장소에서 두 스크립트 모두 종료 코드 1과 이유 한 줄을 내고 출력 파일을 만들지 않았다.\n
 body	O	28f55611	## 실행 명령\n`powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skills\\build\\build.ps1 -Toolchain all`\n\n대상 프로그램: suite_check, suite_limit_63_check, suite_limit_64_check\n\n## 실패 내용\n없음.\n\n## 확인한 것\nB_SUITE를 먼저 정의해도 이름 순으로 A_SUITE=0, B_SUITE=1. 두 파일의 A_SUITE 패턴이 합쳐지고, A_SUITE를 고르면 X, Y1, 선행 BASE, X의 POST만 실행된다. Suite 63개는 실행되고(마스크 63비트), 64개는 runTests·listTests 모두 TOO_MANY_SUITES.\n
+body	O	29ee7ef6	## 목적\nREADME 의 지원 플랫폼 표에서 Linux(GCC, clang)와 macOS(clang)가 "지원 대상, 아직 확인하지 않음" 이다. GitHub Actions runner 로 자체 검증을 돌려 확인 상태를 채운다.\n\n## 결정 (착수 때 정한다)\n- 후보 안: checks 워크플로에 ubuntu(GCC, clang), macos(clang) job 을 더해 tests/unit·tests/system 을 돌린다. `tools/export_header.sh` 도 함께 확인한다.\n- 참고: CR-008 이 Linux·macOS CI 를 다뤘으나 지금 표는 미확인이다. 착수 때 그 결과와 현재 워크플로를 먼저 확인한다.\n- 미정: 실패하는 경우 고칠 범위(링커 섹션 수집, 경로, 로케일), sanitizer job 추가 여부.\n\n## 범위\n.github/workflows, 필요하면 헤더의 플랫폼 분기, README 지원 플랫폼 표.\n\n## 출처\n2026-12-16 추천 목록 7번, 사용자가 백로그로 선택.\n\n## 결과 (2026-12-17)\n- 확인해 보니 CR-008 이 더한 checks 워크플로의 ubuntu(g++, clang++)·macos(clang++) job 이 2026-12-08 부터 돌고 있었고, v0.1.1·v0.1.2·v0.1.3 태그에서 모두 성공했다. v0.1.3(2fb2edc) 실행: 세 job 모두 `100% tests passed out of 83` (ST-35-korean 은 Windows 전용이라 83). ubuntu 에서 export_header.sh 도 `acme_test.hpp (v0.1.3, prefix ACME_)` 를 만들었다.\n- 비어 있던 것은 README 지원 플랫폼 표뿐이었다 (0.1.0 때 문구가 남음).\n- 사용자 결정: 통과로 본다. README 표를 "자체 검증 통과 (GitHub Actions, v0.1.3까지)" 로 고치고 닫는다. 코드·워크플로 변경 없음. macOS export 확인, sanitizer job 은 하지 않았다.\n
 body	O	2a614f5e	## 실행 명령\n- `powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\skillsuilduild.ps1 -Toolchain mingw|msvc|export` (이 PC)\n- GitHub Actions `checks` 실행 47993702543 (커밋 8a97fbe, ubuntu-latest g++·clang++, macos-latest clang++)\n- Android arm64·armv7·Gradle: `tests/unit` 이동 직후 같은 세션에서 `-Toolchain android-arm64|android-armv7|android-gradle` (기기 R54W7047RLM)\n\n## 실패 내용\n최종 실행에서는 없음. 진행 중 macOS에서 두 번 실패해 고쳤다.\n1. Apple clang이 `_FORTIFY_SOURCE`를 미리 정의해 `-D_FORTIFY_SOURCE=2`가 `-Werror`로 빌드 실패 → `-U` 후 정의 (DSN-17).\n2. Mach-O ASan이 슬롯 사이 redzone을 넣어 섹션 순회가 global-buffer-overflow로 중단(27/34) → 슬롯에 `no_sanitize("address")` (DSN-11).\n\n## 확인한 것\n- MinGW 34/34, MSVC 34/34, export_check 49/0, prefix_check 10/0.\n- Linux GCC 34/34, Linux clang 34/34(ASan+UBSan), macOS clang 34/34(ASan+UBSan). Linux에서 export_header.sh가 tag 없는 HEAD를 거부.\n- Android: arm64·armv7 기기 실행, Gradle BridgeTest 기기 4/0, 로컬 JVM 3+1/0 (이동 직후). 이후 헤더 변경은 `__APPLE__` 구역뿐이라 Android 빌드에 영향이 없다. 최종 재실행 때는 기기가 연결되어 있지 않았다.\n
 body	O	2a8b8df0	## 진술\nCRITERIA는 delta 이하(NEAR)와 delta 미만(STRICTLY_NEAR) 근접 비교를 제공한다.\n\n## 근거 시나리오\n개발자가 부동소수 결과를 기대 값과 허용 오차로 비교한다. 두 매크로는 모두 (actual, expected, delta)를 받는다.\n\n## 인수 조건\n- 전제 조건: actual과 expected의 차이가 정확히 delta다.\n  행동: NEAR와 STRICTLY_NEAR를 실행한다.\n  기대 결과: NEAR는 통과하고 STRICTLY_NEAR는 실패한다.\n
 body	O	2abae3b5	## 역할\n실행의 출력 두 가지, 테스트 파일(이벤트)과 AI 리포트가 언제 쓰이는지 정한다.\n\n## 구성\n- 테스트 파일 (`--output`이 있을 때만):\n  1. 실행 전: 머리, BEGIN_RUN, 정의 레코드 전부 (고르지 않은 TEST 포함).\n  2. 실행 중: 상태가 바뀔 때마다 레코드 하나. 레코드마다 flush해서 읽는 쪽이 실행 중에도 따라온다.\n  3. 실행 후: 환경 소멸 뒤 END_RUN(합계)을 쓰고 닫는다.\n- 리포트: 파일을 닫은 뒤 표준 출력에 `RESULT` 줄과 실패 블록을 쓴다. 쓰기 실패가 있었으면 경고 한 줄을 더한다.\n- 종료 코드: 실패 수가 0이면 0, 아니면 1.\n- JNI에서는 리포트 대신 `run`이 실패 블록과 같은 문장을 돌려준다.\n\n## 의존\nDSN-06 (기록기), DSN-10 (결과 모델, 리포트), DSN-05 (합계, 종료 코드), DSN-12 (JNI 메시지).\n\n## 이렇게 한 이유\n파일은 사람이 실행 중에 보는 것이라 바로바로 쓰고, 리포트는 AI가 끝난 뒤 읽는 것이라 한 번에 짧게 쓴다 (REQ-018, REQ-020).\n
@@ -3583,6 +3606,7 @@ body	O	cce7635b	## 시그니처\n```cpp\nKT_CRITERIA_IN_OPEN_RANGE(n…, "설명
 body	O	cdf2b9ff	## 실행 명령\n- `build.ps1 -Toolchain viewer-android` 로 만든 APK (커밋 21e477f) 를 SM-X710 에 설치.\n- 사용자가 기기에서 직접 확인 (2026-12-10): `+ 디렉토리 열기` 로 문서 트리 선택, 목록 읽기, 파일 열기, 지우기, 목록에서 빼기.\n\n## 실패 내용\n없음. 사용자 확인 결과 "SAF 잘 돌아가 OK".\n
 body	O	ce070641	## 진술\n테스트 파일을 열면 탭이 생기고, 활성 탭의 파일만 감시된다.\n\n## 근거 시나리오\n사용자가 여러 테스트 파일을 탭으로 열어 두고 하나씩 본다.\n\n## 인수 조건\n- 전제 조건: 탭 두 개가 열려 있고 A 탭이 활성이다.\n  행동: B 탭의 파일에 레코드가 덧붙는다.\n  기대 결과: B 파일은 읽히지 않는다.\n- 전제 조건: 같은 상태다.\n  행동: B 탭을 활성으로 바꾼다.\n  기대 결과: B 파일의 최신 내용이 보인다.\n
 body	O	cf0420fd	## 수칙\n7. 디렉토리 구조와 의존 방향\n
+body	O	d12898af	## 목적\nTEST 실행 중 프로세스가 죽으면(segfault, abort, 0 나누기 등) 그 TEST 가 진행 중인 채로 이벤트 파일이 끝난다. AI 리포트도 나오지 않아 어느 TEST·STEP 에서 왜 죽었는지 알 수 없다.\n\n## 결정 (착수 때 정한다)\n- 후보 안: Windows 는 SEH(UnhandledExceptionFilter / vectored handler), POSIX·Android 는 sigaction(SIGSEGV, SIGABRT, SIGFPE, SIGILL, SIGBUS) 으로 잡는다. 잡으면 현재 TEST·STEP 과 신호 이름을 .ktf 레코드 하나와 리포트 한 블록으로 남기고 새 종료 코드로 끝낸다.\n- 처리기 안에서는 async-signal-safe 함수만 쓴다. 미리 확보한 버퍼와 write/WriteFile 로 기록한다.\n- 다른 안: TEST 마다 자식 프로세스로 격리 — 이어서 실행할 수 있지만 Android JNI 와 맞지 않고 느리다.\n- 미정: 죽은 뒤 다음 TEST 를 이어 갈지(불가에 가까움), Android JUnit 러너에 어떻게 보일지, 처리기 설치를 끌 선택지.\n\n## 범위\n헤더(신호·SEH 처리, 레코드 종류 추가), 이벤트 파일 포맷 버전, 뷰어의 CRASH 표시, README 종료 코드 표.\n\n## 출처\n2026-12-16 추천 목록 1번, 사용자가 백로그로 선택.\n
 body	O	d2f90095	## 수칙\n- 라이브러리 자신의 에러는 `Result<Value, Code>` 리턴값으로만 전달한다. `Code`는 헤더의 공개 에러 enum이고 0이 성공이다. 예외, `errno`, 전역 에러 상태는 쓰지 않는다.\n- `__cpp_exceptions`가 켜진 빌드에서만 TEST 본문 호출을 `try`로 감싸, 예외를 현재 STEP과 TEST의 실패로 기록한다.\n- `-fno-exceptions` 빌드에서는 `try`가 없다.\n\n## 범위\n실행기가 TEST 본문을 부르는 곳.\n\n## 공통 수칙과 다른 이유\n사용자 코드가 던진 예외로 테스트 프로그램이 죽으면 그때까지의 결과와 나머지 테스트를 잃는다.\n\n## 대체하는 공통 수칙\nRULE-053\n
 body	O	d3cbada1	## 실행 명령\r\n- `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/build/build.ps1 -Toolchain mingw` 와 `-Toolchain msvc` (CTest `ST-25-tree`)\r\n- GitHub Actions `checks` 실행 48004267770 (커밋 54a5416, ubuntu-latest g++·clang++, macos-latest clang++)\r\n\r\n## 실패 내용\r\n없음. MinGW·MSVC·Linux GCC·Linux clang·macOS clang에서 모두 통과 (CTest 69/69).\n
 body	O	d400d594	## 역할\n\n화면 문장의 Key 와 언어별 값을 두고 viewModel 이 문장을 조립하게 한다 (RULE-073, PRULE-013).\n\n\n\n## 구성\n\n- `i18n/keys.ts`: Key 이름 목록. `ko.ts`, `en.ts`: Key → 문장. 빠진 Key 는 타입 검사로 막는다 (`Record<Key, string>`).\n\n- 치환은 `core/format.ts` 의 `format(template, args)` 로 `{0}`, `{1}` 자리표시자만 쓴다.\n\n- 처음 언어는 OS 언어(`navigator.language`)가 한국어면 ko, 아니면 en. 상단 막대 버튼으로 바꾼다.\n\n- 백엔드 오류 코드 → Key 표는 viewModel 하나(`dialog_view_model`·`table_view_model` 이 같이 쓰는 `error_text.ts`)에만 둔다. `ACCESS_DENIED` 는 파일과 디렉토리에 같은 문장(`접근 권한이 없습니다`)을 쓴다.\n- `i18n/locale.ts`: `lookupText(key, language, args)`, 처음 언어 고르기, 언어 바꾸기.\n- `core/format.ts` 의 `formatTime(ms)` 가 시각을 `YYYY-MM-DD HH:MM:SS` 로 만든다.\n\n\n\n## 의존\n\nDSN-50.\n\n\n\n## 이렇게 한 이유\n\ndomain·datalayer 는 문장을 만들지 않으므로(RULE-073) 백엔드에는 i18n 이 없다.\n\n
@@ -3592,6 +3616,7 @@ body	O	d4def30b	- 알 수 없는 값은 거부한다 (deny-by-default). `-Wswitc
 body	O	d544a234	## 대상\r\n`native_file_source` (DSN-53)\r\n\r\n## 전제 조건\r\n임시 디렉토리: 파일 3개(하나는 `.ktf` 아님), 하위 디렉토리 안 파일 1개. 한글 이름 파일 포함.\r\n\r\n## 행동\r\n1. `list` 한다.\r\n2. 파일 하나를 `open` 해 둔 채, 다른 핸들로 그 파일에 덧붙이고, 이름을 바꾸지 않고 지운다.\r\n3. `read_from(offset)` 으로 덧붙인 부분을 읽는다 (2의 지우기 전).\r\n\r\n## 기대 결과\r\n- 목록은 바로 아래 파일 3개뿐이고 이름은 UTF-8 로 맞다 (확장자로 거르지 않는다).\r\n- 열어 둔 동안에도 덧붙이기와 지우기가 성공한다.\r\n- `read_from` 이 덧붙인 바이트만 돌려준다.\r\n
 body	O	d5939538	## 진술\nexport 스크립트는 POSIX sh용 .sh와 Windows PowerShell 5.1용 .ps1로 제공되고, 같은 입력에서 같은 결과를 낸다.\n\n## 근거 시나리오\nLinux·macOS 사용자는 .sh를, Windows 사용자는 .ps1을 쓴다.\n\n## 인수 조건\n- 전제 조건: 같은 tag, 같은 접두사가 있다.\n  행동: 두 스크립트를 각각 돌린다.\n  기대 결과: 두 출력이 바이트 단위로 같다.\n
 body	O	d69ea0da	## 역할\nUI-301·302 형식의 레코드를 테스트 파일에 덧붙인다.\n\n## 구성\n- 정의·상태 레코드는 실행기 소유의 작업 버퍼에서 조립한다. 버퍼 크기는 `createTables` 때 가장 긴 정의 문자열로 계산해 한 번 확보한다.\n- CHANGE_CRITERIA_STATUS는 값 길이에 한도가 없어 조각으로 쓴다: 값 4개의 글자 길이를 먼저 재고(`formatValue`로 길이만), 레코드 머리·고정 본문을 작업 버퍼에서 쓴 뒤, 값마다 길이(u32)와 `forEachValuePiece`(DSN-04)의 조각을 원본에서 바로 쓰고, 8 정렬 패딩을 쓴다. 문자열 원문은 복사하지 않는다.\n- 레코드 하나 = 쓰기 여러 번 + flush 한 번. 읽는 쪽은 길이 머리로 레코드가 다 올 때까지 기다리므로(UI-301) 레코드 중간에서 끊긴 파일도 안전하다.\n- 쓰기 실패는 `FILE_WRITE_FAILED`로 남기고, 테스트 실행은 계속한다. 리포트 첫 줄 뒤에 경고 한 줄을 붙인다.\n- 파일 열기·상위 폴더 만들기 실패는 실행 전 오류다 (`FILE_OPEN_FAILED`, 종료 코드 2).\n- 정의 레코드 순서: DEFINE_SUITE → DEFINE_TEST → DEFINE_PRE_CONDITION → DEFINE_STEP → DEFINE_CRITERIA. 고르지 않은 TEST도 모두 싣는다.\n- 상태 레코드를 쓰는 곳: TEST RUNNING·SUCCESS·FAIL(건너뛴 POST는 FAIL 하나), STEP DOING·SUCCESS·FAIL, 판정마다 CHANGE_CRITERIA_STATUS(값 문자열 4개: 실패면 항상, 통과면 `keep_values`일 때, 아니면 빈 문자열), 선행 조건 판정마다 CHANGE_PRE_CONDITION_STATUS.\n- 정수는 구조체를 그대로 복사해 쓴다. 지원하는 모든 대상(x86-64, ARM의 Windows·Linux·Android·macOS)이 little-endian이라 그대로 UI-301과 같다.\n- `tests/unit/event_reader.hpp`가 읽는 쪽과 같은 방식(offset 기억, 머리·길이가 다 올 때까지 대기)의 검증용 읽기 함수다.\n- 쓰기 실패 경고 줄(`WARNING cannot write output file`)은 구현했지만 실패를 만들 방법이 없어 자체 검증에 넣지 않았다.\n\n## 의존\nDSN-10 (레코드에 싣는 결과 배열), DSN-02 (정의 문자열), DSN-04 (값 조각), DSN-11 (파일 열기·쓰기). 부르는 쪽은 실행기(DSN-05)다.\n\n## 이렇게 한 이유\n읽는 쪽(뷰어)은 offset 뒤만 읽고, 길이 머리로 끊긴 레코드를 알아본다 (사용자 결정 Q11). 긴 값은 원본에서 바로 써 값 버퍼 크기와 상관없이 파일에는 끝까지 남는다 (REQ-010). flush 비용은 R4로 측정한다.\n
+body	O	d6c6ee26	## 목적\nGitHub Actions, Jenkins, GitLab 이 테스트 결과를 바로 읽도록 데스크톱 실행에서도 JUnit XML 을 낸다. 지금은 Android 러너만 JUnit 결과를 낸다.\n\n## 결정 (착수 때 정한다)\n- 후보 안: 명령행 `--junit PATH`, `RunOptions` 필드. TEST 하나가 testcase 하나, Suite 가 testsuite. 실패한 CRITERIA 는 failure 메시지에 AI 리포트와 같은 블록을 넣는다. `--output` 처럼 없는 상위 폴더를 만든다.\n- 다른 안: .ktf 를 JUnit XML 로 바꾸는 별도 도구 — 헤더 하나라는 특징은 지키지만 CI 설정이 한 단계 늘어난다.\n- 미정: 여러 Suite 에 속한 TEST 의 배치, 실행 시간 기록, XML 이스케이프와 UTF-8 처리, 크래시 기록(CR-013)과의 관계.\n\n## 범위\n헤더(XML 기록기), README 사용법, CI 에서 결과 게시 예시.\n\n## 출처\n2026-12-16 추천 목록 3번, 사용자가 백로그로 선택.\n
 body	O	d6e1987d	```cpp\nstruct Entity\n{\n    FixedString<32> name;\n    FixedString<64> id;\n    int32_t         value;\n};\nstatic_assert(sizeof(Entity) <= 1024, "Entity must fit on the stack");\n```\n
 body	O	d7cfd2d9	## 시그니처\n`app/viewer`의 Tauri 데스크톱 앱. 왼쪽 파일 목록, 오른쪽 탭 영역 (UI-501~504).\n\n## 사전조건\nWindows, Linux, macOS 데스크톱.\n\n## 사후조건\nUI-501~504 참고.\n\n## 에러 코드\n읽을 수 없는 파일은 목록에 표시하되 열면 이유를 보여 준다.\n\n## 소유권\n뷰어는 테스트 파일을 읽기만 한다.\n
 body	O	d89f04ad	## 준비\n공통 준비 (DSN-23 형태, `tests/system/`):\n- 샘플 프로그램은 사용자 코드처럼 `include/kiotty_test.hpp` 하나만 include 경로에 두고 빌드한다. `kt::implementation`을 쓰지 않는다.\n- 드라이버 `tests/system/run_case.cmake`가 프로그램을 인자와 함께 실행하고 종료 코드, 표준 출력, 표준 오류를 정규식으로 판정한다. 테스트 파일은 `event_dump`(UI-301·302만 보고 레코드를 한 줄씩 글로 바꾸는 도구)로 읽어 판정한다.\n- 각 ST는 CTest 이름 `ST-xx-…`로 등록하고, MinGW·MSVC·Linux·macOS(CI)에서 같은 절차로 돈다.\n\n- `sample_app`, `uint16_t tag = 0x0010`, `int value = -1`, ST-33의 `StColor`.\n  - `ST_HEX_TAG`: `EQUAL(kt::hex(tag), 0x0020)` 실패.\n  - `ST_HEX_NEGATIVE`: `EQUAL(kt::hex(value), 1)` 실패.\n  - `ST_HEX_ENUM`: `EQUAL(kt::hex(StColor::RED), StColor::BLUE)` 실패.\n  - `ST_HEX_SAME`: `EQUAL(kt::hex(tag), 0x0010)`과 `EQUAL(tag, 0x0010)`이 모두 통과한다.\n\n## 절차\n1. `sample_app --filter ST_HEX_* --output hex.ktf`, 그리고 `event_dump hex.ktf`\n\n## 기대 결과\n1. 종료 코드 1, `RESULT total=4 passed=1 failed=3`. 리포트와 테스트 파일 모두:\n   - `ST_HEX_TAG`: actual `0x10`, expected `32`.\n   - `ST_HEX_NEGATIVE`: actual `0xffffffff`, expected `1`.\n   - `ST_HEX_ENUM`: actual `RED(0x1)`, expected `BLUE(2)`.\n   - `ST_HEX_SAME`은 실패 블록이 없다.\n
