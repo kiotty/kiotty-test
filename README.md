@@ -4,15 +4,16 @@ C++17 single header 테스트 라이브러리: `include/kiotty_test.hpp`.
 
 ## Version
 
-0.1.3
+0.2.0
 
-버전은 이 파일에만 적는다. 릴리스는 같은 이름의 git tag(`v0.1.3`)로 표시하고, export 스크립트는 그 tag 위에서만 헤더를 내준다.
+버전은 이 파일에만 적는다. 릴리스는 같은 이름의 git tag(`v0.2.0`)로 표시하고, export 스크립트는 그 tag 위에서만 헤더를 내준다.
 
 ## 특징
 
 - 헤더 하나, 표준 라이브러리 외 의존성 없음. 예외와 RTTI를 끈 빌드(`-fno-exceptions -fno-rtti`, `/EHs-c- /GR-`)에서 동작한다.
 - 테스트를 실행하지 않고도 모든 TEST·STEP·CRITERIA·선행 조건·Suite 정의를 링커 섹션에서 모은다 (`--list`).
 - 실패 리포트는 AI가 읽기 쉬운 짧은 텍스트다. 첫 줄이 `RESULT total= passed= failed=`이고, 실패한 TEST만 블록 하나씩 나온다.
+- 공유 시나리오(`KT_SCENARIO`/`KT_RUN_SCENARIO`)와 입력 표 시험(`KT_TEST_CASES`, 1~4축 조합, `KT_TEST_CASES_IF`)으로 본문 매크로 없이 같은 과정을 여러 입력에 돌린다. 케이스마다 TEST 하나(`ID[값1,값2]`)로 나오고, 뷰어는 묶음 행·상세 화면·격자로 보인다.
 - `--output`으로 실행 과정을 이벤트 파일(길이 머리가 붙은 레코드)에 덧붙인다. 잘린 파일도 마지막 완전한 레코드까지 읽힌다.
 - Android: JNI 브리지와 Kotlin JUnit 러너(`android/kiotty`)로 TEST마다 JUnit 결과를 낸다. 로컬 JVM Unit Test도 같은 러너로 돌린다.
 
