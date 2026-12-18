@@ -10,12 +10,13 @@ const MARKS: Readonly<Record<TabMark, string>> = {
 };
 
 function tabHtml(tab: TabScreen): string {
-  const location = esc(tab.location);
+  const key = esc(tab.key);
   const active = tab.isActive ? " active" : "";
   const gone = tab.mark === "GONE" ? " gone" : "";
-  return `<div class="tab${active}${gone}" data-tab="${location}" title="${esc(tab.title)}">
-    <span class="tname">${esc(tab.text)}</span>${MARKS[tab.mark]}
-    <button class="x" data-close="${location}" aria-label="close">×</button></div>`;
+  const kind = tab.kindText === null ? "" : `<span class="kind">${esc(tab.kindText)}</span>`;
+  return `<div class="tab${active}${gone}" data-tab="${key}" title="${esc(tab.title)}">
+    ${kind}<span class="tname">${esc(tab.text)}</span>${MARKS[tab.mark]}
+    <button class="x" data-close="${key}" aria-label="close">×</button></div>`;
 }
 
 export function renderTabs(bar: Element, tabs: readonly TabScreen[]): void {

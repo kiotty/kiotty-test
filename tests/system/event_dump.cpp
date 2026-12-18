@@ -199,6 +199,49 @@ private:
             _lines.push_back(std::string(is_post ? "DEFINE_POST " : "DEFINE_TEST ") + id + " \"" + summary + "\"");
             return true;
         }
+        case kf::RecordKind::DEFINE_CASE_GROUP: {
+            kf::DefineCaseGroupBody body{};
+            std::string id;
+            std::string summary;
+            std::string file;
+            if (!readBody(record, length, body) || !readText(record, length, id) || !readText(record, length, summary) ||
+                !readText(record, length, file) || body.axis_count > kt::MAX_CASE_AXIS_COUNT) {
+                return false;
+            }
+            std::string axes[kt::MAX_CASE_AXIS_COUNT];
+            for (uint32_t axis = 0; axis < body.axis_count; ++axis) {
+                if (!readText(record, length, axes[axis])) {
+                    return false;
+                }
+            }
+            std::string line = "DEFINE_CASE_GROUP " + id + " count=" + std::to_string(body.case_count) +
+                               " excluded=" + std::to_string(body.excluded_count) + " axes=";
+            for (uint32_t axis = 0; axis < body.axis_count; ++axis) {
+                line += (axis == 0 ? "" : ",") + axes[axis] + "(";
+                for (uint32_t row = 0; row < body.axis_value_counts[axis]; ++row) {
+                    std::string value;
+                    if (!readText(record, length, value)) {
+                        return false;
+                    }
+                    line += (row == 0 ? "" : " ") + value;
+                }
+                line += ")";
+            }
+            _lines.push_back(line);
+            return true;
+        }
+        case kf::RecordKind::DEFINE_SCENARIO: {
+            kf::DefineScenarioBody body{};
+            std::string name;
+            std::string file;
+            std::string call_file;
+            if (!readBody(record, length, body) || !readText(record, length, name) || !readText(record, length, file) ||
+                !readText(record, length, call_file)) {
+                return false;
+            }
+            _lines.push_back("DEFINE_SCENARIO " + testId(body.test_index) + " " + std::to_string(body.number) + " " + name);
+            return true;
+        }
         case kf::RecordKind::DEFINE_PRE_CONDITION: {
             kf::DefinePreConditionBody body{};
             if (!readBody(record, length, body)) {

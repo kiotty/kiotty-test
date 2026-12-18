@@ -4,6 +4,7 @@ import type {
   CriteriaRow,
   CriteriaStatus,
   CriteriaType,
+  ScenarioValue,
   StepRow,
   StepStatus,
   TestRow,
@@ -23,12 +24,14 @@ const STEP_COLORS: Readonly<Record<StepStatus, Color>> = {
   DOING: "black",
   SUCCESS: "blue",
   FAIL: "red",
+  NOT_APPLICABLE: "na",
 };
 
 const CRITERIA_COLORS: Readonly<Record<CriteriaStatus, Color>> = {
   PENDING: "gray",
   SUCCESS: "blue",
   FAIL: "red",
+  NOT_APPLICABLE: "na",
 };
 
 type Shape = "BOOLEAN" | "ONE" | "RANGE" | "NEAR";
@@ -56,7 +59,12 @@ export interface Line {
   readonly target: string | null;
   readonly depth: number;
   readonly value: string | null;
+  // CR-017: a scenario header line, and the "used by n/N cases" note of a case group row.
+  readonly isHeader: boolean;
+  readonly note: string | null;
 }
+
+const PLAIN = { isHeader: false, note: null } as const;
 
 function word(text: string, language: Language): string {
   const words: Readonly<Record<string, Key>> = { true: "WORD_TRUE", false: "WORD_FALSE" };
@@ -91,7 +99,7 @@ function numbered(number: readonly number[]): string {
 export function stepLine(step: StepRow): Line {
   const text = `${numbered(step.number)} ${step.description}`;
   const depth = step.number.length - 1;
-  return { color: STEP_COLORS[step.status], text, target: null, depth, value: null };
+  return { color: STEP_COLORS[step.status], text, target: null, depth, value: null, ...PLAIN };
 }
 
 // A failed criteria always has values. A passed one has them only in a file written with --keep-values (CR-012);
@@ -105,7 +113,8 @@ export function criteriaLine(criteria: CriteriaRow, language: Language): Line {
   const isShown = criteria.status === "FAIL" || (criteria.status === "SUCCESS" && hasValues(criteria));
   const value = isShown ? valueText(criteria, language) : null;
   const text = `${numbered(criteria.number)} ${criteria.description}`;
-  return { color: CRITERIA_COLORS[criteria.status], text, target: null, depth: 0, value };
+  const depth = criteria.scenario === null ? 0 : 1;
+  return { color: CRITERIA_COLORS[criteria.status], text, target: null, depth, value, ...PLAIN };
 }
 
 export function preConditionLines(row: TestRow, rows: readonly TestRow[]): readonly Line[] {
@@ -113,6 +122,53 @@ export function preConditionLines(row: TestRow, rows: readonly TestRow[]): reado
     const target = rows.find((other) => other.id === pre.targetId && other.kind === "TEST");
     const text = `${at + 1}. ${target?.summary ?? ""}`;
     const color = CRITERIA_COLORS[pre.status];
-    return { color, text, target: pre.targetId, depth: 0, value: null };
+    return { color, text, target: pre.targetId, depth: 0, value: null, ...PLAIN };
   });
+}
+
+export function scenarioHeader(scenario: ScenarioValue, note: string | null = null): Line {
+  const text = `${scenario.number} ${scenario.name}`;
+  const color = STEP_COLORS[scenario.status];
+  return { color, text, target: null, depth: 0, value: null, isHeader: true, note };
+}
+
+interface InScenario {
+  readonly scenario: ScenarioValue | null;
+}
+
+// CR-017 (UI-714): lines of one scenario call go under one header line; a hidden "not applicable" line also
+// hides a header that has no line left.
+function withScenarios<Item extends InScenario>(
+  items: readonly Item[],
+  toLine: (item: Item) => Line,
+  hideNotApplicable: boolean,
+): readonly Line[] {
+  const lines: Line[] = [];
+  let current: number | null = null;
+  for (const item of items) {
+    const line = toLine(item);
+    if (hideNotApplicable && line.color === "na") {
+      continue;
+    }
+    const number = item.scenario?.number ?? null;
+    if (item.scenario !== null && number !== current) {
+      lines.push(scenarioHeader(item.scenario));
+    }
+    current = number;
+    lines.push(line);
+  }
+  return lines;
+}
+
+export function stepLines(row: TestRow, hideNotApplicable = false): readonly Line[] {
+  return withScenarios(row.steps, stepLine, hideNotApplicable);
+}
+
+export function criteriaLines(
+  row: TestRow,
+  language: Language,
+  hideNotApplicable = false,
+): readonly Line[] {
+  const toLine = (criteria: CriteriaRow) => criteriaLine(criteria, language);
+  return withScenarios(row.criteria, toLine, hideNotApplicable);
 }

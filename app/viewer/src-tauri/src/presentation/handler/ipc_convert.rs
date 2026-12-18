@@ -1,11 +1,12 @@
 use super::ipc_values::{
-    CriteriaRow, DirectoryValue, FileValue, PreConditionRow, RunSnapshot, StepRow, SummaryValue,
-    TestRow, Tree,
+    CaseGroupValue, CriteriaRow, DirectoryValue, FileValue, PreConditionRow, RunSnapshot,
+    ScenarioValue, StepRow, SummaryValue, TestRow, Tree,
 };
 use crate::core::indexed::select;
-use crate::domain::entity::record::Number;
+use crate::domain::entity::record::{DefineCaseGroup, INVALID_INDEX, Number};
 use crate::domain::entity::test_run::{
-    CriteriaEntry, PreConditionEntry, StepEntry, TestEntry, TestRun, file_state, summarize,
+    CriteriaEntry, PreConditionEntry, StepEntry, TestEntry, TestRun, criteria_state, file_state,
+    pre_condition_state, scenario_state, step_state, summarize,
 };
 use crate::domain::states::app_state::{AppState, DirectoryState, FileSummary};
 
@@ -38,7 +39,27 @@ pub fn snapshot_of(state: &AppState) -> Option<RunSnapshot> {
     let run = active.reader.run();
     let rows = run.tests.iter().map(|test| test_row(run, test)).collect();
     let location = active.location.0.clone();
-    Some(RunSnapshot { location, rows, summary: summary_value(run), error: active.error })
+    let case_groups = case_groups_of(run);
+    Some(RunSnapshot { location, case_groups, rows, summary: summary_value(run), error: active.error })
+}
+
+pub fn case_groups_of(run: &TestRun) -> Vec<CaseGroupValue> {
+    run.case_groups.iter().map(case_group_value).collect()
+}
+
+fn case_group_value(group: &DefineCaseGroup) -> CaseGroupValue {
+    CaseGroupValue {
+        index: group.case_group_index,
+        id: group.id.clone(),
+        summary: group.summary.clone(),
+        file: group.file.clone(),
+        line: group.line,
+        axis_names: group.axis_names.clone(),
+        axis_values: group.axis_values.clone(),
+        first_test: group.first_test_index,
+        case_count: group.case_count,
+        excluded_count: group.excluded_count,
+    }
 }
 
 pub fn rows_of(run: &TestRun, indexes: &[u32]) -> Vec<TestRow> {
@@ -59,6 +80,27 @@ pub fn summary_value(run: &TestRun) -> SummaryValue {
     }
 }
 
+fn case_group_of(definition_index: u32) -> Option<u32> {
+    (definition_index != INVALID_INDEX).then_some(definition_index)
+}
+
+fn axis_values_of(run: &TestRun, test: &TestEntry) -> Vec<u16> {
+    let group = usize::try_from(test.definition.case_group_index).ok();
+    let axis_count = group.and_then(|index| run.case_groups.get(index)).map_or(0, |group| group.axis_names.len());
+    test.definition.axis_value_indices[..axis_count].to_vec()
+}
+
+fn scenario_of(run: &TestRun, test: &TestEntry, scenario_index: u32) -> Option<ScenarioValue> {
+    let scenario = run.scenarios.get(usize::try_from(scenario_index).ok()?)?;
+    Some(ScenarioValue {
+        number: scenario.number,
+        name: scenario.name.clone(),
+        line: scenario.line,
+        call_line: scenario.call_line,
+        status: scenario_state(run, test, scenario_index),
+    })
+}
+
 fn test_row(run: &TestRun, test: &TestEntry) -> TestRow {
     let definition = &test.definition;
     TestRow {
@@ -70,11 +112,15 @@ fn test_row(run: &TestRun, test: &TestEntry) -> TestRow {
         status: test.status,
         file: definition.file.clone(),
         line: definition.line,
+        case_group: case_group_of(definition.case_group_index),
+        axis_values: axis_values_of(run, test),
         pre_conditions: select(&run.pre_conditions, &test.pre_conditions)
-            .map(|entry| pre_condition_row(run, entry))
+            .map(|entry| pre_condition_row(run, test, entry))
             .collect(),
-        steps: select(&run.steps, &test.steps).map(step_row).collect(),
-        criteria: select(&run.criteria, &test.criteria).map(criteria_row).collect(),
+        steps: select(&run.steps, &test.steps).map(|entry| step_row(run, test, entry)).collect(),
+        criteria: select(&run.criteria, &test.criteria)
+            .map(|entry| criteria_row(run, test, entry))
+            .collect(),
     }
 }
 
@@ -89,37 +135,40 @@ fn number_of(number: &Number) -> Vec<u32> {
     number.values.iter().take(usize::from(number.depth)).copied().collect()
 }
 
-fn pre_condition_row(run: &TestRun, entry: &PreConditionEntry) -> PreConditionRow {
+fn pre_condition_row(run: &TestRun, test: &TestEntry, entry: &PreConditionEntry) -> PreConditionRow {
     let target = usize::try_from(entry.definition.target_test_index).ok();
     let target_test = target.and_then(|index| run.tests.get(index));
     PreConditionRow {
         number: number_of(&entry.definition.number),
-        target_id: target_test.map(|test| test.definition.id.clone()).unwrap_or_default(),
-        status: entry.status,
+        target_id: target_test.map(|target| target.definition.id.clone()).unwrap_or_default(),
+        status: pre_condition_state(run, entry),
+        scenario: scenario_of(run, test, entry.definition.scenario_index),
     }
 }
 
-fn step_row(entry: &StepEntry) -> StepRow {
+fn step_row(run: &TestRun, test: &TestEntry, entry: &StepEntry) -> StepRow {
     StepRow {
         number: number_of(&entry.definition.number),
         description: entry.definition.description.clone(),
         line: entry.definition.line,
-        status: entry.status,
+        status: step_state(run, entry),
+        scenario: scenario_of(run, test, entry.definition.scenario_index),
     }
 }
 
-fn criteria_row(entry: &CriteriaEntry) -> CriteriaRow {
+fn criteria_row(run: &TestRun, test: &TestEntry, entry: &CriteriaEntry) -> CriteriaRow {
     let result = &entry.result;
     CriteriaRow {
         number: number_of(&entry.definition.number),
         description: entry.definition.description.clone(),
         line: entry.definition.line,
         criteria_type: entry.definition.criteria_type,
-        status: result.status,
+        status: criteria_state(run, entry),
         actual: ipc_value(&result.actual),
         expected: ipc_value(&result.expected),
         expected2: ipc_value(&result.expected2),
         delta: ipc_value(&result.delta),
+        scenario: scenario_of(run, test, entry.definition.scenario_index),
     }
 }
 

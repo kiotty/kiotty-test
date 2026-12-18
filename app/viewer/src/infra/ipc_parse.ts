@@ -12,6 +12,7 @@ import {
 import {
   ADD_RESULTS,
   type AddValue,
+  type CaseGroupValue,
   CRITERIA_STATUSES,
   COLUMN_NAMES,
   type ColumnsValue,
@@ -29,6 +30,7 @@ import {
   type RunChanged,
   type RunFailed,
   type RunSnapshot,
+  type ScenarioValue,
   SETTINGS_KINDS,
   STEP_STATUSES,
   type StepRow,
@@ -103,12 +105,45 @@ function readNumber(value: unknown): number[] {
   return readList(value, readInteger);
 }
 
+function readScenario(value: unknown): ScenarioValue {
+  const fields = readFields(value);
+  return {
+    number: readInteger(fields.number),
+    name: readText(fields.name),
+    line: readInteger(fields.line),
+    callLine: readInteger(fields.callLine),
+    status: readChoice(fields.status, STEP_STATUSES),
+  };
+}
+
+function readCaseGroup(value: unknown): CaseGroupValue {
+  const fields = readFields(value);
+  const axisNames = readList(fields.axisNames, readText);
+  const axisValues = readList(fields.axisValues, (axis) => readList(axis, readText));
+  if (axisNames.length < 1 || axisNames.length > 4 || axisValues.length !== axisNames.length) {
+    throw new JsonError();
+  }
+  return {
+    index: readInteger(fields.index),
+    id: readText(fields.id),
+    summary: readText(fields.summary),
+    file: readText(fields.file),
+    line: readInteger(fields.line),
+    axisNames,
+    axisValues,
+    firstTest: readInteger(fields.firstTest),
+    caseCount: readInteger(fields.caseCount),
+    excludedCount: readInteger(fields.excludedCount),
+  };
+}
+
 function readPreCondition(value: unknown): PreConditionRow {
   const fields = readFields(value);
   return {
     number: readNumber(fields.number),
     targetId: readText(fields.targetId),
     status: readChoice(fields.status, CRITERIA_STATUSES),
+    scenario: readOptional(fields.scenario, readScenario),
   };
 }
 
@@ -119,6 +154,7 @@ function readStep(value: unknown): StepRow {
     description: readText(fields.description),
     line: readInteger(fields.line),
     status: readChoice(fields.status, STEP_STATUSES),
+    scenario: readOptional(fields.scenario, readScenario),
   };
 }
 
@@ -134,6 +170,7 @@ function readCriteria(value: unknown): CriteriaRow {
     expected: readText(fields.expected),
     expected2: readText(fields.expected2),
     delta: readText(fields.delta),
+    scenario: readOptional(fields.scenario, readScenario),
   };
 }
 
@@ -148,6 +185,8 @@ function readRow(value: unknown): TestRow {
     status: readChoice(fields.status, TEST_STATUSES),
     file: readText(fields.file),
     line: readInteger(fields.line),
+    caseGroup: readOptional(fields.caseGroup, readInteger),
+    axisValues: readList(fields.axisValues, readInteger),
     preConditions: readList(fields.preConditions, readPreCondition),
     steps: readList(fields.steps, readStep),
     criteria: readList(fields.criteria, readCriteria),
@@ -171,6 +210,7 @@ export function parseAddValue(value: unknown): Parsed<AddValue> {
 export function parseRunSnapshot(value: unknown): Parsed<RunSnapshot> {
   return parseWith(value, (fields) => ({
     location: readText(fields.location),
+    caseGroups: readList(fields.caseGroups, readCaseGroup),
     rows: readList(fields.rows, readRow),
     summary: readSummary(fields.summary),
     error: readOptional(fields.error, readError),
@@ -180,6 +220,7 @@ export function parseRunSnapshot(value: unknown): Parsed<RunSnapshot> {
 export function parseRunChanged(value: unknown): Parsed<RunChanged> {
   return parseWith(value, (fields) => ({
     location: readText(fields.location),
+    caseGroups: readList(fields.caseGroups, readCaseGroup),
     rows: readList(fields.rows, readRow),
     summary: readSummary(fields.summary),
   }));

@@ -1,8 +1,11 @@
 {
+  "caseGroups": [],
   "error": null,
   "location": "fixtures/kept.ktf",
   "rows": [
     {
+      "axisValues": [],
+      "caseGroup": null,
       "criteria": [
         {
           "actual": "12",
@@ -14,6 +17,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "SUCCESS",
           "type": "IS_NO_MORE_THAN"
         }
@@ -32,6 +36,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "SUCCESS"
         }
       ],
@@ -39,6 +44,8 @@
       "summary": "IS_NO_MORE_THAN passes with its values kept."
     },
     {
+      "axisValues": [],
+      "caseGroup": null,
       "criteria": [
         {
           "actual": "3",
@@ -50,6 +57,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "FAIL",
           "type": "IS_EQUAL"
         }

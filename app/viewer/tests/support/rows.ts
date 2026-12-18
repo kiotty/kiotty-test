@@ -10,6 +10,8 @@ export function testRow(index: number, id: string, summary: string, suites: stri
     status: "NOT_RUN",
     file: "sample.cpp",
     line: index + 1,
+    caseGroup: null,
+    axisValues: [],
     preConditions: [],
     steps: [],
     criteria: [],

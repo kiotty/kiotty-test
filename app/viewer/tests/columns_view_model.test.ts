@@ -53,6 +53,7 @@ test("UT-67 folded columns show the unfold sentence in the header", () => {
   const columns = new ColumnsViewModel();
   columns.toggle("STEPS");
   const run: Run = {
+    caseGroups: [],
     rows: ROWS,
     summary: null,
     error: null,

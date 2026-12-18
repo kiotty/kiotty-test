@@ -12,6 +12,7 @@ pub struct TestReader {
     offset: u64,
     pending: Vec<u8>,
     has_header: bool,
+    version: u16,
     head: Vec<u8>,
     error: Option<ErrorCode>,
 }
@@ -30,10 +31,11 @@ impl TestReader {
         let mut changed = Vec::new();
         let mut position = 0;
         if !self.has_header {
-            let Parsed::Complete(_, length) = parse_file_header(&self.pending)? else {
+            let Parsed::Complete(header, length) = parse_file_header(&self.pending)? else {
                 return Ok(changed);
             };
             self.has_header = true;
+            self.version = header.format_version;
             position = length;
         }
         let base = self.offset - to_u64(self.pending.len());
@@ -53,7 +55,7 @@ impl TestReader {
         changed: &mut Vec<u32>,
     ) -> Result<Option<usize>, ErrorCode> {
         let offset = base.saturating_add(to_u64(position));
-        let Parsed::Complete(record, length) = parse_record(&self.pending[position..], offset)?
+        let Parsed::Complete(record, length) = parse_record(&self.pending[position..], offset, self.version)?
         else {
             return Ok(None);
         };

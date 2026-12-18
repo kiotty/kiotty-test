@@ -1,8 +1,11 @@
 {
+  "caseGroups": [],
   "error": null,
   "location": "fixtures/failed.ktf",
   "rows": [
     {
+      "axisValues": [],
+      "caseGroup": null,
       "criteria": [
         {
           "actual": "false",
@@ -14,6 +17,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "FAIL",
           "type": "IS_TRUE"
         }
@@ -30,6 +34,8 @@
       "summary": "IS_TRUE fails."
     },
     {
+      "axisValues": [],
+      "caseGroup": null,
       "criteria": [
         {
           "actual": "true",
@@ -41,6 +47,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "FAIL",
           "type": "IS_FALSE"
         }
@@ -57,6 +64,8 @@
       "summary": "IS_FALSE fails."
     },
     {
+      "axisValues": [],
+      "caseGroup": null,
       "criteria": [
         {
           "actual": "",
@@ -68,6 +77,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "SUCCESS",
           "type": "IS_EQUAL"
         },
@@ -81,6 +91,7 @@
           "number": [
             2
           ],
+          "scenario": null,
           "status": "FAIL",
           "type": "IS_EQUAL"
         }
@@ -99,6 +110,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "SUCCESS"
         },
         {
@@ -107,6 +119,7 @@
           "number": [
             2
           ],
+          "scenario": null,
           "status": "FAIL"
         },
         {
@@ -115,6 +128,7 @@
           "number": [
             3
           ],
+          "scenario": null,
           "status": "TO_DO"
         }
       ],
@@ -122,6 +136,8 @@
       "summary": "IS_EQUAL fails inside a step."
     },
     {
+      "axisValues": [],
+      "caseGroup": null,
       "criteria": [
         {
           "actual": "3",
@@ -133,6 +149,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "FAIL",
           "type": "IS_NOT_EQUAL"
         }
@@ -149,6 +166,8 @@
       "summary": "IS_NOT_EQUAL fails."
     },
     {
+      "axisValues": [],
+      "caseGroup": null,
       "criteria": [
         {
           "actual": "3",
@@ -160,6 +179,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "FAIL",
           "type": "IS_LARGER_THAN"
         }
@@ -176,6 +196,8 @@
       "summary": "IS_LARGER_THAN fails."
     },
     {
+      "axisValues": [],
+      "caseGroup": null,
       "criteria": [
         {
           "actual": "3",
@@ -187,6 +209,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "FAIL",
           "type": "IS_SMALLER_THAN"
         }
@@ -203,6 +226,8 @@
       "summary": "IS_SMALLER_THAN fails."
     },
     {
+      "axisValues": [],
+      "caseGroup": null,
       "criteria": [
         {
           "actual": "2",
@@ -214,6 +239,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "FAIL",
           "type": "IS_NO_LESS_THAN"
         }
@@ -230,6 +256,8 @@
       "summary": "IS_NO_LESS_THAN fails."
     },
     {
+      "axisValues": [],
+      "caseGroup": null,
       "criteria": [
         {
           "actual": "4",
@@ -241,6 +269,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "FAIL",
           "type": "IS_NO_MORE_THAN"
         }
@@ -257,6 +286,8 @@
       "summary": "IS_NO_MORE_THAN fails."
     },
     {
+      "axisValues": [],
+      "caseGroup": null,
       "criteria": [
         {
           "actual": "1",
@@ -268,6 +299,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "FAIL",
           "type": "IN_OPEN_RANGE"
         }
@@ -284,6 +316,8 @@
       "summary": "IN_OPEN_RANGE fails."
     },
     {
+      "axisValues": [],
+      "caseGroup": null,
       "criteria": [
         {
           "actual": "5",
@@ -295,6 +329,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "FAIL",
           "type": "IN_CLOSED_RANGE"
         }
@@ -313,6 +348,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "FAIL"
         }
       ],
@@ -320,6 +356,8 @@
       "summary": "IN_CLOSED_RANGE fails inside a step."
     },
     {
+      "axisValues": [],
+      "caseGroup": null,
       "criteria": [
         {
           "actual": "3",
@@ -331,6 +369,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "FAIL",
           "type": "IN_HALF_OPEN_RANGE"
         }
@@ -347,6 +386,8 @@
       "summary": "IN_HALF_OPEN_RANGE fails."
     },
     {
+      "axisValues": [],
+      "caseGroup": null,
       "criteria": [
         {
           "actual": "1",
@@ -358,6 +399,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "FAIL",
           "type": "IN_HALF_CLOSED_RANGE"
         }
@@ -374,6 +416,8 @@
       "summary": "IN_HALF_CLOSED_RANGE fails."
     },
     {
+      "axisValues": [],
+      "caseGroup": null,
       "criteria": [
         {
           "actual": "1.5",
@@ -385,6 +429,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "FAIL",
           "type": "IS_NEAR"
         }
@@ -403,6 +448,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "FAIL"
         }
       ],
@@ -410,6 +456,8 @@
       "summary": "IS_NEAR fails inside a step."
     },
     {
+      "axisValues": [],
+      "caseGroup": null,
       "criteria": [
         {
           "actual": "10",
@@ -421,6 +469,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "FAIL",
           "type": "IS_STRICTLY_NEAR"
         }
@@ -437,6 +486,8 @@
       "summary": "IS_STRICTLY_NEAR fails."
     },
     {
+      "axisValues": [],
+      "caseGroup": null,
       "criteria": [
         {
           "actual": "false",
@@ -448,6 +499,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "FAIL",
           "type": "IS_TRUE"
         }
@@ -464,6 +516,8 @@
       "summary": "A base test that fails."
     },
     {
+      "axisValues": [],
+      "caseGroup": null,
       "criteria": [
         {
           "actual": "",
@@ -475,6 +529,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "PENDING",
           "type": "IS_TRUE"
         }
@@ -489,6 +544,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "FAIL",
           "targetId": "FX_BROKEN_BASE"
         }
@@ -499,6 +555,8 @@
       "summary": "Uses the broken base."
     },
     {
+      "axisValues": [],
+      "caseGroup": null,
       "criteria": [
         {
           "actual": "",
@@ -510,6 +568,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "SUCCESS",
           "type": "IS_TRUE"
         }
@@ -526,6 +585,8 @@
       "summary": "A base test that passes."
     },
     {
+      "axisValues": [],
+      "caseGroup": null,
       "criteria": [
         {
           "actual": "",
@@ -537,6 +598,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "SUCCESS",
           "type": "IS_EQUAL"
         }
@@ -551,6 +613,7 @@
           "number": [
             1
           ],
+          "scenario": null,
           "status": "SUCCESS",
           "targetId": "FX_GOOD_BASE"
         }
@@ -561,6 +624,8 @@
       "summary": "Uses the good base."
     },
     {
+      "axisValues": [],
+      "caseGroup": null,
       "criteria": [],
       "file": "failed.cpp",
       "id": "FX_GOOD_BASE",

@@ -18,6 +18,7 @@ export class FakePort implements ViewerPort {
   columns: ColumnsValue = { columns: [], place: "BESIDE_APP" };
   saveError: ErrorValue | null = null;
   saved: (readonly ColumnValue[])[] = [];
+  readonly snapshots = new Map<string, RunSnapshot>();
 
   loadTree() {
     this.calls.push("loadTree");
@@ -57,6 +58,10 @@ export class FakePort implements ViewerPort {
   }
   activateFile(location: string): Promise<Outcome<RunSnapshot>> {
     this.calls.push(`activateFile(${location})`);
+    const snapshot = this.snapshots.get(location);
+    if (snapshot !== undefined) {
+      return ok(snapshot);
+    }
     return Promise.resolve({ ok: false, error: { code: "FILE_NOT_FOUND" } });
   }
   deactivateFile() {

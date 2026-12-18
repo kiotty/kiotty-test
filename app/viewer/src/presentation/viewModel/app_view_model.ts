@@ -1,8 +1,11 @@
 import type { Language } from "../../i18n/keys.ts";
 import { lookupText } from "../../i18n/locale.ts";
+import { buildDetail, type DetailScreen } from "./detail_view_model.ts";
 import type { DeleteDialog, Toast } from "./dialog_view_model.ts";
+import type { MenuItem } from "./group_actions.ts";
 import type { LayoutScreen } from "./layout_view_model.ts";
 import { buildTable, type TableScreen, type TabMark } from "./table_view_model.ts";
+import { keyOf } from "./tabs_view_model.ts";
 import type { DirectoryNode } from "./tree_view_model.ts";
 import type { Viewer } from "./viewer.ts";
 
@@ -17,6 +20,8 @@ export interface TreeScreen {
 }
 
 export interface TabScreen {
+  readonly key: string;
+  readonly kindText: string | null;
   readonly location: string;
   readonly text: string;
   readonly title: string;
@@ -42,11 +47,44 @@ export interface AppScreen {
   readonly tree: TreeScreen;
   readonly tabs: readonly TabScreen[];
   readonly table: TableScreen | null;
+  readonly detail: DetailScreen | null;
+  readonly groupMenu: GroupMenuScreen | null;
   readonly filter: FilterScreen;
   readonly noTabText: string;
   readonly dialog: DeleteDialog | null;
   readonly toast: Toast | null;
   readonly layout: LayoutScreen;
+}
+
+export interface GroupMenuScreen {
+  readonly x: number;
+  readonly y: number;
+  readonly items: readonly { readonly item: MenuItem; readonly label: string }[];
+}
+
+function groupMenuScreen(viewer: Viewer): GroupMenuScreen | null {
+  const menu = viewer.groupMenu;
+  if (menu === null) {
+    return null;
+  }
+  const language = viewer.options.language;
+  const items = [
+    { item: "OPEN" as const, label: lookupText("MENU_OPEN", language) },
+    { item: "NEW_TAB" as const, label: lookupText("MENU_NEW_TAB", language) },
+    { item: "FAILED_TAB" as const, label: lookupText("MENU_FAILED_TAB", language) },
+  ];
+  return { x: menu.x, y: menu.y, items };
+}
+
+function detailScreen(viewer: Viewer): DetailScreen | null {
+  const tab = viewer.tabs.active;
+  const state = tab === null ? null : viewer.details.stateOf(keyOf(tab));
+  const run = tab === null ? null : viewer.table.runOf(tab.location);
+  if (tab === null || state === null || run === null) {
+    return null;
+  }
+  const input = { state, run, fileName: tab.name, columns: viewer.columns.columns };
+  return buildDetail(input, viewer.options.language);
 }
 
 function treeScreen(viewer: Viewer, active: string | null): TreeScreen {
@@ -64,8 +102,10 @@ function treeScreen(viewer: Viewer, active: string | null): TreeScreen {
 }
 
 function tabScreens(viewer: Viewer): readonly TabScreen[] {
+  const groupText = lookupText("GROUP_TAB", viewer.options.language);
   return viewer.tabs.labels().map((label) => ({
     ...label,
+    kindText: label.isGroup ? groupText : null,
     mark: viewer.table.markOf(label.location),
   }));
 }
@@ -105,6 +145,8 @@ export function buildAppScreen(viewer: Viewer): AppScreen {
     tree: treeScreen(viewer, location),
     tabs: tabScreens(viewer),
     table: tableScreen(viewer, location),
+    detail: detailScreen(viewer),
+    groupMenu: groupMenuScreen(viewer),
     filter: filterScreen(viewer, location),
     noTabText: lookupText("NO_TAB", language),
     dialog: viewer.dialog.build(language),

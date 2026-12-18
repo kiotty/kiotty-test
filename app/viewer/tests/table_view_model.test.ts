@@ -4,6 +4,7 @@ import { parseRunChanged, parseRunSnapshot } from "../src/infra/ipc_parse.ts";
 import type { RunChanged, RunSnapshot } from "../src/infra/ipc_values.ts";
 import {
   buildTable,
+  type RowScreen,
   type TableScreen,
   TableViewModel,
 } from "../src/presentation/viewModel/table_view_model.ts";
@@ -31,8 +32,12 @@ function screenOf(table: TableViewModel, location: string): TableScreen {
   return buildTable({ run, filter: NO_FILTER, menu: CLOSED, columns: [] }, "ko");
 }
 
+function tests(screen: TableScreen): readonly RowScreen[] {
+  return screen.rows.filter((row): row is RowScreen => row.kind === "TEST");
+}
+
 function valueOf(screen: TableScreen, id: string): string | null {
-  const row = screen.rows.find((candidate) => candidate.id === id);
+  const row = tests(screen).find((candidate) => candidate.id === id);
   return row?.criteria.find((line) => line.value !== null)?.value ?? null;
 }
 
@@ -62,7 +67,7 @@ test("UT-58 a passed criteria shows its kept values in the success color", () =>
   const table = new TableViewModel();
   table.applySnapshot(kept);
   const screen = screenOf(table, kept.location);
-  const passed = screen.rows.find((row) => row.id === "FX_KEPT_PASS")?.criteria[0];
+  const passed = tests(screen).find((row) => row.id === "FX_KEPT_PASS")?.criteria[0];
   assert.equal(passed?.value, "기대 ≤ 20 · 실제 12");
   assert.equal(passed?.color, "blue");
   assert.equal(valueOf(screen, "FX_KEPT_FAIL"), "기대 4 · 실제 3");
@@ -74,7 +79,7 @@ test("UT-58 a passed criteria shows its kept values in the success color", () =>
 
 test("UT-58 post condition rows carry the post mark", () => {
   const { table, snapshot } = prepared();
-  const rows = screenOf(table, snapshot.location).rows;
+  const rows = tests(screenOf(table, snapshot.location));
   const marked = rows.filter((row) => row.postText !== null);
   assert.deepEqual(marked.map((row) => row.postText), ["후행"]);
   const kinds = snapshot.rows.filter((row) => row.kind === "POST_CONDITION");
@@ -82,13 +87,16 @@ test("UT-58 post condition rows carry the post mark", () => {
 });
 
 test("UT-58 only the changed rows are flashed after run_changed", () => {
-  const { table, snapshot } = prepared();
+  const snapshot = contract<RunSnapshot>("run_snapshot_cases", parseRunSnapshot);
+  const table = new TableViewModel();
+  table.applySnapshot(snapshot);
   assert.ok(screenOf(table, snapshot.location).rows.every((row) => !row.isFlashed));
   const changed = contract<RunChanged>("run_changed", parseRunChanged);
   table.applyChanged(changed);
   const flashed = screenOf(table, snapshot.location).rows.filter((row) => row.isFlashed);
-  assert.deepEqual(flashed.map((row) => row.index), changed.rows.map((row) => row.index));
-  assert.equal(flashed.length, 2);
+  // Both changed rows are cases of FX_CASES_FILE, so its one group row flashes.
+  assert.deepEqual(flashed.map((row) => row.kind), ["GROUP"]);
+  assert.equal(flashed[0]?.index, changed.rows[0]?.index);
 });
 
 test("UT-58 a run_changed with every row replaces the rows and clears the old error", () => {
@@ -97,7 +105,8 @@ test("UT-58 a run_changed with every row replaces the rows and clears the old er
   table.applyFailed({ location: snapshot.location, error });
   assert.notEqual(table.runOf(snapshot.location)?.error, null);
   const rows = snapshot.rows.map((row) => ({ ...row, status: "NOT_RUN" as const }));
-  table.applyChanged({ location: snapshot.location, rows, summary: snapshot.summary });
+  const caseGroups = snapshot.caseGroups;
+  table.applyChanged({ location: snapshot.location, caseGroups, rows, summary: snapshot.summary });
   const run = table.runOf(snapshot.location);
   assert.equal(run?.error, null);
   assert.ok(run?.rows.every((row) => row.status === "NOT_RUN"));

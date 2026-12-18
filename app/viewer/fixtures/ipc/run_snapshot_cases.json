@@ -1,0 +1,1313 @@
+{
+  "caseGroups": [
+    {
+      "axisNames": [
+        "SIZES",
+        "MODES"
+      ],
+      "axisValues": [
+        [
+          "EMPTY",
+          "SMALL",
+          "LARGE"
+        ],
+        [
+          "READ",
+          "WRITE",
+          "APPEND"
+        ]
+      ],
+      "caseCount": 8,
+      "excludedCount": 1,
+      "file": "cases.cpp",
+      "firstTest": 0,
+      "id": "FX_CASES_FILE",
+      "index": 0,
+      "line": 57,
+      "summary": "Each size and mode opens, writes and closes."
+    },
+    {
+      "axisNames": [
+        "CODES"
+      ],
+      "axisValues": [
+        [
+          "ISO_IR_6",
+          "ISO_IR_100",
+          "ISO_IR_192"
+        ]
+      ],
+      "caseCount": 3,
+      "excludedCount": 0,
+      "file": "cases.cpp",
+      "firstTest": 8,
+      "id": "FX_CASES_CODE",
+      "index": 1,
+      "line": 67,
+      "summary": "Each code decodes."
+    }
+  ],
+  "error": null,
+  "location": "fixtures/cases.ktf",
+  "rows": [
+    {
+      "axisValues": [
+        0,
+        0
+      ],
+      "caseGroup": 0,
+      "criteria": [
+        {
+          "actual": "false",
+          "delta": "",
+          "description": "The file opens.",
+          "expected": "true",
+          "expected2": "",
+          "line": 39,
+          "number": [
+            1,
+            1
+          ],
+          "scenario": {
+            "callLine": 60,
+            "line": 36,
+            "name": "OpenFile",
+            "number": 1,
+            "status": "FAIL"
+          },
+          "status": "FAIL",
+          "type": "IS_TRUE"
+        },
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The block is written.",
+          "expected": "",
+          "expected2": "",
+          "line": 46,
+          "number": [
+            2,
+            1
+          ],
+          "scenario": {
+            "callLine": 62,
+            "line": 43,
+            "name": "WriteBlock",
+            "number": 2,
+            "status": "TO_DO"
+          },
+          "status": "PENDING",
+          "type": "IS_EQUAL"
+        },
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The file closes.",
+          "expected": "",
+          "expected2": "",
+          "line": 53,
+          "number": [
+            3,
+            1
+          ],
+          "scenario": {
+            "callLine": 64,
+            "line": 50,
+            "name": "CloseFile",
+            "number": 3,
+            "status": "TO_DO"
+          },
+          "status": "PENDING",
+          "type": "IS_TRUE"
+        }
+      ],
+      "file": "cases.cpp",
+      "id": "FX_CASES_FILE[EMPTY,READ]",
+      "index": 0,
+      "kind": "TEST",
+      "line": 57,
+      "preConditions": [],
+      "status": "FAIL",
+      "steps": [
+        {
+          "description": "Open the file.",
+          "line": 38,
+          "number": [
+            1,
+            1
+          ],
+          "scenario": {
+            "callLine": 60,
+            "line": 36,
+            "name": "OpenFile",
+            "number": 1,
+            "status": "FAIL"
+          },
+          "status": "FAIL"
+        },
+        {
+          "description": "Write the block.",
+          "line": 45,
+          "number": [
+            2,
+            1
+          ],
+          "scenario": {
+            "callLine": 62,
+            "line": 43,
+            "name": "WriteBlock",
+            "number": 2,
+            "status": "TO_DO"
+          },
+          "status": "TO_DO"
+        },
+        {
+          "description": "Close the file.",
+          "line": 52,
+          "number": [
+            3,
+            1
+          ],
+          "scenario": {
+            "callLine": 64,
+            "line": 50,
+            "name": "CloseFile",
+            "number": 3,
+            "status": "TO_DO"
+          },
+          "status": "TO_DO"
+        }
+      ],
+      "suites": [],
+      "summary": "Each size and mode opens, writes and closes."
+    },
+    {
+      "axisValues": [
+        0,
+        1
+      ],
+      "caseGroup": 0,
+      "criteria": [
+        {
+          "actual": "false",
+          "delta": "",
+          "description": "The file opens.",
+          "expected": "true",
+          "expected2": "",
+          "line": 39,
+          "number": [
+            1,
+            1
+          ],
+          "scenario": {
+            "callLine": 60,
+            "line": 36,
+            "name": "OpenFile",
+            "number": 1,
+            "status": "FAIL"
+          },
+          "status": "FAIL",
+          "type": "IS_TRUE"
+        },
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The block is written.",
+          "expected": "",
+          "expected2": "",
+          "line": 46,
+          "number": [
+            2,
+            1
+          ],
+          "scenario": {
+            "callLine": 62,
+            "line": 43,
+            "name": "WriteBlock",
+            "number": 2,
+            "status": "TO_DO"
+          },
+          "status": "PENDING",
+          "type": "IS_EQUAL"
+        },
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The file closes.",
+          "expected": "",
+          "expected2": "",
+          "line": 53,
+          "number": [
+            3,
+            1
+          ],
+          "scenario": {
+            "callLine": 64,
+            "line": 50,
+            "name": "CloseFile",
+            "number": 3,
+            "status": "TO_DO"
+          },
+          "status": "PENDING",
+          "type": "IS_TRUE"
+        }
+      ],
+      "file": "cases.cpp",
+      "id": "FX_CASES_FILE[EMPTY,WRITE]",
+      "index": 1,
+      "kind": "TEST",
+      "line": 57,
+      "preConditions": [],
+      "status": "FAIL",
+      "steps": [
+        {
+          "description": "Open the file.",
+          "line": 38,
+          "number": [
+            1,
+            1
+          ],
+          "scenario": {
+            "callLine": 60,
+            "line": 36,
+            "name": "OpenFile",
+            "number": 1,
+            "status": "FAIL"
+          },
+          "status": "FAIL"
+        },
+        {
+          "description": "Write the block.",
+          "line": 45,
+          "number": [
+            2,
+            1
+          ],
+          "scenario": {
+            "callLine": 62,
+            "line": 43,
+            "name": "WriteBlock",
+            "number": 2,
+            "status": "TO_DO"
+          },
+          "status": "TO_DO"
+        },
+        {
+          "description": "Close the file.",
+          "line": 52,
+          "number": [
+            3,
+            1
+          ],
+          "scenario": {
+            "callLine": 64,
+            "line": 50,
+            "name": "CloseFile",
+            "number": 3,
+            "status": "TO_DO"
+          },
+          "status": "TO_DO"
+        }
+      ],
+      "suites": [],
+      "summary": "Each size and mode opens, writes and closes."
+    },
+    {
+      "axisValues": [
+        0,
+        2
+      ],
+      "caseGroup": 0,
+      "criteria": [
+        {
+          "actual": "false",
+          "delta": "",
+          "description": "The file opens.",
+          "expected": "true",
+          "expected2": "",
+          "line": 39,
+          "number": [
+            1,
+            1
+          ],
+          "scenario": {
+            "callLine": 60,
+            "line": 36,
+            "name": "OpenFile",
+            "number": 1,
+            "status": "FAIL"
+          },
+          "status": "FAIL",
+          "type": "IS_TRUE"
+        },
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The block is written.",
+          "expected": "",
+          "expected2": "",
+          "line": 46,
+          "number": [
+            2,
+            1
+          ],
+          "scenario": {
+            "callLine": 62,
+            "line": 43,
+            "name": "WriteBlock",
+            "number": 2,
+            "status": "TO_DO"
+          },
+          "status": "PENDING",
+          "type": "IS_EQUAL"
+        },
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The file closes.",
+          "expected": "",
+          "expected2": "",
+          "line": 53,
+          "number": [
+            3,
+            1
+          ],
+          "scenario": {
+            "callLine": 64,
+            "line": 50,
+            "name": "CloseFile",
+            "number": 3,
+            "status": "TO_DO"
+          },
+          "status": "PENDING",
+          "type": "IS_TRUE"
+        }
+      ],
+      "file": "cases.cpp",
+      "id": "FX_CASES_FILE[EMPTY,APPEND]",
+      "index": 2,
+      "kind": "TEST",
+      "line": 57,
+      "preConditions": [],
+      "status": "FAIL",
+      "steps": [
+        {
+          "description": "Open the file.",
+          "line": 38,
+          "number": [
+            1,
+            1
+          ],
+          "scenario": {
+            "callLine": 60,
+            "line": 36,
+            "name": "OpenFile",
+            "number": 1,
+            "status": "FAIL"
+          },
+          "status": "FAIL"
+        },
+        {
+          "description": "Write the block.",
+          "line": 45,
+          "number": [
+            2,
+            1
+          ],
+          "scenario": {
+            "callLine": 62,
+            "line": 43,
+            "name": "WriteBlock",
+            "number": 2,
+            "status": "TO_DO"
+          },
+          "status": "TO_DO"
+        },
+        {
+          "description": "Close the file.",
+          "line": 52,
+          "number": [
+            3,
+            1
+          ],
+          "scenario": {
+            "callLine": 64,
+            "line": 50,
+            "name": "CloseFile",
+            "number": 3,
+            "status": "TO_DO"
+          },
+          "status": "TO_DO"
+        }
+      ],
+      "suites": [],
+      "summary": "Each size and mode opens, writes and closes."
+    },
+    {
+      "axisValues": [
+        1,
+        0
+      ],
+      "caseGroup": 0,
+      "criteria": [
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The file opens.",
+          "expected": "",
+          "expected2": "",
+          "line": 39,
+          "number": [
+            1,
+            1
+          ],
+          "scenario": {
+            "callLine": 60,
+            "line": 36,
+            "name": "OpenFile",
+            "number": 1,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS",
+          "type": "IS_TRUE"
+        },
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The block is written.",
+          "expected": "",
+          "expected2": "",
+          "line": 46,
+          "number": [
+            2,
+            1
+          ],
+          "scenario": {
+            "callLine": 62,
+            "line": 43,
+            "name": "WriteBlock",
+            "number": 2,
+            "status": "NOT_APPLICABLE"
+          },
+          "status": "NOT_APPLICABLE",
+          "type": "IS_EQUAL"
+        },
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The file closes.",
+          "expected": "",
+          "expected2": "",
+          "line": 53,
+          "number": [
+            3,
+            1
+          ],
+          "scenario": {
+            "callLine": 64,
+            "line": 50,
+            "name": "CloseFile",
+            "number": 3,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS",
+          "type": "IS_TRUE"
+        }
+      ],
+      "file": "cases.cpp",
+      "id": "FX_CASES_FILE[SMALL,READ]",
+      "index": 3,
+      "kind": "TEST",
+      "line": 57,
+      "preConditions": [],
+      "status": "SUCCESS",
+      "steps": [
+        {
+          "description": "Open the file.",
+          "line": 38,
+          "number": [
+            1,
+            1
+          ],
+          "scenario": {
+            "callLine": 60,
+            "line": 36,
+            "name": "OpenFile",
+            "number": 1,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS"
+        },
+        {
+          "description": "Write the block.",
+          "line": 45,
+          "number": [
+            2,
+            1
+          ],
+          "scenario": {
+            "callLine": 62,
+            "line": 43,
+            "name": "WriteBlock",
+            "number": 2,
+            "status": "NOT_APPLICABLE"
+          },
+          "status": "NOT_APPLICABLE"
+        },
+        {
+          "description": "Close the file.",
+          "line": 52,
+          "number": [
+            3,
+            1
+          ],
+          "scenario": {
+            "callLine": 64,
+            "line": 50,
+            "name": "CloseFile",
+            "number": 3,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS"
+        }
+      ],
+      "suites": [],
+      "summary": "Each size and mode opens, writes and closes."
+    },
+    {
+      "axisValues": [
+        1,
+        1
+      ],
+      "caseGroup": 0,
+      "criteria": [
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The file opens.",
+          "expected": "",
+          "expected2": "",
+          "line": 39,
+          "number": [
+            1,
+            1
+          ],
+          "scenario": {
+            "callLine": 60,
+            "line": 36,
+            "name": "OpenFile",
+            "number": 1,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS",
+          "type": "IS_TRUE"
+        },
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The block is written.",
+          "expected": "",
+          "expected2": "",
+          "line": 46,
+          "number": [
+            2,
+            1
+          ],
+          "scenario": {
+            "callLine": 62,
+            "line": 43,
+            "name": "WriteBlock",
+            "number": 2,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS",
+          "type": "IS_EQUAL"
+        },
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The file closes.",
+          "expected": "",
+          "expected2": "",
+          "line": 53,
+          "number": [
+            3,
+            1
+          ],
+          "scenario": {
+            "callLine": 64,
+            "line": 50,
+            "name": "CloseFile",
+            "number": 3,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS",
+          "type": "IS_TRUE"
+        }
+      ],
+      "file": "cases.cpp",
+      "id": "FX_CASES_FILE[SMALL,WRITE]",
+      "index": 4,
+      "kind": "TEST",
+      "line": 57,
+      "preConditions": [],
+      "status": "SUCCESS",
+      "steps": [
+        {
+          "description": "Open the file.",
+          "line": 38,
+          "number": [
+            1,
+            1
+          ],
+          "scenario": {
+            "callLine": 60,
+            "line": 36,
+            "name": "OpenFile",
+            "number": 1,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS"
+        },
+        {
+          "description": "Write the block.",
+          "line": 45,
+          "number": [
+            2,
+            1
+          ],
+          "scenario": {
+            "callLine": 62,
+            "line": 43,
+            "name": "WriteBlock",
+            "number": 2,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS"
+        },
+        {
+          "description": "Close the file.",
+          "line": 52,
+          "number": [
+            3,
+            1
+          ],
+          "scenario": {
+            "callLine": 64,
+            "line": 50,
+            "name": "CloseFile",
+            "number": 3,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS"
+        }
+      ],
+      "suites": [],
+      "summary": "Each size and mode opens, writes and closes."
+    },
+    {
+      "axisValues": [
+        1,
+        2
+      ],
+      "caseGroup": 0,
+      "criteria": [
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The file opens.",
+          "expected": "",
+          "expected2": "",
+          "line": 39,
+          "number": [
+            1,
+            1
+          ],
+          "scenario": {
+            "callLine": 60,
+            "line": 36,
+            "name": "OpenFile",
+            "number": 1,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS",
+          "type": "IS_TRUE"
+        },
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The block is written.",
+          "expected": "",
+          "expected2": "",
+          "line": 46,
+          "number": [
+            2,
+            1
+          ],
+          "scenario": {
+            "callLine": 62,
+            "line": 43,
+            "name": "WriteBlock",
+            "number": 2,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS",
+          "type": "IS_EQUAL"
+        },
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The file closes.",
+          "expected": "",
+          "expected2": "",
+          "line": 53,
+          "number": [
+            3,
+            1
+          ],
+          "scenario": {
+            "callLine": 64,
+            "line": 50,
+            "name": "CloseFile",
+            "number": 3,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS",
+          "type": "IS_TRUE"
+        }
+      ],
+      "file": "cases.cpp",
+      "id": "FX_CASES_FILE[SMALL,APPEND]",
+      "index": 5,
+      "kind": "TEST",
+      "line": 57,
+      "preConditions": [],
+      "status": "SUCCESS",
+      "steps": [
+        {
+          "description": "Open the file.",
+          "line": 38,
+          "number": [
+            1,
+            1
+          ],
+          "scenario": {
+            "callLine": 60,
+            "line": 36,
+            "name": "OpenFile",
+            "number": 1,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS"
+        },
+        {
+          "description": "Write the block.",
+          "line": 45,
+          "number": [
+            2,
+            1
+          ],
+          "scenario": {
+            "callLine": 62,
+            "line": 43,
+            "name": "WriteBlock",
+            "number": 2,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS"
+        },
+        {
+          "description": "Close the file.",
+          "line": 52,
+          "number": [
+            3,
+            1
+          ],
+          "scenario": {
+            "callLine": 64,
+            "line": 50,
+            "name": "CloseFile",
+            "number": 3,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS"
+        }
+      ],
+      "suites": [],
+      "summary": "Each size and mode opens, writes and closes."
+    },
+    {
+      "axisValues": [
+        2,
+        0
+      ],
+      "caseGroup": 0,
+      "criteria": [
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The file opens.",
+          "expected": "",
+          "expected2": "",
+          "line": 39,
+          "number": [
+            1,
+            1
+          ],
+          "scenario": {
+            "callLine": 60,
+            "line": 36,
+            "name": "OpenFile",
+            "number": 1,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS",
+          "type": "IS_TRUE"
+        },
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The block is written.",
+          "expected": "",
+          "expected2": "",
+          "line": 46,
+          "number": [
+            2,
+            1
+          ],
+          "scenario": {
+            "callLine": 62,
+            "line": 43,
+            "name": "WriteBlock",
+            "number": 2,
+            "status": "NOT_APPLICABLE"
+          },
+          "status": "NOT_APPLICABLE",
+          "type": "IS_EQUAL"
+        },
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The file closes.",
+          "expected": "",
+          "expected2": "",
+          "line": 53,
+          "number": [
+            3,
+            1
+          ],
+          "scenario": {
+            "callLine": 64,
+            "line": 50,
+            "name": "CloseFile",
+            "number": 3,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS",
+          "type": "IS_TRUE"
+        }
+      ],
+      "file": "cases.cpp",
+      "id": "FX_CASES_FILE[LARGE,READ]",
+      "index": 6,
+      "kind": "TEST",
+      "line": 57,
+      "preConditions": [],
+      "status": "SUCCESS",
+      "steps": [
+        {
+          "description": "Open the file.",
+          "line": 38,
+          "number": [
+            1,
+            1
+          ],
+          "scenario": {
+            "callLine": 60,
+            "line": 36,
+            "name": "OpenFile",
+            "number": 1,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS"
+        },
+        {
+          "description": "Write the block.",
+          "line": 45,
+          "number": [
+            2,
+            1
+          ],
+          "scenario": {
+            "callLine": 62,
+            "line": 43,
+            "name": "WriteBlock",
+            "number": 2,
+            "status": "NOT_APPLICABLE"
+          },
+          "status": "NOT_APPLICABLE"
+        },
+        {
+          "description": "Close the file.",
+          "line": 52,
+          "number": [
+            3,
+            1
+          ],
+          "scenario": {
+            "callLine": 64,
+            "line": 50,
+            "name": "CloseFile",
+            "number": 3,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS"
+        }
+      ],
+      "suites": [],
+      "summary": "Each size and mode opens, writes and closes."
+    },
+    {
+      "axisValues": [
+        2,
+        1
+      ],
+      "caseGroup": 0,
+      "criteria": [
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The file opens.",
+          "expected": "",
+          "expected2": "",
+          "line": 39,
+          "number": [
+            1,
+            1
+          ],
+          "scenario": {
+            "callLine": 60,
+            "line": 36,
+            "name": "OpenFile",
+            "number": 1,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS",
+          "type": "IS_TRUE"
+        },
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The block is written.",
+          "expected": "",
+          "expected2": "",
+          "line": 46,
+          "number": [
+            2,
+            1
+          ],
+          "scenario": {
+            "callLine": 62,
+            "line": 43,
+            "name": "WriteBlock",
+            "number": 2,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS",
+          "type": "IS_EQUAL"
+        },
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The file closes.",
+          "expected": "",
+          "expected2": "",
+          "line": 53,
+          "number": [
+            3,
+            1
+          ],
+          "scenario": {
+            "callLine": 64,
+            "line": 50,
+            "name": "CloseFile",
+            "number": 3,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS",
+          "type": "IS_TRUE"
+        }
+      ],
+      "file": "cases.cpp",
+      "id": "FX_CASES_FILE[LARGE,WRITE]",
+      "index": 7,
+      "kind": "TEST",
+      "line": 57,
+      "preConditions": [],
+      "status": "SUCCESS",
+      "steps": [
+        {
+          "description": "Open the file.",
+          "line": 38,
+          "number": [
+            1,
+            1
+          ],
+          "scenario": {
+            "callLine": 60,
+            "line": 36,
+            "name": "OpenFile",
+            "number": 1,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS"
+        },
+        {
+          "description": "Write the block.",
+          "line": 45,
+          "number": [
+            2,
+            1
+          ],
+          "scenario": {
+            "callLine": 62,
+            "line": 43,
+            "name": "WriteBlock",
+            "number": 2,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS"
+        },
+        {
+          "description": "Close the file.",
+          "line": 52,
+          "number": [
+            3,
+            1
+          ],
+          "scenario": {
+            "callLine": 64,
+            "line": 50,
+            "name": "CloseFile",
+            "number": 3,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS"
+        }
+      ],
+      "suites": [],
+      "summary": "Each size and mode opens, writes and closes."
+    },
+    {
+      "axisValues": [
+        0
+      ],
+      "caseGroup": 1,
+      "criteria": [
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The code matches.",
+          "expected": "",
+          "expected2": "",
+          "line": 69,
+          "number": [
+            1
+          ],
+          "scenario": null,
+          "status": "SUCCESS",
+          "type": "IS_EQUAL"
+        }
+      ],
+      "file": "cases.cpp",
+      "id": "FX_CASES_CODE[ISO_IR_6]",
+      "index": 8,
+      "kind": "TEST",
+      "line": 67,
+      "preConditions": [],
+      "status": "SUCCESS",
+      "steps": [],
+      "suites": [],
+      "summary": "Each code decodes."
+    },
+    {
+      "axisValues": [
+        1
+      ],
+      "caseGroup": 1,
+      "criteria": [
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The code matches.",
+          "expected": "",
+          "expected2": "",
+          "line": 69,
+          "number": [
+            1
+          ],
+          "scenario": null,
+          "status": "SUCCESS",
+          "type": "IS_EQUAL"
+        }
+      ],
+      "file": "cases.cpp",
+      "id": "FX_CASES_CODE[ISO_IR_100]",
+      "index": 9,
+      "kind": "TEST",
+      "line": 67,
+      "preConditions": [],
+      "status": "SUCCESS",
+      "steps": [],
+      "suites": [],
+      "summary": "Each code decodes."
+    },
+    {
+      "axisValues": [
+        2
+      ],
+      "caseGroup": 1,
+      "criteria": [
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The code matches.",
+          "expected": "",
+          "expected2": "",
+          "line": 69,
+          "number": [
+            1
+          ],
+          "scenario": null,
+          "status": "SUCCESS",
+          "type": "IS_EQUAL"
+        }
+      ],
+      "file": "cases.cpp",
+      "id": "FX_CASES_CODE[ISO_IR_192]",
+      "index": 10,
+      "kind": "TEST",
+      "line": 67,
+      "preConditions": [],
+      "status": "SUCCESS",
+      "steps": [],
+      "suites": [],
+      "summary": "Each code decodes."
+    },
+    {
+      "axisValues": [],
+      "caseGroup": null,
+      "criteria": [
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The file opens.",
+          "expected": "",
+          "expected2": "",
+          "line": 39,
+          "number": [
+            1,
+            1
+          ],
+          "scenario": {
+            "callLine": 74,
+            "line": 36,
+            "name": "OpenFile",
+            "number": 1,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS",
+          "type": "IS_TRUE"
+        },
+        {
+          "actual": "",
+          "delta": "",
+          "description": "The file opens.",
+          "expected": "",
+          "expected2": "",
+          "line": 39,
+          "number": [
+            2,
+            1
+          ],
+          "scenario": {
+            "callLine": 75,
+            "line": 36,
+            "name": "OpenFile",
+            "number": 2,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS",
+          "type": "IS_TRUE"
+        },
+        {
+          "actual": "",
+          "delta": "",
+          "description": "Both files are open.",
+          "expected": "",
+          "expected2": "",
+          "line": 76,
+          "number": [
+            3
+          ],
+          "scenario": null,
+          "status": "SUCCESS",
+          "type": "IS_TRUE"
+        }
+      ],
+      "file": "cases.cpp",
+      "id": "FX_CASES_PLAIN",
+      "index": 11,
+      "kind": "TEST",
+      "line": 72,
+      "preConditions": [],
+      "status": "SUCCESS",
+      "steps": [
+        {
+          "description": "Open the file.",
+          "line": 38,
+          "number": [
+            1,
+            1
+          ],
+          "scenario": {
+            "callLine": 74,
+            "line": 36,
+            "name": "OpenFile",
+            "number": 1,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS"
+        },
+        {
+          "description": "Open the file.",
+          "line": 38,
+          "number": [
+            2,
+            1
+          ],
+          "scenario": {
+            "callLine": 75,
+            "line": 36,
+            "name": "OpenFile",
+            "number": 2,
+            "status": "SUCCESS"
+          },
+          "status": "SUCCESS"
+        }
+      ],
+      "suites": [],
+      "summary": "Opens two files with one scenario."
+    }
+  ],
+  "summary": {
+    "failed": 3,
+    "isEnded": true,
+    "notRun": 0,
+    "passed": 9,
+    "running": 0,
+    "startedAtMilliseconds": 0,
+    "state": "HAS_FAILURE",
+    "total": 12
+  }
+}

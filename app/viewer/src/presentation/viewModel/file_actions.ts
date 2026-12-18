@@ -1,12 +1,15 @@
 import { lookupText } from "../../i18n/locale.ts";
 import { errorText } from "./error_text.ts";
-import type { TabSource } from "./tabs_view_model.ts";
+import { keyOf, type TabSource } from "./tabs_view_model.ts";
 import type { Viewer } from "./viewer.ts";
 
 export function forgetTabs(viewer: Viewer, test: (tab: TabSource) => boolean): void {
   for (const tab of viewer.tabs.closeWhere(test)) {
-    viewer.table.forget(tab.location);
-    viewer.filters.forget(tab.location);
+    viewer.details.forget(keyOf(tab));
+    if (!viewer.tabs.hasLocation(tab.location)) {
+      viewer.table.forget(tab.location);
+      viewer.filters.forget(tab.location);
+    }
   }
 }
 
@@ -22,13 +25,14 @@ export function openFile(viewer: Viewer, location: string): void {
   viewer.changed();
 }
 
-export function selectTab(viewer: Viewer, location: string): void {
-  viewer.tabs.activate(location);
+export function selectTab(viewer: Viewer, key: string): void {
+  viewer.groupMenu = null;
+  viewer.tabs.activate(key);
   viewer.changed();
 }
 
-export function closeTab(viewer: Viewer, location: string): void {
-  forgetTabs(viewer, (tab) => tab.location === location);
+export function closeTab(viewer: Viewer, key: string): void {
+  forgetTabs(viewer, (tab) => keyOf(tab) === key);
   viewer.changed();
 }
 

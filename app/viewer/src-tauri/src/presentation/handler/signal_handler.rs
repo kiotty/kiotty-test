@@ -1,6 +1,6 @@
 use super::context::ViewerContext;
 use super::events::{EventSink, ViewerEvent};
-use super::ipc_convert::{rows_of, summary_value, tree_of};
+use super::ipc_convert::{case_groups_of, rows_of, summary_value, tree_of};
 use super::ipc_values::{FileGone, RunChanged, RunFailed};
 use crate::domain::entity::error_code::ErrorCode;
 use crate::domain::entity::file_entry::Location;
@@ -29,6 +29,7 @@ fn send_rows(state: &AppState, sink: &dyn EventSink, indexes: &[u32]) {
     let run = active.reader.run();
     sink.emit(ViewerEvent::RunChanged(RunChanged {
         location: active.location.0.clone(),
+        case_groups: case_groups_of(run),
         rows: rows_of(run, indexes),
         summary: summary_value(run),
     }));

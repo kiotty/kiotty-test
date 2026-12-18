@@ -7,6 +7,7 @@ add_library(kiotty_check SHARED
     jni_entry.cpp
     report_probe.cpp
     long_value_tests.cpp
+    case_tests.cpp
     ${KIOTTY_ROOT}/tests/unit/report_fail_tests.cpp)
 target_include_directories(kiotty_check PRIVATE ${KIOTTY_ROOT}/include)
 set_target_properties(kiotty_check PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)

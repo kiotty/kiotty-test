@@ -12,7 +12,7 @@ namespace ki = kt::implementation;
 constexpr ki::Definition NODE = ki::defineAt(ki::DefinitionKind::CRITERIA, nullptr, __FILE__, __LINE__);
 
 ki::RunContext makeContext() {
-    return ki::RunContext{kt::INVALID_INDEX, kt::INVALID_INDEX, false, false};
+    return ki::RunContext{kt::INVALID_INDEX, kt::INVALID_INDEX, false, false, nullptr, {}};
 }
 
 struct ComparisonOutcome {

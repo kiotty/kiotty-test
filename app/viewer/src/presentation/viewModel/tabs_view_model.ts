@@ -3,16 +3,29 @@ export interface TabSource {
   readonly name: string;
   readonly directoryLocation: string;
   readonly directoryName: string;
+  // CR-017 (DSN-69): a GROUP tab shows the detail screen of one case group of the file.
+  readonly groupId?: string;
 }
 
 export interface TabLabel {
+  readonly key: string;
   readonly location: string;
   readonly text: string;
   readonly title: string;
   readonly isActive: boolean;
+  readonly isGroup: boolean;
 }
 
 export type ActiveListener = (location: string | null) => void;
+
+/** A file tab is told apart by its path; a group tab by the path and the group ID. */
+export function tabKey(location: string, groupId?: string): string {
+  return groupId === undefined ? location : JSON.stringify([location, groupId]);
+}
+
+export function keyOf(tab: TabSource): string {
+  return tabKey(tab.location, tab.groupId);
+}
 
 export class TabsViewModel {
   #tabs: TabSource[] = [];
@@ -24,47 +37,62 @@ export class TabsViewModel {
   }
 
   get active(): TabSource | null {
-    return this.#tabs.find((tab) => tab.location === this.#active) ?? null;
+    return this.#tabs.find((tab) => keyOf(tab) === this.#active) ?? null;
   }
 
   open(source: TabSource): void {
-    if (!this.#tabs.some((tab) => tab.location === source.location)) {
+    const key = keyOf(source);
+    if (!this.#tabs.some((tab) => keyOf(tab) === key)) {
       this.#tabs.push(source);
     }
-    this.activate(source.location);
+    this.activate(key);
   }
 
-  activate(location: string | null): void {
-    if (location === this.#active) {
+  /** Every activation tells the backend the file, also when a group tab of the same file becomes active. */
+  activate(key: string | null): void {
+    if (key === this.#active) {
       return;
     }
-    this.#active = location;
-    this.#notify(location);
+    this.#active = key;
+    this.#notify(this.active?.location ?? null);
   }
 
-  close(location: string): readonly TabSource[] {
-    return this.closeWhere((tab) => tab.location === location);
+  close(key: string): readonly TabSource[] {
+    return this.closeWhere((tab) => keyOf(tab) === key);
   }
 
   closeWhere(test: (tab: TabSource) => boolean): readonly TabSource[] {
     const closed = this.#tabs.filter(test);
     this.#tabs = this.#tabs.filter((tab) => !test(tab));
     if (this.active === null) {
-      this.activate(this.#tabs.at(-1)?.location ?? null);
+      const last = this.#tabs.at(-1);
+      this.activate(last === undefined ? null : keyOf(last));
     }
     return closed;
   }
 
   labels(): readonly TabLabel[] {
-    return this.#tabs.map((tab) => ({
-      location: tab.location,
-      text: this.#hasTwin(tab) ? `${tab.name} · ${tab.directoryName}` : tab.name,
-      title: tab.location,
-      isActive: tab.location === this.#active,
-    }));
+    return this.#tabs.map((tab) => {
+      const key = keyOf(tab);
+      const name = this.#hasTwin(tab) ? `${tab.name} · ${tab.directoryName}` : tab.name;
+      return {
+        key,
+        location: tab.location,
+        text: tab.groupId === undefined ? name : `${tab.groupId} · ${name}`,
+        title: tab.location,
+        isActive: key === this.#active,
+        isGroup: tab.groupId !== undefined,
+      };
+    });
+  }
+
+  hasLocation(location: string): boolean {
+    return this.#tabs.some((tab) => tab.location === location);
   }
 
   #hasTwin(tab: TabSource): boolean {
-    return this.#tabs.some((other) => other !== tab && other.name === tab.name);
+    return this.#tabs.some(
+      (other) => other.groupId === undefined && other.location !== tab.location && other.name === tab.name,
+    );
   }
 }

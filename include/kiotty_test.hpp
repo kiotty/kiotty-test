@@ -11,7 +11,7 @@
 //     Options: --list | --suite NAME | --filter PATTERN | --output PATH (event file for the viewer; missing
 //     directories are created) | --keep-values (the event file keeps the values of passed criteria too).
 //     Exit code 0: all passed, 1: some failed, 2: not run (bad option, unknown suite, more than 63 suites,
-//     cyclic pre condition, output file cannot be opened). The report on stdout is made for AI readers:
+//     cyclic pre condition, more than 4096 cases, output file cannot be opened). The report on stdout is made for AI readers:
 //     the first line is "RESULT total= passed= failed=" and every failed test gets one short block.
 //
 // Test
@@ -62,6 +62,27 @@
 //       when the target failed.
 //     - Call value() only after KT_CHECK_PRECONDITION passed.
 //
+// Scenario and cases
+//     Never write a macro that expands to test bodies. Put shared steps in a scenario, and inputs that only change
+//     in a table.
+//     KT_SCENARIO(OpenFile, const char* path, size_t size) {
+//         KT_STEP(1, "The file opens.") { ... }
+//         KT_CRITERIA_EQUAL(1, "The size matches.", readSize(path), size);
+//     }
+//     KT_TEST(UNIT_FILE_01, "An empty file opens.") { KT_RUN_SCENARIO(1, OpenFile, "empty.bin", size_t{0}); }
+//     - A scenario is defined above its callers in the same file. Its items are numbered under the call number:
+//       STEP 1 of the call above is STEP 1.1, so numbers inside a scenario have 1 to 3 levels.
+//     - A failed scenario ends the caller. A scenario does not call a scenario and does not use KT_SUCCESS.
+//     struct Charset { const char* name; int code; };      every row type has a const char* name member
+//     constexpr Charset CHARSETS[] = {{"ISO_IR_6", 6}, {"ISO_IR_192", 192}};
+//     KT_TEST_CASES(UNIT_TEXT_01, "Each charset decodes the name.", (const Charset& charset, CHARSETS)) { ... }
+//     - Each case is one test with the ID UNIT_TEXT_01[ISO_IR_6]. --filter and suites match these IDs.
+//     - For combinations, give each axis its own table, at most 4 axes: (const A& a, AS), (const B& b, BS).
+//       Write KT_TEST_CASES_IF(ID, "...", isValid, ...) with constexpr bool isValid(const A&, const B&) to drop the
+//       combinations that make no sense.
+//     - When most rows need different steps, write separate IDs instead of branching on the row.
+//     - Step and criteria descriptions are fixed text and cannot show a parameter; the case ID tells the row.
+//
 // Suite
 //     KT_SUITE(PARSER_SUITE, "UNIT_PARSER_*", "UNIT_LEXER_??");   at most 63 suites; same names are merged.
 //
@@ -104,6 +125,9 @@ namespace kt {
 constexpr uint32_t MAX_NUMBER_DEPTH{4};
 constexpr uint32_t MAX_SUITE_COUNT{63};
 constexpr uint32_t INVALID_INDEX{0xFFFFFFFFu};
+constexpr uint32_t MAX_CASE_AXIS_COUNT{4};
+constexpr uint16_t INVALID_ROW{0xFFFFu};
+constexpr uint32_t DEFAULT_MAX_CASE_COUNT{4096};
 
 enum class ErrorCode : int32_t {
     SUCCESS = 0,
@@ -113,6 +137,7 @@ enum class ErrorCode : int32_t {
     CYCLIC_PRECONDITION = 4,
     FILE_OPEN_FAILED = 5,
     FILE_WRITE_FAILED = 6,
+    TOO_MANY_CASES = 7,
 };
 
 enum class ExitCode : int32_t {
@@ -247,8 +272,32 @@ struct TestResult {
     uint32_t step_count;
     uint32_t first_criteria_index;
     uint32_t criteria_count;
+    uint32_t case_group_index;
+    uint16_t axis_value_indices[MAX_CASE_AXIS_COUNT];
     TestKind kind;
     TestStatus status;
+};
+
+// A case group (KT_TEST_CASES) is defined once and becomes case_count tests at first_test_index.
+struct CaseGroupResult {
+    SourceLocation location;
+    StringView id;
+    StringView summary;
+    uint32_t axis_count;
+    StringView axis_names[MAX_CASE_AXIS_COUNT];
+    Span<StringView> axis_values[MAX_CASE_AXIS_COUNT];
+    uint32_t first_test_index;
+    uint32_t case_count;
+    uint32_t excluded_count;
+};
+
+// One KT_RUN_SCENARIO of one test. location is the KT_SCENARIO, call_location the KT_RUN_SCENARIO.
+struct ScenarioResult {
+    SourceLocation location;
+    SourceLocation call_location;
+    StringView name;
+    Number number;
+    uint32_t test_index;
 };
 
 struct PreConditionResult {
@@ -256,6 +305,7 @@ struct PreConditionResult {
     uint32_t test_index;
     uint32_t target_test_index;
     uint32_t parent_index;
+    uint32_t scenario_index;
     CriteriaStatus status;
 };
 
@@ -265,6 +315,7 @@ struct StepResult {
     Number number;
     uint32_t test_index;
     uint32_t parent_index;
+    uint32_t scenario_index;
     StepStatus status;
 };
 
@@ -279,6 +330,7 @@ struct CriteriaResult {
     uint32_t test_index;
     uint32_t step_index;
     uint32_t parent_index;
+    uint32_t scenario_index;
     CriteriaType type;
     CriteriaStatus status;
 };
@@ -294,6 +346,8 @@ struct Results {
     Span<StepResult> steps;
     Span<CriteriaResult> criterias;
     Span<SuiteResult> suites;
+    Span<CaseGroupResult> case_groups;
+    Span<ScenarioResult> scenarios;
     bool is_value_buffer_full;
 };
 
@@ -305,6 +359,7 @@ struct RunOptions {
     StringView output_path;
     bool keep_values;
     uint32_t value_buffer_bytes;
+    uint32_t max_case_count;
 };
 
 struct RunSummary {
@@ -322,7 +377,7 @@ inline size_t formatValue(const CriteriaValue& value, char* buffer, size_t capac
 namespace file {
 
 constexpr char MAGIC[4]{'K', 'T', 'E', 'V'};
-constexpr uint16_t FORMAT_VERSION{1};
+constexpr uint16_t FORMAT_VERSION{2};
 constexpr uint32_t RECORD_ALIGNMENT{8};
 
 enum class RecordKind : uint16_t {
@@ -337,6 +392,8 @@ enum class RecordKind : uint16_t {
     CHANGE_STEP_STATUS = 9,
     CHANGE_CRITERIA_STATUS = 10,
     END_RUN = 11,
+    DEFINE_CASE_GROUP = 12,
+    DEFINE_SCENARIO = 13,
 };
 
 struct FileHeader {
@@ -367,8 +424,11 @@ struct DefineTestBody {
     uint32_t line;
     TestKind kind;
     uint8_t _padding[3];
+    uint32_t case_group_index;
+    uint16_t axis_value_indices[MAX_CASE_AXIS_COUNT];
+    uint32_t _padding2;
 };
-static_assert(sizeof(DefineTestBody) == 24, "unexpected padding");
+static_assert(sizeof(DefineTestBody) == 40, "unexpected padding");
 
 struct DefinePreConditionBody {
     Number number;
@@ -376,7 +436,7 @@ struct DefinePreConditionBody {
     uint32_t test_index;
     uint32_t target_test_index;
     uint32_t parent_index;
-    uint32_t _padding;
+    uint32_t scenario_index;
 };
 static_assert(sizeof(DefinePreConditionBody) == 40, "unexpected padding");
 
@@ -386,7 +446,7 @@ struct DefineStepBody {
     uint32_t test_index;
     uint32_t parent_index;
     uint32_t line;
-    uint32_t _padding;
+    uint32_t scenario_index;
 };
 static_assert(sizeof(DefineStepBody) == 40, "unexpected padding");
 
@@ -398,8 +458,33 @@ struct DefineCriteriaBody {
     uint32_t line;
     CriteriaType type;
     uint8_t _padding[3];
+    uint32_t scenario_index;
+    uint32_t _padding2;
 };
-static_assert(sizeof(DefineCriteriaBody) == 40, "unexpected padding");
+static_assert(sizeof(DefineCriteriaBody) == 48, "unexpected padding");
+
+// Followed by id, summary, file, axis_count axis names, then the value names of axis 1, axis 2, ...
+struct DefineCaseGroupBody {
+    uint32_t case_group_index;
+    uint32_t first_test_index;
+    uint32_t case_count;
+    uint32_t excluded_count;
+    uint32_t line;
+    uint32_t axis_count;
+    uint16_t axis_value_counts[MAX_CASE_AXIS_COUNT];
+};
+static_assert(sizeof(DefineCaseGroupBody) == 32, "unexpected padding");
+
+// Followed by name, file, call_file.
+struct DefineScenarioBody {
+    uint32_t scenario_index;
+    uint32_t test_index;
+    uint32_t number;
+    uint32_t line;
+    uint32_t call_line;
+    uint32_t _padding;
+};
+static_assert(sizeof(DefineScenarioBody) == 24, "unexpected padding");
 
 struct DefineSuiteBody {
     uint32_t suite_index;
@@ -441,10 +526,27 @@ enum class DefinitionKind : uint8_t {
     STEP = 3,
     CRITERIA = 4,
     SUITE = 5,
+    SCENARIO = 6,
+    SCENARIO_CALL = 7,
+    CASE_GROUP = 8,
 };
 
 struct RunContext;
 using TestBody = void (*)(RunContext&);
+
+// One axis of a case group: a constexpr table whose rows have a name. row_name reads the name of a row.
+struct CaseAxis {
+    const char* name;
+    uint32_t row_count;
+    const char* (*row_name)(uint32_t row);
+};
+
+// valid is nullptr for KT_TEST_CASES; for KT_TEST_CASES_IF it gets one row number per axis.
+struct CaseAxes {
+    uint32_t axis_count;
+    CaseAxis axes[MAX_CASE_AXIS_COUNT];
+    bool (*valid)(const uint16_t* rows);
+};
 
 struct Definition {
     const char* id;
@@ -453,6 +555,7 @@ struct Definition {
     const Definition* owner;
     const Definition* target;
     const char* const* patterns;
+    const CaseAxes* cases;
     TestBody body;
     uint32_t numbers[MAX_NUMBER_DEPTH];
     uint32_t pattern_count;
@@ -482,6 +585,75 @@ constexpr Definition nameTest(Definition definition, const char* id, const char*
     definition.target = target;
     definition.body = body;
     return definition;
+}
+
+constexpr Definition nameScenario(Definition definition, const char* id) {
+    definition.id = id;
+    return definition;
+}
+
+// A KT_RUN_SCENARIO node: target is the scenario, the number is the one level put in front of its items.
+constexpr Definition nameScenarioCall(Definition definition, const Definition* scenario, uint32_t number) {
+    definition.target = scenario;
+    definition.depth = 1;
+    definition.numbers[0] = number;
+    return definition;
+}
+
+constexpr Definition nameCaseGroup(Definition definition, const char* id, const char* text, TestBody body, const CaseAxes* cases) {
+    definition.id = id;
+    definition.text = text;
+    definition.body = body;
+    definition.cases = cases;
+    return definition;
+}
+
+constexpr bool isCaseNameCharacter(char character) {
+    return (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z') || (character >= '0' && character <= '9') ||
+           character == '_';
+}
+
+constexpr bool isSameCaseName(const char* left, const char* right) {
+    size_t index = 0;
+    while (left[index] != '\0' && left[index] == right[index]) {
+        ++index;
+    }
+    return left[index] == right[index];
+}
+
+// Checked by static_assert in KT_TEST_CASES. Reading .name fails to compile when the row type has no name member.
+template <typename Row, size_t ROW_COUNT>
+constexpr bool areCaseNamesValid(const Row (&rows)[ROW_COUNT]) {
+    for (size_t row = 0; row < ROW_COUNT; ++row) {
+        const char* name = rows[row].name;
+        if (name == nullptr || name[0] == '\0') {
+            return false;
+        }
+        for (size_t index = 0; name[index] != '\0'; ++index) {
+            if (!isCaseNameCharacter(name[index])) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+template <typename Row, size_t ROW_COUNT>
+constexpr bool areCaseNamesUnique(const Row (&rows)[ROW_COUNT]) {
+    for (size_t row = 0; row < ROW_COUNT; ++row) {
+        for (size_t other = row + 1; other < ROW_COUNT; ++other) {
+            if (isSameCaseName(rows[row].name, rows[other].name)) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+template <typename Row, size_t ROW_COUNT>
+constexpr uint32_t countCaseRows(const Row (&)[ROW_COUNT]) {
+    static_assert(ROW_COUNT > 0 && ROW_COUNT < INVALID_ROW, "KT_TEST_CASES: a table needs 1 to 65534 rows");
+    return static_cast<uint32_t>(ROW_COUNT);
 }
 
 template <size_t PATTERN_COUNT>
@@ -901,11 +1073,52 @@ inline void closeFile(std::FILE* handle) {
     }
 }
 
+// call is the KT_RUN_SCENARIO node while a scenario runs; case_rows are the rows of the running case.
 struct RunContext {
     uint32_t test_index;
     uint32_t step_index;
     bool has_step_failed;
     bool has_test_failed;
+    const Definition* call;
+    uint16_t case_rows[MAX_CASE_AXIS_COUNT];
+};
+
+// The context a scenario body sees as kt_context. Its own type makes KT_RUN_SCENARIO inside a scenario fail to compile.
+struct ScenarioContext : RunContext {};
+
+inline ScenarioContext& accessScenarioContext() {
+    static ScenarioContext context{};
+    return context;
+}
+
+// Hands the caller's state to the scenario context, and the scenario's step and failure back when it returns.
+class ScenarioCall {
+public:
+    ScenarioCall(RunContext& caller, const Definition& call) : _caller(caller) {
+        ScenarioContext& context = accessScenarioContext();
+        static_cast<RunContext&>(context) = caller;
+        context.call = &call;
+    }
+
+    ScenarioCall(ScenarioContext&, const Definition&) = delete;
+    ScenarioCall(const ScenarioCall&) = delete;
+    ScenarioCall& operator=(const ScenarioCall&) = delete;
+
+    // Also runs when an exception leaves the scenario, so the caller finishes the scenario's current step.
+    ~ScenarioCall() {
+        static_cast<void>(isFailed());
+    }
+
+    bool isFailed() const {
+        const ScenarioContext& context = accessScenarioContext();
+        _caller.step_index = context.step_index;
+        _caller.has_step_failed = context.has_step_failed;
+        _caller.has_test_failed = context.has_test_failed;
+        return context.has_test_failed;
+    }
+
+private:
+    RunContext& _caller;
 };
 
 using ReleaseFunction = void (*)();
@@ -915,11 +1128,30 @@ struct DefinitionEntry {
     uint32_t index;
 };
 
+// One expanded item of a test: a PRE, STEP or CRITERIA definition, and the KT_RUN_SCENARIO it came through.
+struct ItemSource {
+    const Definition* definition;
+    const Definition* call;
+    Number number;
+};
+
+// Definitions are collected once and expanded into results: a case group gives one test per case, and a scenario
+// gives its items once per KT_RUN_SCENARIO. The *_definitions and *_calls vectors run parallel to the results.
 struct Runner {
+    std::vector<const Definition*> root_definitions;
+    std::vector<const Definition*> pre_condition_sources;
+    std::vector<const Definition*> step_sources;
+    std::vector<const Definition*> criteria_sources;
+    std::vector<const Definition*> scenario_call_sources;
+    std::vector<ItemSource> item_scratch;
     std::vector<const Definition*> test_definitions;
     std::vector<const Definition*> pre_condition_definitions;
     std::vector<const Definition*> step_definitions;
     std::vector<const Definition*> criteria_definitions;
+    std::vector<const Definition*> pre_condition_calls;
+    std::vector<const Definition*> step_calls;
+    std::vector<const Definition*> criteria_calls;
+    std::vector<const Definition*> scenario_calls;
     std::vector<const Definition*> suite_definitions;
     std::vector<DefinitionEntry> test_lookup;
     std::vector<TestResult> tests;
@@ -927,6 +1159,14 @@ struct Runner {
     std::vector<StepResult> steps;
     std::vector<CriteriaResult> criterias;
     std::vector<SuiteResult> suites;
+    std::vector<CaseGroupResult> case_groups;
+    std::vector<ScenarioResult> scenarios;
+    std::vector<uint32_t> case_counts;
+    std::vector<char> case_id_buffer;
+    std::vector<StringView> case_value_names;
+    const Definition* too_many_cases_group;
+    uint64_t too_many_cases_count;
+    uint32_t max_case_count;
     std::vector<uint8_t> is_selected;
     std::vector<uint8_t> has_environment;
     std::vector<uint8_t> is_marked;
@@ -1019,16 +1259,40 @@ inline int compareNumbers(const Definition& left, const Definition& right) {
     return static_cast<int>(left.depth) - static_cast<int>(right.depth);
 }
 
-inline bool isParentNumber(const Definition& parent, const Definition& child) {
+inline int compareNumberValues(const Number& left, const Number& right) {
+    const uint32_t common_depth = left.depth < right.depth ? left.depth : right.depth;
+    for (uint32_t depth = 0; depth < common_depth && depth < MAX_NUMBER_DEPTH; ++depth) {
+        if (left.values[depth] != right.values[depth]) {
+            return left.values[depth] < right.values[depth] ? -1 : 1;
+        }
+    }
+    return static_cast<int>(left.depth) - static_cast<int>(right.depth);
+}
+
+inline bool isParentNumber(const Number& parent, const Number& child) {
     if (parent.depth + 1 != child.depth) {
         return false;
     }
-    for (uint32_t depth = 0; depth < parent.depth; ++depth) {
-        if (parent.numbers[depth] != child.numbers[depth]) {
+    for (uint32_t depth = 0; depth < parent.depth && depth < MAX_NUMBER_DEPTH; ++depth) {
+        if (parent.values[depth] != child.values[depth]) {
             return false;
         }
     }
     return true;
+}
+
+// A scenario item is numbered below its KT_RUN_SCENARIO: item 1.3 of a scenario called as 2 becomes 2.1.3.
+inline Number makeItemNumber(const Definition& definition, const Definition* call) {
+    if (call == nullptr) {
+        return makeNumber(definition);
+    }
+    Number number{};
+    number.values[0] = call->numbers[0];
+    for (uint32_t depth = 0; depth < definition.depth && depth + 1 < MAX_NUMBER_DEPTH; ++depth) {
+        number.values[depth + 1] = definition.numbers[depth];
+    }
+    number.depth = static_cast<uint8_t>(definition.depth + 1u < MAX_NUMBER_DEPTH ? definition.depth + 1u : MAX_NUMBER_DEPTH);
+    return number;
 }
 
 // Tests are ordered by file and line, not by section order, so that indices in reports and event files do not
@@ -1062,11 +1326,32 @@ inline void removeDuplicates(std::vector<const Definition*>& definitions) {
     definitions.erase(std::unique(definitions.begin(), definitions.end()), definitions.end());
 }
 
+inline bool isOwnerBefore(const Definition* left, const Definition* right) {
+    if (left->owner != right->owner) {
+        return std::less<const Definition*>{}(left->owner, right->owner);
+    }
+    const int number_order = compareNumbers(*left, *right);
+    if (number_order != 0) {
+        return number_order < 0;
+    }
+    return left->line < right->line;
+}
+
+// Items sorted by owner, then number and line. Returns the items of one owner.
+inline Span<const Definition*> findOwnedItems(const std::vector<const Definition*>& sources, const Definition* owner) {
+    const auto is_owner_before = [](const Definition* item, const Definition* key) { return std::less<const Definition*>{}(item->owner, key); };
+    const auto is_key_before = [](const Definition* key, const Definition* item) { return std::less<const Definition*>{}(key, item->owner); };
+    const auto first = std::lower_bound(sources.begin(), sources.end(), owner, is_owner_before);
+    const auto last = std::upper_bound(first, sources.end(), owner, is_key_before);
+    return Span<const Definition*>{sources.data() + (first - sources.begin()), static_cast<size_t>(last - first)};
+}
+
 inline void collectDefinitions(Runner& runner) {
-    runner.test_definitions.clear();
-    runner.pre_condition_definitions.clear();
-    runner.step_definitions.clear();
-    runner.criteria_definitions.clear();
+    runner.root_definitions.clear();
+    runner.pre_condition_sources.clear();
+    runner.step_sources.clear();
+    runner.criteria_sources.clear();
+    runner.scenario_call_sources.clear();
     runner.suite_definitions.clear();
     const Span<DefinitionSlot> slots = findDefinitionSlots();
     for (size_t index = 0; index < slots.length; ++index) {
@@ -1077,56 +1362,39 @@ inline void collectDefinitions(Runner& runner) {
         switch (definition->kind) {
         case DefinitionKind::TEST:
         case DefinitionKind::POST_CONDITION:
-            runner.test_definitions.push_back(definition);
+        case DefinitionKind::CASE_GROUP:
+            runner.root_definitions.push_back(definition);
             break;
         case DefinitionKind::PRE_CONDITION:
-            runner.pre_condition_definitions.push_back(definition);
+            runner.pre_condition_sources.push_back(definition);
             break;
         case DefinitionKind::STEP:
-            runner.step_definitions.push_back(definition);
+            runner.step_sources.push_back(definition);
             break;
         case DefinitionKind::CRITERIA:
-            runner.criteria_definitions.push_back(definition);
+            runner.criteria_sources.push_back(definition);
+            break;
+        case DefinitionKind::SCENARIO_CALL:
+            runner.scenario_call_sources.push_back(definition);
             break;
         case DefinitionKind::SUITE:
             runner.suite_definitions.push_back(definition);
             break;
+        case DefinitionKind::SCENARIO:
+            break;
         }
     }
-    removeDuplicates(runner.test_definitions);
-    removeDuplicates(runner.pre_condition_definitions);
-    removeDuplicates(runner.step_definitions);
-    removeDuplicates(runner.criteria_definitions);
+    removeDuplicates(runner.root_definitions);
+    removeDuplicates(runner.pre_condition_sources);
+    removeDuplicates(runner.step_sources);
+    removeDuplicates(runner.criteria_sources);
+    removeDuplicates(runner.scenario_call_sources);
     removeDuplicates(runner.suite_definitions);
-}
-
-inline void sortTests(Runner& runner) {
-    std::sort(runner.test_definitions.begin(), runner.test_definitions.end(), isDefinedBefore);
-    runner.test_lookup.clear();
-    runner.test_lookup.reserve(runner.test_definitions.size());
-    for (size_t index = 0; index < runner.test_definitions.size(); ++index) {
-        runner.test_lookup.push_back(DefinitionEntry{runner.test_definitions[index], static_cast<uint32_t>(index)});
-    }
-    std::sort(runner.test_lookup.begin(), runner.test_lookup.end(), isEntryBefore);
-}
-
-inline void sortItems(Runner& runner, std::vector<const Definition*>& definitions) {
-    const auto is_orphan = [&runner](const Definition* definition) {
-        return findTestIndex(runner, definition->owner) == INVALID_INDEX;
-    };
-    definitions.erase(std::remove_if(definitions.begin(), definitions.end(), is_orphan), definitions.end());
-    std::sort(definitions.begin(), definitions.end(), [&runner](const Definition* left, const Definition* right) {
-        const uint32_t left_owner = findTestIndex(runner, left->owner);
-        const uint32_t right_owner = findTestIndex(runner, right->owner);
-        if (left_owner != right_owner) {
-            return left_owner < right_owner;
-        }
-        const int number_order = compareNumbers(*left, *right);
-        if (number_order != 0) {
-            return number_order < 0;
-        }
-        return left->line < right->line;
-    });
+    std::sort(runner.root_definitions.begin(), runner.root_definitions.end(), isDefinedBefore);
+    std::sort(runner.pre_condition_sources.begin(), runner.pre_condition_sources.end(), isOwnerBefore);
+    std::sort(runner.step_sources.begin(), runner.step_sources.end(), isOwnerBefore);
+    std::sort(runner.criteria_sources.begin(), runner.criteria_sources.end(), isOwnerBefore);
+    std::sort(runner.scenario_call_sources.begin(), runner.scenario_call_sources.end(), isOwnerBefore);
 }
 
 inline void sortSuites(Runner& runner) {
@@ -1139,12 +1407,106 @@ inline void sortSuites(Runner& runner) {
     });
 }
 
-inline void createTables(Runner& runner, const RunOptions& options) {
-    const size_t test_count = runner.test_definitions.size();
-    runner.tests.assign(test_count, TestResult{});
-    runner.pre_conditions.assign(runner.pre_condition_definitions.size(), PreConditionResult{});
-    runner.steps.assign(runner.step_definitions.size(), StepResult{});
-    runner.criterias.assign(runner.criteria_definitions.size(), CriteriaResult{});
+constexpr uint64_t MAX_CASE_COMBINATIONS{uint64_t{1} << 24};
+
+// Visits the row numbers of every combination of a case group, axis 1 outermost, and tells whether each is valid.
+template <typename Visit>
+void forEachCaseCombination(const CaseAxes& cases, Visit&& visit) {
+    uint16_t rows[MAX_CASE_AXIS_COUNT]{INVALID_ROW, INVALID_ROW, INVALID_ROW, INVALID_ROW};
+    const uint32_t axis_count = cases.axis_count < MAX_CASE_AXIS_COUNT ? cases.axis_count : MAX_CASE_AXIS_COUNT;
+    for (uint32_t axis = 0; axis < axis_count; ++axis) {
+        if (cases.axes[axis].row_count == 0) {
+            return;
+        }
+        rows[axis] = 0;
+    }
+    if (axis_count == 0) {
+        return;
+    }
+    while (true) {
+        visit(rows, cases.valid == nullptr || cases.valid(rows));
+        uint32_t axis = axis_count;
+        while (axis > 0) {
+            --axis;
+            if (static_cast<uint32_t>(rows[axis]) + 1u < cases.axes[axis].row_count) {
+                ++rows[axis];
+                break;
+            }
+            rows[axis] = 0;
+            if (axis == 0) {
+                return;
+            }
+        }
+    }
+}
+
+inline uint64_t countCaseCombinations(const CaseAxes& cases) {
+    uint64_t product = 1;
+    for (uint32_t axis = 0; axis < cases.axis_count && axis < MAX_CASE_AXIS_COUNT; ++axis) {
+        product *= cases.axes[axis].row_count;
+        if (product > MAX_CASE_COMBINATIONS) {
+            return product;
+        }
+    }
+    return cases.axis_count == 0 ? 0 : product;
+}
+
+inline size_t measureCaseId(const Definition& group, const uint16_t* rows) {
+    size_t length = std::strlen(group.id) + 2;
+    for (uint32_t axis = 0; axis < group.cases->axis_count; ++axis) {
+        length += std::strlen(group.cases->axes[axis].row_name(rows[axis])) + (axis == 0 ? 0 : 1);
+    }
+    return length;
+}
+
+// Counts the cases of every group before anything is allocated, so that the tables are made once (RULE-004).
+inline ErrorCode countCases(Runner& runner, const RunOptions& options, size_t& id_length, size_t& value_name_count) {
+    runner.max_case_count = options.max_case_count == 0 ? DEFAULT_MAX_CASE_COUNT : options.max_case_count;
+    runner.too_many_cases_group = nullptr;
+    runner.too_many_cases_count = 0;
+    runner.case_counts.clear();
+    id_length = 0;
+    value_name_count = 0;
+    uint64_t total = 0;
+    for (const Definition* definition : runner.root_definitions) {
+        if (definition->kind != DefinitionKind::CASE_GROUP || definition->cases == nullptr) {
+            continue;
+        }
+        const CaseAxes& cases = *definition->cases;
+        const uint64_t combinations = countCaseCombinations(cases);
+        // A group with more combinations than MAX_CASE_COMBINATIONS is not walked; it counts as all combinations.
+        uint32_t count = 0;
+        if (combinations <= MAX_CASE_COMBINATIONS) {
+            forEachCaseCombination(cases, [&count](const uint16_t*, bool is_valid) { count += is_valid ? 1u : 0u; });
+        }
+        total += combinations > MAX_CASE_COMBINATIONS ? combinations : count;
+        if (total > runner.max_case_count) {
+            runner.too_many_cases_group = definition;
+            runner.too_many_cases_count = total;
+            return ErrorCode::TOO_MANY_CASES;
+        }
+        runner.case_counts.push_back(count);
+        forEachCaseCombination(cases, [&id_length, definition](const uint16_t* rows, bool is_valid) {
+            id_length += is_valid ? measureCaseId(*definition, rows) : 0;
+        });
+        for (uint32_t axis = 0; axis < cases.axis_count && axis < MAX_CASE_AXIS_COUNT; ++axis) {
+            value_name_count += cases.axes[axis].row_count;
+        }
+    }
+    return ErrorCode::SUCCESS;
+}
+
+inline void createTables(Runner& runner, const RunOptions& options, size_t test_count, size_t id_length, size_t value_name_count) {
+    runner.tests.clear();
+    runner.tests.reserve(test_count);
+    runner.test_definitions.clear();
+    runner.test_definitions.reserve(test_count);
+    runner.case_groups.clear();
+    runner.case_groups.reserve(runner.case_counts.size());
+    runner.case_id_buffer.clear();
+    runner.case_id_buffer.reserve(id_length);
+    runner.case_value_names.clear();
+    runner.case_value_names.reserve(value_name_count);
     runner.suites.clear();
     runner.suites.reserve(runner.suite_definitions.size());
     runner.is_selected.assign(test_count, 0);
@@ -1170,39 +1532,170 @@ inline SourceLocation locate(const Definition& definition) {
     return SourceLocation{viewText(definition.file), definition.line};
 }
 
-template <typename Item>
-void linkItemRange(Runner& runner, const std::vector<const Definition*>& definitions, std::vector<Item>& items,
-                   uint32_t TestResult::*first_index, uint32_t TestResult::*count) {
-    for (TestResult& test : runner.tests) {
-        test.*first_index = INVALID_INDEX;
-        test.*count = 0;
+inline TestResult makeTestResult(const Definition& definition) {
+    TestResult test{};
+    test.location = locate(definition);
+    test.id = viewText(definition.id);
+    test.summary = viewText(definition.text);
+    test.kind = definition.kind == DefinitionKind::POST_CONDITION ? TestKind::POST_CONDITION : TestKind::TEST;
+    test.status = TestStatus::NOT_RUN;
+    test.target_test_index = INVALID_INDEX;
+    test.case_group_index = INVALID_INDEX;
+    for (uint16_t& row : test.axis_value_indices) {
+        row = INVALID_ROW;
     }
-    for (size_t index = 0; index < definitions.size(); ++index) {
-        const uint32_t owner = findTestIndex(runner, definitions[index]->owner);
-        TestResult& test = runner.tests[owner];
-        if (test.*count == 0) {
-            test.*first_index = static_cast<uint32_t>(index);
+    return test;
+}
+
+inline StringView appendCaseId(Runner& runner, const Definition& group, const uint16_t* rows) {
+    const size_t start = runner.case_id_buffer.size();
+    const auto append = [&runner](const char* text) {
+        runner.case_id_buffer.insert(runner.case_id_buffer.end(), text, text + std::strlen(text));
+    };
+    append(group.id);
+    append("[");
+    for (uint32_t axis = 0; axis < group.cases->axis_count; ++axis) {
+        if (axis > 0) {
+            append(",");
         }
-        ++(test.*count);
-        items[index].test_index = owner;
-        items[index].parent_index = INVALID_INDEX;
+        append(group.cases->axes[axis].row_name(rows[axis]));
     }
-    for (size_t index = 0; index < definitions.size(); ++index) {
-        const TestResult& test = runner.tests[items[index].test_index];
-        for (uint32_t candidate = test.*first_index; candidate < test.*first_index + test.*count; ++candidate) {
-            if (isParentNumber(*definitions[candidate], *definitions[index])) {
-                items[index].parent_index = candidate;
-                break;
+    append("]");
+    return StringView{runner.case_id_buffer.data() + start, runner.case_id_buffer.size() - start};
+}
+
+inline void expandCaseGroup(Runner& runner, const Definition& group, uint32_t count) {
+    const CaseAxes& cases = *group.cases;
+    const auto group_index = static_cast<uint32_t>(runner.case_groups.size());
+    CaseGroupResult result{};
+    result.location = locate(group);
+    result.id = viewText(group.id);
+    result.summary = viewText(group.text);
+    result.axis_count = cases.axis_count;
+    for (uint32_t axis = 0; axis < cases.axis_count && axis < MAX_CASE_AXIS_COUNT; ++axis) {
+        result.axis_names[axis] = viewText(cases.axes[axis].name);
+        const size_t first = runner.case_value_names.size();
+        for (uint32_t row = 0; row < cases.axes[axis].row_count; ++row) {
+            runner.case_value_names.push_back(viewText(cases.axes[axis].row_name(row)));
+        }
+        result.axis_values[axis] = Span<StringView>{runner.case_value_names.data() + first, cases.axes[axis].row_count};
+    }
+    result.first_test_index = static_cast<uint32_t>(runner.tests.size());
+    result.case_count = count;
+    result.excluded_count = static_cast<uint32_t>(countCaseCombinations(cases) - count);
+    runner.case_groups.push_back(result);
+    forEachCaseCombination(cases, [&runner, &group, group_index](const uint16_t* rows, bool is_valid) {
+        if (!is_valid) {
+            return;
+        }
+        TestResult test = makeTestResult(group);
+        test.id = appendCaseId(runner, group, rows);
+        test.case_group_index = group_index;
+        for (uint32_t axis = 0; axis < group.cases->axis_count && axis < MAX_CASE_AXIS_COUNT; ++axis) {
+            test.axis_value_indices[axis] = rows[axis];
+        }
+        runner.tests.push_back(test);
+        runner.test_definitions.push_back(&group);
+    });
+}
+
+inline void expandTests(Runner& runner) {
+    size_t group_position = 0;
+    runner.test_lookup.clear();
+    runner.test_lookup.reserve(runner.root_definitions.size());
+    for (const Definition* definition : runner.root_definitions) {
+        runner.test_lookup.push_back(DefinitionEntry{definition, static_cast<uint32_t>(runner.tests.size())});
+        if (definition->kind == DefinitionKind::CASE_GROUP) {
+            if (definition->cases != nullptr) {
+                expandCaseGroup(runner, *definition, runner.case_counts[group_position++]);
             }
+            continue;
         }
+        runner.tests.push_back(makeTestResult(*definition));
+        runner.test_definitions.push_back(definition);
+    }
+    std::sort(runner.test_lookup.begin(), runner.test_lookup.end(), isEntryBefore);
+    for (size_t index = 0; index < runner.tests.size(); ++index) {
+        const Definition* target = runner.test_definitions[index]->target;
+        runner.tests[index].target_test_index = target == nullptr ? INVALID_INDEX : findTestIndex(runner, target);
     }
 }
 
-inline uint32_t findStepAtLine(const Runner& runner, uint32_t test_index, uint32_t line) {
+// Items of one test: its own, then those of each called scenario under the call number; sorted by number, and items
+// outside a scenario come before scenario items of the same number.
+inline void gatherItems(Runner& runner, const std::vector<const Definition*>& sources, const Definition* owner,
+                        Span<const Definition*> calls) {
+    runner.item_scratch.clear();
+    const Span<const Definition*> own = findOwnedItems(sources, owner);
+    for (size_t index = 0; index < own.length; ++index) {
+        runner.item_scratch.push_back(ItemSource{own.pointer[index], nullptr, makeNumber(*own.pointer[index])});
+    }
+    for (size_t call = 0; call < calls.length; ++call) {
+        const Span<const Definition*> called = findOwnedItems(sources, calls.pointer[call]->target);
+        for (size_t index = 0; index < called.length; ++index) {
+            runner.item_scratch.push_back(ItemSource{called.pointer[index], calls.pointer[call], makeItemNumber(*called.pointer[index], calls.pointer[call])});
+        }
+    }
+    std::stable_sort(runner.item_scratch.begin(), runner.item_scratch.end(), [](const ItemSource& left, const ItemSource& right) {
+        const int number_order = compareNumberValues(left.number, right.number);
+        if (number_order != 0) {
+            return number_order < 0;
+        }
+        return left.call == nullptr && right.call != nullptr;
+    });
+}
+
+inline size_t countItems(const std::vector<const Definition*>& sources, const Definition* owner, Span<const Definition*> calls) {
+    size_t count = findOwnedItems(sources, owner).length;
+    for (size_t call = 0; call < calls.length; ++call) {
+        count += findOwnedItems(sources, calls.pointer[call]->target).length;
+    }
+    return count;
+}
+
+inline uint32_t findScenarioIndex(Span<const Definition*> calls, uint32_t first_scenario, const Definition* call) {
+    for (size_t index = 0; call != nullptr && index < calls.length; ++index) {
+        if (calls.pointer[index] == call) {
+            return first_scenario + static_cast<uint32_t>(index);
+        }
+    }
+    return INVALID_INDEX;
+}
+
+template <typename Item>
+void linkItems(Runner& runner, uint32_t test_index, Span<const Definition*> calls, uint32_t first_scenario, std::vector<const Definition*>& definitions,
+               std::vector<const Definition*>& item_calls, std::vector<Item>& items, uint32_t TestResult::*first_index, uint32_t TestResult::*count) {
+    TestResult& test = runner.tests[test_index];
+    static_cast<void>(test);
+    test.*first_index = runner.item_scratch.empty() ? INVALID_INDEX : static_cast<uint32_t>(items.size());
+    test.*count = static_cast<uint32_t>(runner.item_scratch.size());
+    const auto first = static_cast<uint32_t>(items.size());
+    for (const ItemSource& source : runner.item_scratch) {
+        Item item{};
+        item.number = source.number;
+        item.test_index = test_index;
+        item.parent_index = INVALID_INDEX;
+        item.scenario_index = findScenarioIndex(calls, first_scenario, source.call);
+        for (uint32_t candidate = first; candidate < items.size(); ++candidate) {
+            if (isParentNumber(items[candidate].number, item.number)) {
+                item.parent_index = candidate;
+                break;
+            }
+        }
+        items.push_back(item);
+        definitions.push_back(source.definition);
+        item_calls.push_back(source.call);
+    }
+}
+
+inline uint32_t findStepAtLine(const Runner& runner, uint32_t test_index, const Definition* call, uint32_t line) {
     const TestResult& test = runner.tests[test_index];
     uint32_t found = INVALID_INDEX;
     uint32_t found_line = 0;
     for (uint32_t step = test.first_step_index; step < test.first_step_index + test.step_count; ++step) {
+        if (runner.step_calls[step] != call) {
+            continue;
+        }
         const uint32_t step_line = runner.step_definitions[step]->line;
         if (step_line <= line && (found == INVALID_INDEX || step_line >= found_line)) {
             found = step;
@@ -1212,26 +1705,65 @@ inline uint32_t findStepAtLine(const Runner& runner, uint32_t test_index, uint32
     return found;
 }
 
+inline void clearItemTables(Runner& runner, size_t pre_condition_count, size_t step_count, size_t criteria_count, size_t scenario_count) {
+    const auto reset = [](auto& vector, size_t count) {
+        vector.clear();
+        vector.reserve(count);
+    };
+    reset(runner.pre_conditions, pre_condition_count);
+    reset(runner.pre_condition_definitions, pre_condition_count);
+    reset(runner.pre_condition_calls, pre_condition_count);
+    reset(runner.steps, step_count);
+    reset(runner.step_definitions, step_count);
+    reset(runner.step_calls, step_count);
+    reset(runner.criterias, criteria_count);
+    reset(runner.criteria_definitions, criteria_count);
+    reset(runner.criteria_calls, criteria_count);
+    reset(runner.scenarios, scenario_count);
+    reset(runner.scenario_calls, scenario_count);
+}
+
 inline void linkDefinitions(Runner& runner) {
-    for (size_t index = 0; index < runner.test_definitions.size(); ++index) {
-        const Definition& definition = *runner.test_definitions[index];
-        TestResult& test = runner.tests[index];
-        test.location = locate(definition);
-        test.id = viewText(definition.id);
-        test.summary = viewText(definition.text);
-        test.kind = definition.kind == DefinitionKind::POST_CONDITION ? TestKind::POST_CONDITION : TestKind::TEST;
-        test.status = TestStatus::NOT_RUN;
-        test.target_test_index = definition.target == nullptr ? INVALID_INDEX : findTestIndex(runner, definition.target);
+    size_t pre_condition_count = 0;
+    size_t step_count = 0;
+    size_t criteria_count = 0;
+    size_t scenario_count = 0;
+    for (const Definition* definition : runner.test_definitions) {
+        const Span<const Definition*> calls = findOwnedItems(runner.scenario_call_sources, definition);
+        pre_condition_count += countItems(runner.pre_condition_sources, definition, calls);
+        step_count += countItems(runner.step_sources, definition, calls);
+        criteria_count += countItems(runner.criteria_sources, definition, calls);
+        scenario_count += calls.length;
     }
-    linkItemRange(runner, runner.pre_condition_definitions, runner.pre_conditions, &TestResult::first_pre_condition_index,
-                  &TestResult::pre_condition_count);
-    linkItemRange(runner, runner.step_definitions, runner.steps, &TestResult::first_step_index, &TestResult::step_count);
-    linkItemRange(runner, runner.criteria_definitions, runner.criterias, &TestResult::first_criteria_index, &TestResult::criteria_count);
+    clearItemTables(runner, pre_condition_count, step_count, criteria_count, scenario_count);
+    for (uint32_t test_index = 0; test_index < runner.tests.size(); ++test_index) {
+        const Definition* definition = runner.test_definitions[test_index];
+        const Span<const Definition*> calls = findOwnedItems(runner.scenario_call_sources, definition);
+        const auto first_scenario = static_cast<uint32_t>(runner.scenarios.size());
+        for (size_t call = 0; call < calls.length; ++call) {
+            const Definition& node = *calls.pointer[call];
+            ScenarioResult scenario{};
+            scenario.location = locate(*node.target);
+            scenario.call_location = locate(node);
+            scenario.name = viewText(node.target->id);
+            scenario.number = makeNumber(node);
+            scenario.test_index = test_index;
+            runner.scenarios.push_back(scenario);
+            runner.scenario_calls.push_back(&node);
+        }
+        gatherItems(runner, runner.pre_condition_sources, definition, calls);
+        linkItems(runner, test_index, calls, first_scenario, runner.pre_condition_definitions, runner.pre_condition_calls, runner.pre_conditions,
+                  &TestResult::first_pre_condition_index, &TestResult::pre_condition_count);
+        gatherItems(runner, runner.step_sources, definition, calls);
+        linkItems(runner, test_index, calls, first_scenario, runner.step_definitions, runner.step_calls, runner.steps, &TestResult::first_step_index,
+                  &TestResult::step_count);
+        gatherItems(runner, runner.criteria_sources, definition, calls);
+        linkItems(runner, test_index, calls, first_scenario, runner.criteria_definitions, runner.criteria_calls, runner.criterias,
+                  &TestResult::first_criteria_index, &TestResult::criteria_count);
+    }
     for (size_t index = 0; index < runner.pre_conditions.size(); ++index) {
-        const Definition& definition = *runner.pre_condition_definitions[index];
         PreConditionResult& pre_condition = runner.pre_conditions[index];
-        pre_condition.number = makeNumber(definition);
-        pre_condition.target_test_index = findTestIndex(runner, definition.target);
+        pre_condition.target_test_index = findTestIndex(runner, runner.pre_condition_definitions[index]->target);
         pre_condition.status = CriteriaStatus::PENDING;
     }
     for (size_t index = 0; index < runner.steps.size(); ++index) {
@@ -1239,7 +1771,6 @@ inline void linkDefinitions(Runner& runner) {
         StepResult& step = runner.steps[index];
         step.location = locate(definition);
         step.description = viewText(definition.text);
-        step.number = makeNumber(definition);
         step.status = StepStatus::TO_DO;
     }
     for (size_t index = 0; index < runner.criterias.size(); ++index) {
@@ -1247,10 +1778,9 @@ inline void linkDefinitions(Runner& runner) {
         CriteriaResult& criteria = runner.criterias[index];
         criteria.location = locate(definition);
         criteria.description = viewText(definition.text);
-        criteria.number = makeNumber(definition);
         criteria.type = definition.criteria_type;
         criteria.status = CriteriaStatus::PENDING;
-        criteria.step_index = findStepAtLine(runner, criteria.test_index, definition.line);
+        criteria.step_index = findStepAtLine(runner, criteria.test_index, runner.criteria_calls[index], definition.line);
     }
 }
 
@@ -1413,12 +1943,27 @@ inline ErrorCode orderTests(Runner& runner) {
 
 inline ErrorCode prepareTests(Runner& runner, const RunOptions& options) {
     collectDefinitions(runner);
-    sortTests(runner);
-    sortItems(runner, runner.pre_condition_definitions);
-    sortItems(runner, runner.step_definitions);
-    sortItems(runner, runner.criteria_definitions);
     sortSuites(runner);
-    createTables(runner, options);
+    size_t id_length = 0;
+    size_t value_name_count = 0;
+    const ErrorCode case_code = countCases(runner, options, id_length, value_name_count);
+    if (case_code != ErrorCode::SUCCESS) {
+        runner.root_definitions.clear();
+        runner.case_counts.clear();
+        createTables(runner, options, 0, 0, 0);
+        expandTests(runner);
+        linkDefinitions(runner);
+        return case_code;
+    }
+    size_t test_count = 0;
+    for (const Definition* definition : runner.root_definitions) {
+        test_count += definition->kind == DefinitionKind::CASE_GROUP ? 0 : 1;
+    }
+    for (const uint32_t count : runner.case_counts) {
+        test_count += count;
+    }
+    createTables(runner, options, test_count, id_length, value_name_count);
+    expandTests(runner);
     linkDefinitions(runner);
     const ErrorCode suite_code = assignSuites(runner);
     if (suite_code != ErrorCode::SUCCESS) {
@@ -1538,9 +2083,25 @@ inline size_t measureRecordCapacity(const Runner& runner) {
     const auto keepLarger = [&capacity](size_t length) {
         capacity = length > capacity ? length : capacity;
     };
-    for (const Definition* definition : runner.test_definitions) {
-        keepLarger(sizeof(file::RecordHeader) + sizeof(file::DefineTestBody) + measureText(definition->id) + measureText(definition->text) +
-                   measureText(definition->file));
+    const auto measureView = [](StringView text) { return sizeof(uint32_t) + text.length; };
+    for (const TestResult& test : runner.tests) {
+        keepLarger(sizeof(file::RecordHeader) + sizeof(file::DefineTestBody) + measureView(test.id) + measureView(test.summary) +
+                   measureView(test.location.file));
+    }
+    for (const CaseGroupResult& group : runner.case_groups) {
+        size_t length = sizeof(file::RecordHeader) + sizeof(file::DefineCaseGroupBody) + measureView(group.id) + measureView(group.summary) +
+                        measureView(group.location.file);
+        for (uint32_t axis = 0; axis < group.axis_count && axis < MAX_CASE_AXIS_COUNT; ++axis) {
+            length += measureView(group.axis_names[axis]);
+            for (size_t row = 0; row < group.axis_values[axis].length; ++row) {
+                length += measureView(group.axis_values[axis].pointer[row]);
+            }
+        }
+        keepLarger(length);
+    }
+    for (const ScenarioResult& scenario : runner.scenarios) {
+        keepLarger(sizeof(file::RecordHeader) + sizeof(file::DefineScenarioBody) + measureView(scenario.name) + measureView(scenario.location.file) +
+                   measureView(scenario.call_location.file));
     }
     for (const Definition* definition : runner.step_definitions) {
         keepLarger(sizeof(file::RecordHeader) + sizeof(file::DefineStepBody) + measureText(definition->text));
@@ -1630,9 +2191,33 @@ inline void writeDefinitions(Runner& runner) {
             finishRecord(runner);
         }
     }
+    for (size_t index = 0; index < runner.case_groups.size(); ++index) {
+        const CaseGroupResult& group = runner.case_groups[index];
+        file::DefineCaseGroupBody body{static_cast<uint32_t>(index), group.first_test_index, group.case_count, group.excluded_count,
+                                       group.location.line, group.axis_count, {}};
+        for (uint32_t axis = 0; axis < group.axis_count && axis < MAX_CASE_AXIS_COUNT; ++axis) {
+            body.axis_value_counts[axis] = static_cast<uint16_t>(group.axis_values[axis].length);
+        }
+        if (beginRecord(runner, file::RecordKind::DEFINE_CASE_GROUP, &body, sizeof(body))) {
+            appendText(runner, group.id);
+            appendText(runner, group.summary);
+            appendText(runner, group.location.file);
+            for (uint32_t axis = 0; axis < group.axis_count && axis < MAX_CASE_AXIS_COUNT; ++axis) {
+                appendText(runner, group.axis_names[axis]);
+            }
+            for (uint32_t axis = 0; axis < group.axis_count && axis < MAX_CASE_AXIS_COUNT; ++axis) {
+                for (size_t row = 0; row < group.axis_values[axis].length; ++row) {
+                    appendText(runner, group.axis_values[axis].pointer[row]);
+                }
+            }
+            finishRecord(runner);
+        }
+    }
     for (size_t index = 0; index < runner.tests.size(); ++index) {
         const TestResult& test = runner.tests[index];
-        const file::DefineTestBody body{test.suite_mask, static_cast<uint32_t>(index), test.target_test_index, test.location.line, test.kind, {}};
+        file::DefineTestBody body{test.suite_mask, static_cast<uint32_t>(index), test.target_test_index, test.location.line, test.kind, {},
+                                  test.case_group_index, {}, 0};
+        std::memcpy(body.axis_value_indices, test.axis_value_indices, sizeof(body.axis_value_indices));
         if (beginRecord(runner, file::RecordKind::DEFINE_TEST, &body, sizeof(body))) {
             appendText(runner, test.id);
             appendText(runner, test.summary);
@@ -1640,15 +2225,26 @@ inline void writeDefinitions(Runner& runner) {
             finishRecord(runner);
         }
     }
+    for (size_t index = 0; index < runner.scenarios.size(); ++index) {
+        const ScenarioResult& scenario = runner.scenarios[index];
+        const file::DefineScenarioBody body{static_cast<uint32_t>(index), scenario.test_index, scenario.number.values[0], scenario.location.line,
+                                            scenario.call_location.line, 0};
+        if (beginRecord(runner, file::RecordKind::DEFINE_SCENARIO, &body, sizeof(body))) {
+            appendText(runner, scenario.name);
+            appendText(runner, scenario.location.file);
+            appendText(runner, scenario.call_location.file);
+            finishRecord(runner);
+        }
+    }
     for (size_t index = 0; index < runner.pre_conditions.size(); ++index) {
         const PreConditionResult& pre_condition = runner.pre_conditions[index];
         writeFixedRecord(runner, file::RecordKind::DEFINE_PRE_CONDITION,
                          file::DefinePreConditionBody{pre_condition.number, static_cast<uint32_t>(index), pre_condition.test_index,
-                                                      pre_condition.target_test_index, pre_condition.parent_index, 0});
+                                                      pre_condition.target_test_index, pre_condition.parent_index, pre_condition.scenario_index});
     }
     for (size_t index = 0; index < runner.steps.size(); ++index) {
         const StepResult& step = runner.steps[index];
-        const file::DefineStepBody body{step.number, static_cast<uint32_t>(index), step.test_index, step.parent_index, step.location.line, 0};
+        const file::DefineStepBody body{step.number, static_cast<uint32_t>(index), step.test_index, step.parent_index, step.location.line, step.scenario_index};
         if (beginRecord(runner, file::RecordKind::DEFINE_STEP, &body, sizeof(body))) {
             appendText(runner, step.description);
             finishRecord(runner);
@@ -1658,7 +2254,7 @@ inline void writeDefinitions(Runner& runner) {
         const CriteriaResult& criteria = runner.criterias[index];
         const file::DefineCriteriaBody body{criteria.number,           static_cast<uint32_t>(index), criteria.test_index,
                                             criteria.parent_index,     criteria.location.line,      criteria.type,
-                                            {}};
+                                            {},                        criteria.scenario_index,     0};
         if (beginRecord(runner, file::RecordKind::DEFINE_CRITERIA, &body, sizeof(body))) {
             appendText(runner, criteria.description);
             finishRecord(runner);
@@ -1739,10 +2335,11 @@ inline void writeEndRun(Runner& runner, const RunSummary& summary) {
     writeFixedRecord(runner, file::RecordKind::END_RUN, file::EndRunBody{summary.passed_count, summary.failed_count, exit_code, 0});
 }
 
-inline uint32_t findItemIndex(const std::vector<const Definition*>& definitions, uint32_t first_index, uint32_t count,
-                              const Definition& definition) {
+// A scenario called twice in one test has two items per definition; the call tells them apart.
+inline uint32_t findItemIndex(const std::vector<const Definition*>& definitions, const std::vector<const Definition*>& calls, uint32_t first_index,
+                              uint32_t count, const Definition& definition, const Definition* call) {
     for (uint32_t index = first_index; index < first_index + count; ++index) {
-        if (definitions[index] == &definition) {
+        if (definitions[index] == &definition && calls[index] == call) {
             return index;
         }
     }
@@ -1762,7 +2359,7 @@ inline void enterStep(RunContext& context, const Definition& definition) {
     finishStep(context);
     Runner& runner = accessRunner();
     const TestResult& test = runner.tests[context.test_index];
-    context.step_index = findItemIndex(runner.step_definitions, test.first_step_index, test.step_count, definition);
+    context.step_index = findItemIndex(runner.step_definitions, runner.step_calls, test.first_step_index, test.step_count, definition, context.call);
     context.has_step_failed = false;
     if (context.step_index != INVALID_INDEX) {
         runner.steps[context.step_index].status = StepStatus::DOING;
@@ -1781,7 +2378,8 @@ inline CriteriaResult* findCriteria(const RunContext& context, const Definition&
         return nullptr;
     }
     const TestResult& test = runner.tests[context.test_index];
-    const uint32_t index = findItemIndex(runner.criteria_definitions, test.first_criteria_index, test.criteria_count, definition);
+    const uint32_t index =
+        findItemIndex(runner.criteria_definitions, runner.criteria_calls, test.first_criteria_index, test.criteria_count, definition, context.call);
     return index == INVALID_INDEX ? nullptr : &runner.criterias[index];
 }
 
@@ -1931,7 +2529,8 @@ inline bool reportPreCondition(RunContext& context, const Definition& definition
     if (context.test_index < runner.tests.size()) {
         const TestResult& test = runner.tests[context.test_index];
         const uint32_t index =
-            findItemIndex(runner.pre_condition_definitions, test.first_pre_condition_index, test.pre_condition_count, definition);
+            findItemIndex(runner.pre_condition_definitions, runner.pre_condition_calls, test.first_pre_condition_index, test.pre_condition_count,
+                          definition, context.call);
         if (index != INVALID_INDEX) {
             runner.pre_conditions[index].status = is_satisfied ? CriteriaStatus::SUCCESS : CriteriaStatus::FAIL;
             writeStatus(runner, file::RecordKind::CHANGE_PRE_CONDITION_STATUS, index, static_cast<uint8_t>(runner.pre_conditions[index].status));
@@ -2324,7 +2923,8 @@ inline void runOne(Runner& runner, uint32_t test_index) {
     }
     test.status = TestStatus::RUNNING;
     writeTestStatus(runner, test_index);
-    RunContext context{test_index, INVALID_INDEX, false, false};
+    RunContext context{test_index, INVALID_INDEX, false, false, nullptr, {}};
+    std::memcpy(context.case_rows, test.axis_value_indices, sizeof(context.case_rows));
     const bool is_thrown = definition.body != nullptr && callBody(definition.body, context);
     finishStep(context);
     const bool is_missing_environment = definition.has_environment && runner.has_environment[test_index] == 0;
@@ -2364,8 +2964,9 @@ Span<Value> viewItems(const std::vector<Value>& items) {
 }
 
 inline Results viewRunnerResults(const Runner& runner) {
-    return Results{viewItems(runner.tests), viewItems(runner.pre_conditions), viewItems(runner.steps), viewItems(runner.criterias),
-                   viewItems(runner.suites), runner.is_value_buffer_full};
+    return Results{viewItems(runner.tests),  viewItems(runner.pre_conditions), viewItems(runner.steps),
+                   viewItems(runner.criterias), viewItems(runner.suites),     viewItems(runner.case_groups),
+                   viewItems(runner.scenarios), runner.is_value_buffer_full};
 }
 
 constexpr uint32_t MAX_ARGUMENT_LENGTH{4096};
@@ -2491,6 +3092,21 @@ inline void putCriteriaValues(TextOutput& output, const CriteriaResult& criteria
     putText(output, "\n");
 }
 
+inline void putScenarioLine(TextOutput& output, const Runner& runner, uint32_t scenario_index, bool has_location) {
+    if (scenario_index == INVALID_INDEX || scenario_index >= runner.scenarios.size()) {
+        return;
+    }
+    const ScenarioResult& scenario = runner.scenarios[scenario_index];
+    putText(output, "  SCENARIO ");
+    putNumber(output, scenario.number);
+    putText(output, " ");
+    putView(output, scenario.name);
+    if (has_location) {
+        putLocation(output, scenario.call_location);
+    }
+    putText(output, "\n");
+}
+
 inline void putStepLine(TextOutput& output, const Runner& runner, uint32_t step_index) {
     if (step_index == INVALID_INDEX) {
         return;
@@ -2547,6 +3163,7 @@ inline void putFailedCriteria(TextOutput& output, const Runner& runner, const Te
         return;
     }
     const CriteriaResult& criteria = runner.criterias[index];
+    putScenarioLine(output, runner, criteria.scenario_index, true);
     putStepLine(output, runner, criteria.step_index);
     putText(output, "  CRITERIA ");
     putNumber(output, criteria.number);
@@ -2565,6 +3182,7 @@ inline void putFailedPreCondition(TextOutput& output, const Runner& runner, cons
         return;
     }
     const PreConditionResult& pre_condition = runner.pre_conditions[index];
+    putScenarioLine(output, runner, pre_condition.scenario_index, true);
     putText(output, "  PRE ");
     putNumber(output, pre_condition.number);
     if (pre_condition.target_test_index != INVALID_INDEX) {
@@ -2637,10 +3255,40 @@ inline void writeReport(std::FILE* stream, const Runner& runner, const RunSummar
     std::fflush(stream);
 }
 
+inline void putCasesLine(TextOutput& output, const CaseGroupResult& group) {
+    putText(output, "CASES ");
+    putView(output, group.id);
+    putText(output, " axes=");
+    for (uint32_t axis = 0; axis < group.axis_count && axis < MAX_CASE_AXIS_COUNT; ++axis) {
+        if (axis > 0) {
+            putText(output, ",");
+        }
+        putView(output, group.axis_names[axis]);
+    }
+    putText(output, " count=");
+    putUnsigned(output, group.case_count);
+    putText(output, " excluded=");
+    putUnsigned(output, group.excluded_count);
+    putText(output, "\n");
+}
+
+// The SCENARIO line of a call comes once, before the first listed line of that call.
+inline void announceScenario(TextOutput& output, const Runner& runner, std::vector<uint8_t>& is_announced, uint32_t scenario_index) {
+    if (scenario_index == INVALID_INDEX || is_announced[scenario_index] != 0) {
+        return;
+    }
+    is_announced[scenario_index] = 1;
+    putScenarioLine(output, runner, scenario_index, false);
+}
+
 inline void writeTestList(std::FILE* stream, const Runner& runner) {
     TextOutput output = toStream(stream);
+    std::vector<uint8_t> is_announced(runner.scenarios.size(), 0);
     for (size_t test_index = 0; test_index < runner.tests.size(); ++test_index) {
         const TestResult& test = runner.tests[test_index];
+        if (test.case_group_index != INVALID_INDEX && runner.case_groups[test.case_group_index].first_test_index == test_index) {
+            putCasesLine(output, runner.case_groups[test.case_group_index]);
+        }
         putText(output, "TEST ");
         putView(output, test.id);
         putText(output, test.kind == TestKind::POST_CONDITION ? " POST " : " ");
@@ -2648,6 +3296,7 @@ inline void writeTestList(std::FILE* stream, const Runner& runner) {
         putText(output, "\n");
         for (uint32_t index = test.first_pre_condition_index; index < test.first_pre_condition_index + test.pre_condition_count; ++index) {
             const PreConditionResult& pre_condition = runner.pre_conditions[index];
+            announceScenario(output, runner, is_announced, pre_condition.scenario_index);
             putText(output, "  PRE ");
             putNumber(output, pre_condition.number);
             if (pre_condition.target_test_index != INVALID_INDEX) {
@@ -2658,6 +3307,7 @@ inline void writeTestList(std::FILE* stream, const Runner& runner) {
         }
         for (uint32_t index = test.first_step_index; index < test.first_step_index + test.step_count; ++index) {
             const StepResult& step = runner.steps[index];
+            announceScenario(output, runner, is_announced, step.scenario_index);
             putText(output, "  STEP ");
             putNumber(output, step.number);
             putText(output, " ");
@@ -2666,6 +3316,7 @@ inline void writeTestList(std::FILE* stream, const Runner& runner) {
         }
         for (uint32_t index = test.first_criteria_index; index < test.first_criteria_index + test.criteria_count; ++index) {
             const CriteriaResult& criteria = runner.criterias[index];
+            announceScenario(output, runner, is_announced, criteria.scenario_index);
             putText(output, "  CRITERIA ");
             putNumber(output, criteria.number);
             putText(output, " ");
@@ -2673,6 +3324,11 @@ inline void writeTestList(std::FILE* stream, const Runner& runner) {
             putText(output, " ");
             putQuoted(output, criteria.description);
             putText(output, "\n");
+        }
+        for (uint32_t index = 0; index < runner.scenarios.size(); ++index) {
+            if (runner.scenarios[index].test_index == test_index) {
+                announceScenario(output, runner, is_announced, index);
+            }
         }
     }
     size_t definition_index = 0;
@@ -2771,8 +3427,19 @@ inline const char* describeError(ErrorCode code) {
         return "cannot open output file";
     case ErrorCode::FILE_WRITE_FAILED:
         return "cannot write output file";
+    case ErrorCode::TOO_MANY_CASES:
+        return "too many cases";
     }
     return "unknown error";
+}
+
+inline void writeError(std::FILE* stream, const Runner& runner, ErrorCode code) {
+    if (code == ErrorCode::TOO_MANY_CASES && runner.too_many_cases_group != nullptr) {
+        std::fprintf(stream, "kiotty-test: %s makes %llu cases, more than max_case_count %u\n", runner.too_many_cases_group->id,
+                     static_cast<unsigned long long>(runner.too_many_cases_count), runner.max_case_count);
+        return;
+    }
+    std::fprintf(stream, "kiotty-test: %s\n", describeError(code));
 }
 
 inline void closeOutputFile(Runner& runner) {
@@ -2820,7 +3487,7 @@ inline int runProgram(int argument_count, char** arguments, std::FILE* output, s
     if (parsed.value.is_listing) {
         const ErrorCode code = prepareTests(runner, parsed.value.options);
         if (code != ErrorCode::SUCCESS) {
-            std::fprintf(error, "kiotty-test: %s\n", describeError(code));
+            writeError(error, runner, code);
             return static_cast<int>(ExitCode::NOT_RUN);
         }
         writeTestList(output, runner);
@@ -2828,7 +3495,7 @@ inline int runProgram(int argument_count, char** arguments, std::FILE* output, s
     }
     const Result<RunSummary, ErrorCode> ran = runSelectedTests(runner, parsed.value.options);
     if (!ran) {
-        std::fprintf(error, "kiotty-test: %s\n", describeError(ran.code));
+        writeError(error, runner, ran.code);
         return static_cast<int>(ExitCode::NOT_RUN);
     }
     writeReport(output, runner, ran.value);
@@ -2996,6 +3663,9 @@ extern "C" JNIEXPORT void JNICALL Java_dev_kiotty_test_KiottyNative_finish(JNIEn
 #define KT_JOIN(left, right) KT_JOIN_TOKENS(left, right)
 #define KT_EXPAND(tokens) tokens
 #define KT_PICK(_1, _2, _3, _4, _5, _6, _7, _8, NAME, ...) NAME
+#define KT_PICK16(_1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12, _13, _14, _15, _16, NAME, ...) NAME
+#define KT_STRING_TOKENS(tokens) #tokens
+#define KT_STRING(tokens) KT_STRING_TOKENS(tokens)
 
 #define KT_TEST_DECLARE(ID, ...)                                                       \
     extern const ::kt::implementation::Definition kt_definition_##ID;                  \
@@ -3008,6 +3678,7 @@ extern "C" JNIEXPORT void JNICALL Java_dev_kiotty_test_KiottyNative_finish(JNIEn
     struct NAME {                                                                      \
         using kt_Environment = ENVIRONMENT;                                            \
         static constexpr const ::kt::implementation::Definition* kt_self = &DEFINITION; \
+        static constexpr uint32_t kt_max_depth = ::kt::MAX_NUMBER_DEPTH;               \
         static void run(::kt::implementation::RunContext& kt_context);                 \
     }
 
@@ -3066,6 +3737,8 @@ extern "C" JNIEXPORT void JNICALL Java_dev_kiotty_test_KiottyNative_finish(JNIEn
                 ::kt::implementation::defineAt(KIND, kt_self, __FILE__, __LINE__), __VA_ARGS__); \
         false) {                                                                                 \
     } else if (KT_SLOT(COUNTER); false) {                                                        \
+        static_assert(KT_JOIN(kt_node_, COUNTER).depth <= kt_max_depth,                          \
+                      "a number inside a scenario has at most 3 levels");                        \
         goto KT_JOIN(kt_label_, COUNTER);                                                        \
     } else
 
@@ -3137,3 +3810,112 @@ extern "C" JNIEXPORT void JNICALL Java_dev_kiotty_test_KiottyNative_finish(JNIEn
 #define KT_CRITERIA_IN_HALF_CLOSED_RANGE(...) KT_THREE_VALUES(::kt::CriteriaType::IN_HALF_CLOSED_RANGE, checkInHalfClosedRange, __VA_ARGS__)
 #define KT_CRITERIA_NEAR(...) KT_THREE_VALUES(::kt::CriteriaType::IS_NEAR, checkNear, __VA_ARGS__)
 #define KT_CRITERIA_STRICTLY_NEAR(...) KT_THREE_VALUES(::kt::CriteriaType::IS_STRICTLY_NEAR, checkStrictlyNear, __VA_ARGS__)
+
+// Scenario: steps shared by several tests. The body is a normal function, not a template, so its nodes are collected
+// like test nodes; the runner repeats its items under each KT_RUN_SCENARIO.
+#define KT_SCENARIO(...) KT_EXPAND(KT_PICK16(__VA_ARGS__, KT_SCENARIO_WITH, KT_SCENARIO_WITH, KT_SCENARIO_WITH, KT_SCENARIO_WITH, KT_SCENARIO_WITH, KT_SCENARIO_WITH, KT_SCENARIO_WITH, KT_SCENARIO_WITH, KT_SCENARIO_WITH, KT_SCENARIO_WITH, KT_SCENARIO_WITH, KT_SCENARIO_WITH, KT_SCENARIO_WITH, KT_SCENARIO_WITH, KT_SCENARIO_WITH, KT_SCENARIO_WITHOUT, KT_TOO_FEW)(__VA_ARGS__))
+#define KT_SCENARIO_WITHOUT(NAME) KT_SCENARIO_DEFINE(NAME, ())
+#define KT_SCENARIO_WITH(NAME, ...) KT_SCENARIO_DEFINE(NAME, (__VA_ARGS__))
+#define KT_SCENARIO_DEFINE(NAME, PARAMETERS)                                                    \
+    extern const ::kt::implementation::Definition kt_scenario_##NAME;                           \
+    struct kt_scenario_body_##NAME {                                                            \
+        static constexpr const ::kt::implementation::Definition* kt_self = &kt_scenario_##NAME; \
+        static constexpr uint32_t kt_max_depth = ::kt::MAX_NUMBER_DEPTH - 1;                    \
+        static ::kt::implementation::ScenarioContext& kt_context;                               \
+        static void run PARAMETERS;                                                             \
+    };                                                                                          \
+    ::kt::implementation::ScenarioContext& kt_scenario_body_##NAME::kt_context =                \
+        ::kt::implementation::accessScenarioContext();                                          \
+    const ::kt::implementation::Definition kt_scenario_##NAME = ::kt::implementation::nameScenario( \
+        ::kt::implementation::defineAt(::kt::implementation::DefinitionKind::SCENARIO, nullptr, __FILE__, __LINE__), #NAME); \
+    KT_SECTION static ::kt::implementation::DefinitionSlot kt_scenario_slot_##NAME = &kt_scenario_##NAME; \
+    [[maybe_unused]] static const bool kt_scenario_kept_##NAME = ::kt::implementation::isSlotKept(kt_scenario_slot_##NAME); \
+    void kt_scenario_body_##NAME::run PARAMETERS
+
+// The call ends the calling body when the scenario failed, like a failed criteria.
+#define KT_RUN_SCENARIO(...) KT_EXPAND(KT_PICK16(__VA_ARGS__, KT_RUN_SCENARIO_WITH, KT_RUN_SCENARIO_WITH, KT_RUN_SCENARIO_WITH, KT_RUN_SCENARIO_WITH, KT_RUN_SCENARIO_WITH, KT_RUN_SCENARIO_WITH, KT_RUN_SCENARIO_WITH, KT_RUN_SCENARIO_WITH, KT_RUN_SCENARIO_WITH, KT_RUN_SCENARIO_WITH, KT_RUN_SCENARIO_WITH, KT_RUN_SCENARIO_WITH, KT_RUN_SCENARIO_WITH, KT_RUN_SCENARIO_WITH, KT_RUN_SCENARIO_WITHOUT, KT_TOO_FEW, KT_TOO_FEW)(__COUNTER__, __VA_ARGS__))
+#define KT_RUN_SCENARIO_WITHOUT(COUNTER, NUMBER, NAME) KT_RUN_SCENARIO_AT(COUNTER, NUMBER, NAME, ())
+#define KT_RUN_SCENARIO_WITH(COUNTER, NUMBER, NAME, ...) KT_RUN_SCENARIO_AT(COUNTER, NUMBER, NAME, (__VA_ARGS__))
+#define KT_RUN_SCENARIO_AT(COUNTER, NUMBER, NAME, ARGUMENTS)                                    \
+    KT_NODE(COUNTER, ::kt::implementation::DefinitionKind::SCENARIO_CALL, nameScenarioCall, &kt_scenario_##NAME, NUMBER) \
+    if (::kt::implementation::ScenarioCall KT_JOIN(kt_call_, COUNTER){kt_context, *KT_JOIN(kt_slot_, COUNTER)}; \
+        (kt_scenario_body_##NAME::run ARGUMENTS, KT_JOIN(kt_call_, COUNTER).isFailed())) {     \
+        return;                                                                                 \
+    } else                                                                                      \
+        static_cast<void>(0)
+
+// Case group: one test per combination of table rows. An axis is (parameter declaration, constexpr table).
+#define KT_AXIS_FIRST(DECLARATION, TABLE) DECLARATION
+#define KT_AXIS_SECOND(DECLARATION, TABLE) TABLE
+#define KT_AXIS_DECLARATION(AXIS) KT_EXPAND(KT_AXIS_FIRST AXIS)
+#define KT_AXIS_TABLE(AXIS) KT_EXPAND(KT_AXIS_SECOND AXIS)
+#define KT_CASE_AXIS(ID, INDEX, AXIS)                                                            \
+    static_assert(::kt::implementation::areCaseNamesValid(KT_AXIS_TABLE(AXIS)),                  \
+                  "KT_TEST_CASES: a row name is letters, digits or _ and is not empty");          \
+    static_assert(::kt::implementation::areCaseNamesUnique(KT_AXIS_TABLE(AXIS)),                 \
+                  "KT_TEST_CASES: row names in one table must differ");                          \
+    static const char* kt_cases_name_##ID##_##INDEX(uint32_t row) {                              \
+        return KT_AXIS_TABLE(AXIS)[row].name;                                                    \
+    }
+#define KT_CASE_AXIS_ENTRY(ID, INDEX, AXIS)                                                      \
+    {KT_STRING(KT_AXIS_TABLE(AXIS)), ::kt::implementation::countCaseRows(KT_AXIS_TABLE(AXIS)), &kt_cases_name_##ID##_##INDEX}
+#define KT_CASES_HEAD(ID)                                                                        \
+    extern const ::kt::implementation::Definition kt_case_group_##ID;                            \
+    [[maybe_unused]] static constexpr int kt_environment_##ID = 0
+#define KT_CASES_TAIL(ID, SUMMARY, COUNT, ENTRIES, VALID, DECLARATIONS, ROWS)                    \
+    static constexpr ::kt::implementation::CaseAxes kt_cases_axes_##ID{COUNT, {KT_PARENTHESIZE ENTRIES}, VALID}; \
+    struct kt_body_##ID {                                                                        \
+        static constexpr const ::kt::implementation::Definition* kt_self = &kt_case_group_##ID;  \
+        static constexpr uint32_t kt_max_depth = ::kt::MAX_NUMBER_DEPTH;                         \
+        static void run(::kt::implementation::RunContext& kt_context);                           \
+        static void body(::kt::implementation::RunContext& kt_context, KT_PARENTHESIZE DECLARATIONS); \
+    };                                                                                           \
+    const ::kt::implementation::Definition kt_case_group_##ID = ::kt::implementation::nameCaseGroup( \
+        ::kt::implementation::defineAt(::kt::implementation::DefinitionKind::CASE_GROUP, nullptr, __FILE__, __LINE__), \
+        #ID, SUMMARY, &kt_body_##ID::run, &kt_cases_axes_##ID);                                  \
+    KT_SECTION static ::kt::implementation::DefinitionSlot kt_case_group_slot_##ID = &kt_case_group_##ID; \
+    [[maybe_unused]] static const bool kt_case_group_kept_##ID = ::kt::implementation::isSlotKept(kt_case_group_slot_##ID); \
+    void kt_body_##ID::run(::kt::implementation::RunContext& kt_context) {                        \
+        body(kt_context, KT_PARENTHESIZE ROWS);                                                  \
+    }                                                                                            \
+    void kt_body_##ID::body([[maybe_unused]] ::kt::implementation::RunContext& kt_context, KT_PARENTHESIZE DECLARATIONS)
+#define KT_CASES_1(ID, SUMMARY, VALID, A1) \
+    KT_CASES_HEAD(ID); \
+    KT_CASE_AXIS(ID, 0, A1) \
+    KT_CASES_TAIL(ID, SUMMARY, 1, (KT_CASE_AXIS_ENTRY(ID, 0, A1)), VALID, ([[maybe_unused]] KT_AXIS_DECLARATION(A1)), (KT_AXIS_TABLE(A1)[kt_context.case_rows[0]]))
+#define KT_CASES_2(ID, SUMMARY, VALID, A1, A2) \
+    KT_CASES_HEAD(ID); \
+    KT_CASE_AXIS(ID, 0, A1) \
+    KT_CASE_AXIS(ID, 1, A2) \
+    KT_CASES_TAIL(ID, SUMMARY, 2, (KT_CASE_AXIS_ENTRY(ID, 0, A1), KT_CASE_AXIS_ENTRY(ID, 1, A2)), VALID, ([[maybe_unused]] KT_AXIS_DECLARATION(A1), [[maybe_unused]] KT_AXIS_DECLARATION(A2)), (KT_AXIS_TABLE(A1)[kt_context.case_rows[0]], KT_AXIS_TABLE(A2)[kt_context.case_rows[1]]))
+#define KT_CASES_3(ID, SUMMARY, VALID, A1, A2, A3) \
+    KT_CASES_HEAD(ID); \
+    KT_CASE_AXIS(ID, 0, A1) \
+    KT_CASE_AXIS(ID, 1, A2) \
+    KT_CASE_AXIS(ID, 2, A3) \
+    KT_CASES_TAIL(ID, SUMMARY, 3, (KT_CASE_AXIS_ENTRY(ID, 0, A1), KT_CASE_AXIS_ENTRY(ID, 1, A2), KT_CASE_AXIS_ENTRY(ID, 2, A3)), VALID, ([[maybe_unused]] KT_AXIS_DECLARATION(A1), [[maybe_unused]] KT_AXIS_DECLARATION(A2), [[maybe_unused]] KT_AXIS_DECLARATION(A3)), (KT_AXIS_TABLE(A1)[kt_context.case_rows[0]], KT_AXIS_TABLE(A2)[kt_context.case_rows[1]], KT_AXIS_TABLE(A3)[kt_context.case_rows[2]]))
+#define KT_CASES_4(ID, SUMMARY, VALID, A1, A2, A3, A4) \
+    KT_CASES_HEAD(ID); \
+    KT_CASE_AXIS(ID, 0, A1) \
+    KT_CASE_AXIS(ID, 1, A2) \
+    KT_CASE_AXIS(ID, 2, A3) \
+    KT_CASE_AXIS(ID, 3, A4) \
+    KT_CASES_TAIL(ID, SUMMARY, 4, (KT_CASE_AXIS_ENTRY(ID, 0, A1), KT_CASE_AXIS_ENTRY(ID, 1, A2), KT_CASE_AXIS_ENTRY(ID, 2, A3), KT_CASE_AXIS_ENTRY(ID, 3, A4)), VALID, ([[maybe_unused]] KT_AXIS_DECLARATION(A1), [[maybe_unused]] KT_AXIS_DECLARATION(A2), [[maybe_unused]] KT_AXIS_DECLARATION(A3), [[maybe_unused]] KT_AXIS_DECLARATION(A4)), (KT_AXIS_TABLE(A1)[kt_context.case_rows[0]], KT_AXIS_TABLE(A2)[kt_context.case_rows[1]], KT_AXIS_TABLE(A3)[kt_context.case_rows[2]], KT_AXIS_TABLE(A4)[kt_context.case_rows[3]]))
+#define KT_CASES_VALID_1(ID, VALID, A1) \
+    static bool kt_cases_valid_##ID(const uint16_t* rows) { return VALID(KT_AXIS_TABLE(A1)[rows[0]]); }
+#define KT_CASES_VALID_2(ID, VALID, A1, A2) \
+    static bool kt_cases_valid_##ID(const uint16_t* rows) { return VALID(KT_AXIS_TABLE(A1)[rows[0]], KT_AXIS_TABLE(A2)[rows[1]]); }
+#define KT_CASES_VALID_3(ID, VALID, A1, A2, A3) \
+    static bool kt_cases_valid_##ID(const uint16_t* rows) { return VALID(KT_AXIS_TABLE(A1)[rows[0]], KT_AXIS_TABLE(A2)[rows[1]], KT_AXIS_TABLE(A3)[rows[2]]); }
+#define KT_CASES_VALID_4(ID, VALID, A1, A2, A3, A4) \
+    static bool kt_cases_valid_##ID(const uint16_t* rows) { return VALID(KT_AXIS_TABLE(A1)[rows[0]], KT_AXIS_TABLE(A2)[rows[1]], KT_AXIS_TABLE(A3)[rows[2]], KT_AXIS_TABLE(A4)[rows[3]]); }
+
+#define KT_TOO_MANY_AXES(...)                                                                    \
+    static_assert(sizeof(#__VA_ARGS__) == 0, "KT_TEST_CASES takes 1 to 4 axes");                \
+    [[maybe_unused]] static void kt_too_many_axes()
+#define KT_TEST_CASES(ID, SUMMARY, ...)                                                          \
+    KT_EXPAND(KT_PICK(__VA_ARGS__, KT_TOO_MANY_AXES, KT_TOO_MANY_AXES, KT_TOO_MANY_AXES, KT_TOO_MANY_AXES, KT_CASES_4, KT_CASES_3, KT_CASES_2, KT_CASES_1)(ID, SUMMARY, nullptr, __VA_ARGS__))
+#define KT_TEST_CASES_IF(ID, SUMMARY, VALID, ...)                                                \
+    KT_EXPAND(KT_PICK(__VA_ARGS__, KT_TOO_MANY_AXES, KT_TOO_MANY_AXES, KT_TOO_MANY_AXES, KT_TOO_MANY_AXES, KT_CASES_VALID_4, KT_CASES_VALID_3, KT_CASES_VALID_2, \
+                      KT_CASES_VALID_1)(ID, VALID, __VA_ARGS__))                                 \
+    KT_EXPAND(KT_PICK(__VA_ARGS__, KT_TOO_MANY_AXES, KT_TOO_MANY_AXES, KT_TOO_MANY_AXES, KT_TOO_MANY_AXES, KT_CASES_4, KT_CASES_3, KT_CASES_2, KT_CASES_1)(ID, SUMMARY, &kt_cases_valid_##ID, __VA_ARGS__))

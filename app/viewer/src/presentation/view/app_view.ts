@@ -3,8 +3,11 @@ import { cancelDelete, openFile } from "../viewModel/file_actions.ts";
 import { closeSuiteMenu, searchSuites, setQuery } from "../viewModel/run_actions.ts";
 import type { Viewer } from "../viewModel/viewer.ts";
 import { handleClick, handleModalClick } from "./click_binding.ts";
+import { renderGroupMenu } from "./context_menu_view.ts";
+import { DETAIL_HTML, type DetailParts, findDetailParts, renderDetail } from "./detail_view.ts";
 import { renderDialog, renderToast } from "./dialog_view.ts";
 import { bindDrag, bindKeys, restoreFocus } from "./drag_binding.ts";
+import { bindGroups, handleGroupClick, newLongPress } from "./group_binding.ts";
 import { byClass } from "./html.ts";
 import { findTableParts, renderTable, TABLE_HTML, type TableParts } from "./table_view.ts";
 import { bindColumns } from "./column_binding.ts";
@@ -21,8 +24,9 @@ const APP_HTML = `
   <div class="main">
     <aside class="side"></aside>
     <div class="scrim" data-action="scrim"></div>
-    <section class="content"><nav class="tabs"></nav><div class="body">${TABLE_HTML}</div></section>
+    <section class="content"><nav class="tabs"></nav><div class="body">${TABLE_HTML}${DETAIL_HTML}</div></section>
   </div>
+  <div class="group-menu" hidden></div>
   <div class="modal"></div>
   <div class="toast"></div>`;
 
@@ -35,6 +39,9 @@ interface Parts {
   readonly side: HTMLElement;
   readonly tabs: HTMLElement;
   readonly table: TableParts;
+  readonly body: HTMLElement;
+  readonly detail: DetailParts;
+  readonly groupMenu: HTMLElement;
   readonly modal: HTMLElement;
   readonly toast: HTMLElement;
 }
@@ -49,6 +56,9 @@ function findParts(root: HTMLElement): Parts {
     side: byClass(root, "side"),
     tabs: byClass(root, "tabs"),
     table: findTableParts(byClass(root, "body")),
+    body: byClass(root, "body"),
+    detail: findDetailParts(byClass(root, "body")),
+    groupMenu: byClass(root, "group-menu"),
     modal: byClass(root, "modal"),
     toast: byClass(root, "toast"),
   };
@@ -67,6 +77,14 @@ function render(parts: Parts, screen: AppScreen): void {
   }
   renderTabs(parts.tabs, screen.tabs);
   renderTable(parts.table, screen);
+  const generation = `${screen.table?.generation ?? 0}:${screen.activeLocation}`;
+  if (renderDetail(parts.detail, screen.detail, generation)) {
+    parts.table.run.hidden = true;
+    parts.table.notice.hidden = true;
+  } else {
+    parts.table.notice.hidden = false;
+  }
+  renderGroupMenu(parts.groupMenu, screen.groupMenu);
   renderDialog(parts.modal, screen.dialog);
   renderToast(parts.toast, screen.toast);
 }
@@ -123,12 +141,19 @@ export function mountApp(root: HTMLElement, viewer: Viewer): void {
       requestAnimationFrame(() => {
         isQueued = false;
         render(parts, buildAppScreen(viewer));
+        if (viewer.pendingScroll !== null) {
+          parts.body.scrollTop = viewer.pendingScroll;
+          viewer.pendingScroll = null;
+        }
       });
     }
   };
+  const press = newLongPress();
   root.addEventListener("click", (event) => {
     closeOutside(viewer, event);
-    handleClick(viewer, event);
+    if (!handleGroupClick(viewer, event, parts.body, press)) {
+      handleClick(viewer, event);
+    }
   });
   const search = parts.table.suites.search;
   search.addEventListener("input", () => searchSuites(viewer, search.value));
@@ -139,5 +164,6 @@ export function mountApp(root: HTMLElement, viewer: Viewer): void {
   bindKeys(viewer, parts.side);
   bindKeyboard(viewer, parts);
   bindLayout(viewer, root);
+  bindGroups(viewer, parts.body, parts.detail, press);
   viewer.changed();
 }

@@ -2,6 +2,7 @@ import { formatTime } from "../../core/format.ts";
 import type { Key, Language } from "../../i18n/keys.ts";
 import { lookupText } from "../../i18n/locale.ts";
 import type {
+  CaseGroupValue,
   ErrorValue,
   RunChanged,
   RunFailed,
@@ -20,9 +21,11 @@ import {
   suitesOf,
 } from "./filter_view_model.ts";
 import type { Color } from "./look.ts";
-import { criteriaLine, type Line, preConditionLines, stepLine, TEST_COLORS } from "./row_lines.ts";
+import { arrangeRows, type GroupRowScreen, groupRowScreen } from "./case_groups.ts";
+import { criteriaLines, type Line, preConditionLines, stepLines, TEST_COLORS } from "./row_lines.ts";
 
 export interface Run {
+  readonly caseGroups: readonly CaseGroupValue[];
   readonly rows: readonly TestRow[];
   readonly summary: SummaryValue | null;
   readonly error: ErrorValue | null;
@@ -32,6 +35,7 @@ export interface Run {
 }
 
 export interface RowScreen {
+  readonly kind: "TEST";
   readonly index: number;
   readonly id: string;
   readonly color: Color;
@@ -91,7 +95,7 @@ export interface TableScreen {
   readonly columns: readonly ColumnScreen[];
   readonly moveText: string;
   readonly statusText: string;
-  readonly rows: readonly RowScreen[];
+  readonly rows: readonly (RowScreen | GroupRowScreen)[];
   readonly generation: number;
   readonly runningIndex: number | null;
 }
@@ -99,6 +103,7 @@ export interface TableScreen {
 export type TabMark = "NONE" | "LIVE" | "ERROR" | "GONE";
 
 const EMPTY_RUN: Run = {
+  caseGroups: [],
   rows: [],
   summary: null,
   error: null,
@@ -140,7 +145,7 @@ function summaryItems(run: Run, filter: Filter, language: Language): readonly Su
   }));
 }
 
-function columnScreens(columns: readonly ColumnState[], language: Language): ColumnScreen[] {
+export function columnScreens(columns: readonly ColumnState[], language: Language): ColumnScreen[] {
   return columns.map(({ column, isCollapsed }) => {
     const label = lookupText(COLUMN_KEYS[column], language);
     const foldKey = isCollapsed ? "UNFOLD_COLUMN" : "FOLD_COLUMN";
@@ -154,18 +159,25 @@ function startedText(summary: SummaryValue | null, language: Language): string {
   return `${lookupText("SUMMARY_STARTED", language)} ${time}`;
 }
 
-function rowScreen(row: TestRow, run: Run, filter: Filter, language: Language): RowScreen {
+export interface RowOptions {
+  readonly suites: ReadonlySet<string>;
+  readonly hideNotApplicable: boolean;
+}
+
+export function rowScreen(row: TestRow, run: Run, options: RowOptions, language: Language): RowScreen {
   const isPost = row.kind === "POST_CONDITION";
+  const hide = options.hideNotApplicable;
   return {
+    kind: "TEST",
     index: row.index,
     id: row.id,
     color: TEST_COLORS[row.status],
     postText: isPost ? lookupText("POST_CONDITION_MARK", language) : null,
     summary: row.summary,
-    suites: row.suites.map((name) => ({ name, isOn: filter.suites.has(name) })),
+    suites: row.suites.map((name) => ({ name, isOn: options.suites.has(name) })),
     preConditions: preConditionLines(row, run.rows),
-    steps: row.steps.map(stepLine),
-    criteria: row.criteria.map((criteria) => criteriaLine(criteria, language)),
+    steps: stepLines(row, hide),
+    criteria: criteriaLines(row, language, hide),
     isFlashed: run.flashed.has(row.index),
   };
 }
@@ -222,6 +234,16 @@ export function buildTable(input: TableInput, language: Language): TableScreen {
   const shown = applyFilter(run.rows, filter);
   const counts = [String(shown.length), String(run.rows.length)];
   const running = run.rows.find((row) => row.status === "RUNNING");
+  const options = { suites: filter.suites, hideNotApplicable: false };
+  const rows = arrangeRows(shown, run.caseGroups).map((item) =>
+    item.kind === "TEST"
+      ? rowScreen(item.row, run, options, language)
+      : groupRowScreen({ ...item, allRows: run.rows, filter, flashed: run.flashed }, language),
+  );
+  const runningGroup = rows.find(
+    (row) => row.kind === "GROUP" && running !== undefined && running.caseGroup !== null &&
+      run.caseGroups[running.caseGroup]?.id === row.groupId,
+  );
   return {
     notice: noticeOf(run, language),
     banners: bannersOf(run, language),
@@ -233,9 +255,9 @@ export function buildTable(input: TableInput, language: Language): TableScreen {
     columns: columnScreens(input.columns, language),
     moveText: lookupText("MOVE_COLUMN", language),
     statusText: lookupText("SHOW_STATUS", language),
-    rows: shown.map((row) => rowScreen(row, run, filter, language)),
+    rows,
     generation: run.generation,
-    runningIndex: running?.index ?? null,
+    runningIndex: runningGroup?.index ?? running?.index ?? null,
   };
 }
 
@@ -247,9 +269,9 @@ export class TableViewModel {
   }
 
   applySnapshot(snapshot: RunSnapshot): void {
-    const { location, rows, summary, error } = snapshot;
+    const { location, caseGroups, rows, summary, error } = snapshot;
     const generation = (this.runOf(location)?.generation ?? 0) + 1;
-    this.#runs.set(location, { ...EMPTY_RUN, rows, summary, error, generation });
+    this.#runs.set(location, { ...EMPTY_RUN, caseGroups, rows, summary, error, generation });
   }
 
   applyChanged(changed: RunChanged): void {
@@ -261,6 +283,7 @@ export class TableViewModel {
     const merged = isWhole ? changed.rows : mergeRows(run.rows, changed.rows);
     this.#runs.set(changed.location, {
       ...run,
+      caseGroups: changed.caseGroups,
       rows: merged.slice(0, changed.summary.total),
       error: isWhole ? null : run.error,
       summary: changed.summary,

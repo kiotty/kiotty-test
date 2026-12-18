@@ -2,6 +2,8 @@ use serde::Serialize;
 
 pub const MAX_NUMBER_DEPTH: usize = 4;
 pub const INVALID_INDEX: u32 = u32::MAX;
+pub const MAX_CASE_AXIS_COUNT: usize = 4;
+pub const INVALID_ROW: u16 = u16::MAX;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Number {
@@ -32,6 +34,8 @@ pub enum StepStatus {
     Doing,
     Success,
     Fail,
+    // CR-017: never in a file; the run model computes it for a passed test (DSN-68).
+    NotApplicable,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -40,6 +44,8 @@ pub enum CriteriaStatus {
     Pending,
     Success,
     Fail,
+    // CR-017: never in a file; the run model computes it for a passed test (DSN-68).
+    NotApplicable,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -87,6 +93,8 @@ pub struct DefineTest {
     pub target_test_index: u32,
     pub line: u32,
     pub kind: TestKind,
+    pub case_group_index: u32,
+    pub axis_value_indices: [u16; MAX_CASE_AXIS_COUNT],
     pub id: String,
     pub summary: String,
     pub file: String,
@@ -99,6 +107,7 @@ pub struct DefinePreCondition {
     pub test_index: u32,
     pub target_test_index: u32,
     pub parent_index: u32,
+    pub scenario_index: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -108,6 +117,7 @@ pub struct DefineStep {
     pub test_index: u32,
     pub parent_index: u32,
     pub line: u32,
+    pub scenario_index: u32,
     pub description: String,
 }
 
@@ -119,7 +129,34 @@ pub struct DefineCriteria {
     pub parent_index: u32,
     pub line: u32,
     pub criteria_type: CriteriaType,
+    pub scenario_index: u32,
     pub description: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DefineCaseGroup {
+    pub case_group_index: u32,
+    pub first_test_index: u32,
+    pub case_count: u32,
+    pub excluded_count: u32,
+    pub line: u32,
+    pub id: String,
+    pub summary: String,
+    pub file: String,
+    pub axis_names: Vec<String>,
+    pub axis_values: Vec<Vec<String>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DefineScenario {
+    pub scenario_index: u32,
+    pub test_index: u32,
+    pub number: u32,
+    pub line: u32,
+    pub call_line: u32,
+    pub name: String,
+    pub file: String,
+    pub call_file: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -165,6 +202,8 @@ pub enum Record {
     ChangeStepStatus(ChangeStatus<StepStatus>),
     ChangeCriteriaStatus(ChangeCriteriaStatus),
     EndRun(EndRun),
+    DefineCaseGroup(DefineCaseGroup),
+    DefineScenario(DefineScenario),
     Unknown { kind: u16 },
 }
 

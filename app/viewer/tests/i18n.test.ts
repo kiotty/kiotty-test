@@ -29,3 +29,19 @@ test("UT-62 every error code has a sentence in both languages", () => {
     }
   }
 });
+
+test("UT-98 case group sentences are put together in both languages", async () => {
+  const { axesText } = await import("../src/presentation/viewModel/case_groups.ts");
+  const { caseGroup } = await import("./support/cases.ts");
+  const one = caseGroup(0, "T1", [["X", ["a", "b", "c", "d", "e", "f", "g", "h"]]]);
+  const two = caseGroup(0, "T2", [["X", ["a", "b", "c", "d", "e", "f", "g", "h"]], ["Y", ["p", "q", "r"]]], 2);
+  assert.equal(axesText(one, "ko"), "X 8");
+  assert.equal(axesText(two, "ko"), "X 8 × Y 3, 제외 2");
+  assert.equal(axesText(two, "en"), "X 8 × Y 3, 2 excluded");
+  for (const language of ["ko", "en"] as const) {
+    assert.ok(Object.values(TABLES[language]).every((text) => text.length > 0));
+    assert.ok(errorText({ code: "UNSUPPORTED_VERSION", version: 3 }, language).includes("3"));
+  }
+  assert.equal(TABLES.ko.MENU_FAILED_TAB, "실패만 새 탭에서 열기");
+  assert.equal(TABLES.en.NOT_APPLICABLE, "Does not apply");
+});

@@ -1,14 +1,19 @@
-use super::fixture_support::{number_text, read_fixture, read_fixture_text};
+use super::fixture_support::{
+    define_test_body, file_header, number_text, read_fixture, read_fixture_text, record,
+};
 use super::record_parser::{parse_file_header, parse_record};
 use super::test_reader::TestReader;
 use crate::domain::entity::record::{
     CriteriaStatus, CriteriaType, Parsed, Record, StepStatus, TestKind, TestStatus,
 };
-use crate::domain::entity::test_run::{TestRun, summarize};
+use crate::domain::entity::error_code::ErrorCode;
+use crate::domain::entity::test_run::{
+    StepEntry, TestEntry, TestRun, criteria_state, scenario_state, step_state, summarize,
+};
 use crate::domain::repository::run_reader::RunReader;
 use std::collections::BTreeSet;
 
-const FIXTURES: [&str; 5] = ["passed", "failed", "running", "suites", "kept"];
+const FIXTURES: [&str; 6] = ["passed", "failed", "running", "suites", "kept", "cases"];
 const TYPE_NAMES: [&str; 14] = [
     "IS_TRUE",
     "IS_FALSE",
@@ -27,13 +32,14 @@ const TYPE_NAMES: [&str; 14] = [
 ];
 
 fn read_records(bytes: &[u8]) -> Vec<Record> {
-    let Ok(Parsed::Complete(_, mut position)) = parse_file_header(bytes) else {
+    let Ok(Parsed::Complete(header, mut position)) = parse_file_header(bytes) else {
         panic!("the fixture has a header");
     };
+    assert_eq!(header.format_version, 2);
     let mut records = Vec::new();
     while position < bytes.len() {
         let offset = u64::try_from(position).unwrap();
-        let Ok(Parsed::Complete(record, length)) = parse_record(&bytes[position..], offset) else {
+        let Ok(Parsed::Complete(record, length)) = parse_record(&bytes[position..], offset, header.format_version) else {
             panic!("record at {position} is complete");
         };
         records.push(record);
@@ -59,6 +65,8 @@ fn list_prefix(record: &Record) -> Option<&'static str> {
         Record::DefineStep(_) => Some("  STEP "),
         Record::DefineCriteria(_) => Some("  CRITERIA "),
         Record::DefineSuite(_) => Some("SUITE "),
+        Record::DefineCaseGroup(_) => Some("CASES "),
+        Record::DefineScenario(_) => Some("  SCENARIO "),
         _ => None,
     }
 }
@@ -69,7 +77,7 @@ fn ut43_viewer_parser_reads_every_fixture_written_by_the_header() {
         let records = read_records(&read_fixture(&format!("{name}.ktf")));
         let list = read_fixture_text(&format!("{name}.list.txt"));
         assert!(!records.iter().any(|record| matches!(record, Record::Unknown { .. })));
-        for prefix in ["TEST ", "  PRE ", "  STEP ", "  CRITERIA ", "SUITE "] {
+        for prefix in ["TEST ", "  PRE ", "  STEP ", "  CRITERIA ", "SUITE ", "CASES ", "  SCENARIO "] {
             let defined = records.iter().filter(|r| list_prefix(r) == Some(prefix)).count();
             assert_eq!(count_lines(&list, prefix), defined, "{name} {prefix}");
         }
@@ -154,7 +162,7 @@ fn model_failed_items(run: &TestRun) -> BTreeSet<String> {
 
 #[test]
 fn ut44_run_model_matches_the_report_of_the_same_run() {
-    for name in ["passed", "failed"] {
+    for name in ["passed", "failed", "cases"] {
         let run = read_run(name);
         let report = read_report(name);
         let summary = summarize(&run);
@@ -226,4 +234,77 @@ fn ut45_kept_values_stay_on_a_passed_criteria() {
     let failed = &run.criteria[usize::try_from(test.criteria[0]).unwrap()].result;
     assert_eq!(failed.status, CriteriaStatus::Fail);
     assert_eq!((failed.actual.as_str(), failed.expected.as_str()), ("3", "4"));
+}
+
+fn find_test<'a>(run: &'a TestRun, id: &str) -> &'a TestEntry {
+    run.tests.iter().find(|test| test.definition.id == id).expect("test exists")
+}
+
+fn step_states(run: &TestRun, test: &TestEntry) -> Vec<(String, StepStatus)> {
+    let steps = test.steps.iter().map(|&index| &run.steps[usize::try_from(index).unwrap()]);
+    let number = |step: &StepEntry| number_text(&step.definition.number.values, step.definition.number.depth);
+    steps.map(|step| (number(step), step_state(run, step))).collect()
+}
+
+fn scenario_states(run: &TestRun, test: &TestEntry) -> Vec<(u32, String, StepStatus)> {
+    let own = run.scenarios.iter().filter(|s| s.test_index == test.definition.test_index);
+    own.map(|s| (s.number, s.name.clone(), scenario_state(run, test, s.scenario_index))).collect()
+}
+
+#[test]
+fn ut92_run_model_keeps_case_groups_scenarios_and_not_applicable_lines() {
+    let run = read_run("cases");
+    let names: Vec<&str> = run.case_groups.iter().map(|group| group.id.as_str()).collect();
+    assert_eq!(names, ["FX_CASES_FILE", "FX_CASES_CODE"]);
+    let file = &run.case_groups[0];
+    assert_eq!(file.axis_names, ["SIZES", "MODES"]);
+    assert_eq!(file.axis_values, [vec!["EMPTY", "SMALL", "LARGE"], vec!["READ", "WRITE", "APPEND"]]);
+    assert_eq!((file.case_count, file.excluded_count, file.first_test_index), (8, 1, 0));
+    assert_eq!(run.case_groups[1].first_test_index, 8);
+
+    let passed = find_test(&run, "FX_CASES_FILE[SMALL,READ]");
+    assert_eq!(passed.status, TestStatus::Success);
+    assert_eq!(passed.definition.case_group_index, 0);
+    assert_eq!(passed.definition.axis_value_indices, [1, 0, u16::MAX, u16::MAX]);
+    let expected = [
+        ("1.1", StepStatus::Success),
+        ("2.1", StepStatus::NotApplicable),
+        ("3.1", StepStatus::Success),
+    ];
+    assert_eq!(step_states(&run, passed), expected.map(|(n, s)| (n.to_string(), s)));
+    let criteria = passed.criteria.iter().map(|&i| &run.criteria[usize::try_from(i).unwrap()]);
+    let states: Vec<CriteriaStatus> = criteria.map(|c| criteria_state(&run, c)).collect();
+    assert_eq!(states, [CriteriaStatus::Success, CriteriaStatus::NotApplicable, CriteriaStatus::Success]);
+    let scenarios = [
+        (1, "OpenFile", StepStatus::Success),
+        (2, "WriteBlock", StepStatus::NotApplicable),
+        (3, "CloseFile", StepStatus::Success),
+    ];
+    assert_eq!(scenario_states(&run, passed), scenarios.map(|(n, name, s)| (n, name.to_string(), s)));
+    for step in passed.steps.iter().map(|&i| &run.steps[usize::try_from(i).unwrap()]) {
+        let scenario = &run.scenarios[usize::try_from(step.definition.scenario_index).unwrap()];
+        assert_eq!(scenario.number, step.definition.number.values[0]);
+    }
+
+    let failed = find_test(&run, "FX_CASES_FILE[EMPTY,READ]");
+    assert_eq!(failed.status, TestStatus::Fail);
+    let expected = [("1.1", StepStatus::Fail), ("2.1", StepStatus::ToDo), ("3.1", StepStatus::ToDo)];
+    assert_eq!(step_states(&run, failed), expected.map(|(n, s)| (n.to_string(), s)));
+    let states: Vec<StepStatus> = scenario_states(&run, failed).into_iter().map(|(_, _, s)| s).collect();
+    assert_eq!(states, [StepStatus::Fail, StepStatus::ToDo, StepStatus::ToDo]);
+
+    let plain = find_test(&run, "FX_CASES_PLAIN");
+    assert_eq!(plain.definition.case_group_index, u32::MAX);
+    let calls: Vec<(u32, String)> = scenario_states(&run, plain).into_iter().map(|(n, name, _)| (n, name)).collect();
+    assert_eq!(calls, [(1, "OpenFile".to_string()), (2, "OpenFile".to_string())]);
+}
+
+#[test]
+fn ut92_a_case_of_a_missing_group_is_corrupted() {
+    let mut body = define_test_body(0, b"ID[A]", b"");
+    body.splice(24..24, [0u8; 16]);
+    let mut bytes = file_header(b"KTEV", 2, 8);
+    bytes.extend(record(2, &body));
+    let mut reader = TestReader::new();
+    assert_eq!(reader.feed(&bytes), Err(ErrorCode::CorruptedRecord { offset: 8 }));
 }

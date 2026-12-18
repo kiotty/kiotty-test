@@ -16,6 +16,7 @@ const ROWS = [
 ];
 
 const EMPTY: Run = {
+  caseGroups: [],
   rows: [],
   summary: null,
   error: null,

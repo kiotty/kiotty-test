@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 v3: KT_TEST_CASES 묶음, 상세 화면, 다축 격자 (CR-017)</title>
+<style>
+:root {
+  --gray: #9aa0a6; --black: #1f2328; --red: #d1242f; --blue: #0969da;
+  --line: #d0d7de; --bg: #f6f8fa; --panel: #ffffff; --muted: #57606a; --flash: #fff3b0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 "Segoe UI", "Malgun Gothic", system-ui, sans-serif; color: var(--black); background: var(--bg); }
+button, select { font: inherit; cursor: pointer; color: inherit; }
+main { max-width: 1280px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+h2 { font-size: 16px; margin: 28px 0 8px; }
+p.lead { color: var(--muted); margin: 0 0 12px; }
+code { font-family: Consolas, monospace; background: #eaeef2; padding: 0 4px; border-radius: 4px; }
+kbd { font-family: Consolas, monospace; font-size: 12px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: #fff; }
+
+.app { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.tabbar { display: flex; gap: 2px; background: #eaeef2; padding: 4px 4px 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tab { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0; font-size: 13px; white-space: nowrap; background: none; }
+.tab.on { background: var(--panel); border-color: var(--line); margin-bottom: -1px; }
+.tab .x { color: var(--muted); font-size: 12px; }
+.tab .kind { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 0 5px; }
+.content { padding: 12px; min-height: 460px; }
+
+.filters { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+.filters input[type=text] { flex: 1 1 220px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; font-family: Consolas, monospace; font-size: 14px; }
+.suite-button { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 3px 10px; font-size: 12px; }
+.toggle { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); user-select: none; }
+.summary { display: flex; gap: 4px 10px; align-items: center; padding: 6px 0 10px; border-bottom: 1px solid var(--line); margin-bottom: 8px; font-size: 13px; flex-wrap: wrap; }
+.stat { border: 1px solid transparent; background: none; border-radius: 12px; padding: 1px 8px; font-size: 13px; }
+.stat:hover { border-color: var(--line); }
+.stat.on { border-color: currentColor; background: #f3f4f6; }
+.chip { display: inline-block; border: 1px solid var(--line); background: #f6f8fa; border-radius: 10px; padding: 0 8px; font-size: 11px; color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin-left: auto; }
+.seg button { border: 0; background: #fff; padding: 3px 12px; font-size: 13px; }
+.seg button.on { background: var(--blue); color: #fff; }
+
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th { text-align: left; font-size: 12px; color: var(--muted); border-bottom: 2px solid var(--line); padding: 6px; vertical-align: bottom; }
+th select { display: block; width: 100%; margin-top: 3px; font-size: 12px; padding: 1px 2px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--black); }
+th select.set { border-color: var(--blue); color: var(--blue); }
+td { vertical-align: top; border-bottom: 1px solid var(--line); padding: 6px; word-break: break-word; }
+.tid { font-family: Consolas, monospace; font-weight: 600; }
+.axv { font-family: Consolas, monospace; }
+.ln { display: block; padding: 1px 0; }
+.sym { display: inline-block; width: 1.2em; }
+.s-gray { color: var(--gray); } .s-black { color: var(--black); } .s-red { color: var(--red); } .s-blue { color: var(--blue); }
+.s-na { color: #c4c9cf; }
+.s-na .t { text-decoration: line-through; }
+.val { display: block; margin-left: 1.2em; font-size: 12px; font-family: Consolas, monospace; }
+.sc { display: block; margin-top: 4px; font-weight: 600; font-size: 13px; }
+.sc:first-child { margin-top: 0; }
+.sc .nm { font-family: Consolas, monospace; }
+.sc .uses { font-weight: 400; font-size: 11px; color: var(--muted); margin-left: 6px; }
+.in1 { margin-left: 1.2em; }
+
+tr.group { cursor: pointer; }
+tr.group > td { background: #f8fafc; }
+tr.group:hover > td { background: #eef3f9; }
+.badge { display: inline-block; font-family: "Segoe UI", sans-serif; font-weight: 400; font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 0 6px; margin: 2px 0 0 4px; background: #fff; }
+.axes-line { display: block; margin: 3px 0 0 1.2em; font-size: 12px; color: var(--muted); }
+.axes-line .axv { color: var(--black); }
+.tally { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.tally .stat { border-color: var(--line); background: #fff; font-size: 12px; }
+.tally .stat:hover { border-color: currentColor; }
+td.go { text-align: center; vertical-align: middle; }
+.go-btn { border: 0; background: none; font-size: 28px; line-height: 1; color: var(--muted); padding: 4px 8px; border-radius: 6px; }
+tr.group:hover .go-btn { color: var(--blue); background: #ddf4ff; }
+
+.crumb { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.back { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 4px 12px; font-size: 14px; }
+.back:hover { border-color: var(--blue); color: var(--blue); }
+.crumb .path { color: var(--muted); font-size: 13px; }
+.crumb .title { font-size: 16px; }
+.crumb .title .tid { font-size: 16px; }
+
+/* grid */
+.grid-ctl { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 13px; margin: 4px 0 10px; }
+.grid-ctl label { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.grid-ctl select { padding: 2px 4px; border: 1px solid var(--line); border-radius: 4px; background: #fff; font-family: Consolas, monospace; font-size: 12px; }
+.grid-ctl .fixed { padding: 2px 8px; border: 1px dashed var(--line); border-radius: 6px; }
+table.grid { width: auto; table-layout: auto; }
+table.grid th, table.grid td { border: 1px solid var(--line); text-align: center; padding: 0; }
+table.grid th { padding: 6px 10px; font-family: Consolas, monospace; font-size: 12px; color: var(--black); background: #f6f8fa; }
+table.grid th.corner { font-family: "Segoe UI", sans-serif; color: var(--muted); font-size: 11px; text-align: left; }
+table.grid th.rowh { text-align: left; }
+table.grid td button { width: 100%; min-width: 92px; height: 40px; border: 0; background: none; font-size: 18px; }
+table.grid td button:hover { background: #ddf4ff; }
+table.grid td.excluded { background: repeating-linear-gradient(45deg, #f6f8fa, #f6f8fa 4px, #fff 4px, #fff 8px); color: var(--gray); font-size: 11px; min-width: 92px; height: 40px; }
+table.grid td .mix { font-size: 11px; display: block; line-height: 1; color: var(--muted); }
+.legend { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+.menu { position: fixed; z-index: 50; background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.18); padding: 4px; min-width: 180px; }
+.menu button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 6px 10px; border-radius: 4px; font-size: 13px; }
+.menu button:hover { background: #f3f4f6; }
+.flash { animation: flash 1.5s ease-out; }
+@keyframes flash { from { background: var(--flash); } to { background: transparent; } }
+
+.notes { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 16px; }
+.notes li { margin: 6px 0; }
+.hint { background: #fff8c5; border: 1px solid #d4a72c; border-radius: 6px; padding: 6px 12px; margin: 8px 0 12px; font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+<h1>시안 v3: KT_TEST_CASES 묶음 행, 상세 화면, 다축 격자</h1>
+<p class="lead">CR-017. 실제처럼 동작하는 시안입니다. MWL_01 (1축), MWL_10 (2축, 제외 조합 있음), MWL_20 (3축) 을 눌러 보세요.</p>
+<div class="hint">
+  묶음 행 클릭 → 상세 화면 · 집계 버튼 클릭 → 그 상태만 · <kbd>휠 클릭</kbd> / <kbd>Ctrl</kbd>+클릭 → 새 탭 · 오른쪽 클릭 → 메뉴 ·
+  상세 화면: 축 열 머리의 선택 상자로 축 값 필터, 2축 이상이면 <b>표 | 격자</b> 전환, 격자 칸 클릭 → 그 조합만 표로
+</div>
+
+<div class="app">
+  <div class="tabbar" id="tabbar"></div>
+  <div class="content" id="content"></div>
+</div>
+
+<h2>규칙 요약</h2>
+<div class="notes"><ul>
+  <li><b>원래 표의 묶음 행</b>: ID 아래에 축 줄 (<code>CHARSETS 8 × QUERIES 3, 제외 2</code>), 과정 칸에는 시나리오 머리줄과 쓰인 케이스 수, 통과조건 칸 아래에 집계 버튼 (통과·실패·진행·미도달, 0 은 숨김), 오른쪽 끝 큰 <b>›</b>.</li>
+  <li><b>묶음 행의 색</b>: 케이스 중 가장 나쁜 상태 (실패 &gt; 진행 &gt; 통과·미도달 섞임 &gt; 통과).</li>
+  <li><b>요약 줄 개수</b>: 케이스 하나를 TEST 하나로 센다 (리포트 total 과 같다). 제외 조합은 세지 않는다.</li>
+  <li><b>상세 화면 · 표</b>: 열은 축마다 하나 (머리 = 표 이름, 선택 상자 = 값 필터), 요약, Suite, 과정, 통과조건. 검색창은 케이스 이름 <code>ISO_IR_192,*</code> 에 wildcard.</li>
+  <li><b>상세 화면 · 격자</b> (2축 이상): 행 축과 열 축을 고르고, 나머지 축은 값 하나로 고정하거나 "모두" (그 칸의 케이스 중 가장 나쁜 상태와 개수). 제외 조합은 빗금 칸. 칸을 누르면 표 보기로 바뀌며 그 조합의 축 필터가 걸린다.</li>
+  <li><b>시나리오</b>: 과정 칸은 시나리오 이름이 머리줄, 그 아래 <code>2.1</code> 처럼 단계. 통과한 케이스에서 가지 않은 시나리오는 "해당 없음" (기본 숨김).</li>
+  <li><b>새 탭</b>: 제목 <code>MWL_10 · run.ktf</code>. 같은 파일을 보므로 활성이면 실행 중 내용이 반영된다. Android 는 길게 누르기 → 메뉴.</li>
+</ul></div>
+</main>
+
+<div class="menu" id="menu" hidden></div>
+
+<script>
+const ST = { blue: "✓", red: "✕", black: "▶", gray: "○", na: "–" };
+const FILE = "run.ktf";
+const COLORS = ["blue", "red", "black", "gray"];
+const LABEL = { blue: "✓ 통과", red: "✕ 실패", black: "▶ 진행", gray: "○ 미도달" };
+
+// ---- scenario definitions ----------------------------------------------------------------------------------------
+const SC = {
+  prepare: { no: 1, name: "PrepareEntry",
+    steps: [["1.1", "그 문자 집합으로 쓴 이름의 Worklist 항목을 서버에 넣는다."], ["1.2", "Context 를 만들고 서버에 연결한다."]],
+    crit: [["1.1", "항목을 넣었다."], ["1.2", "서버에 연결했다."]] },
+  veterinary: { no: 2, name: "QueryVeterinary",
+    steps: [["2.1", "환자 ID 와 동물 정보를 조건에 넣고 조회한다."], ["2.2", "첫 항목의 동물 정보를 읽는다."]],
+    crit: [["2.1", "넣은 항목 1 건만 찾았다."], ["2.2", "종이 같다."], ["2.3", "보호자 이름이 같다."]] },
+  patient: { no: 3, name: "QueryPatient",
+    steps: [["3.1", "사례의 조건 (환자 ID 또는 Accession Number) 을 넣고 조회한다."], ["3.2", "첫 항목의 환자 이름을 읽는다."]],
+    crit: [["3.1", "넣은 항목 1 건만 찾았다."], ["3.2", "환자 이름이 넣은 글과 같은 UTF-8 이다."]] },
+};
+const SC_ORDER = ["prepare", "veterinary", "patient"];
+
+// ---- data: groups with 1 to 4 axes ---------------------------------------------------------------------------------
+const CHARSETS = ["ISO_IR_6", "ISO_IR_100", "ISO_IR_101", "ISO_IR_144", "ISO_IR_149", "ISO_IR_192", "GB18030", "ISO_IR_13"];
+const QUERIES = ["PATIENT_ID", "ACCESSION", "VETERINARY"];
+const TLS = ["PLAIN", "TLS"];
+
+// state codes: pass | fail:<scenario>:<criteria index> | run:<scenario>:<step index> | todo
+function product(axes, valid, stateOf) {
+  const out = []; let excluded = 0;
+  const walk = (k, vals) => {
+    if (k === axes.length) {
+      if (valid && !valid(vals)) { excluded++; return; }
+      out.push({ vals: [...vals], ...stateOf(vals) });
+      return;
+    }
+    axes[k].values.forEach((_, i) => walk(k + 1, [...vals, i]));
+  };
+  walk(0, []);
+  return { cases: out, excluded };
+}
+const pathOf = q => QUERIES[q] === "VETERINARY" ? ["prepare", "veterinary"] : ["prepare", "patient"];
+
+function g01() {
+  const axes = [{ name: "CHARSETS", values: CHARSETS }];
+  const states = ["pass", "pass", "pass", "pass", "pass", "fail:patient:1", "pass", "run:patient:0"];
+  return { id: "MWL_01", summary: "Patient ID 로 조회한 환자 이름이 UTF-8 로 돌아온다.", suite: "MWL", axes,
+    ...product(axes, null, ([c]) => ({ path: ["prepare", "patient"], state: states[c] })) };
+}
+function g10() {
+  const axes = [{ name: "CHARSETS", values: CHARSETS }, { name: "QUERIES", values: QUERIES }];
+  const valid = ([c, q]) => !(QUERIES[q] === "VETERINARY" && (CHARSETS[c] === "ISO_IR_6" || CHARSETS[c] === "ISO_IR_13"));
+  const stateOf = ([c, q]) => {
+    const cs = CHARSETS[c], qs = QUERIES[q];
+    let state = "pass";
+    if (cs === "ISO_IR_192" && qs === "VETERINARY") state = "fail:veterinary:1";
+    else if (cs === "GB18030" && qs === "ACCESSION") state = "fail:patient:1";
+    else if (cs === "ISO_IR_13" && qs === "PATIENT_ID") state = "run:patient:1";
+    else if (cs === "ISO_IR_13") state = "todo";
+    return { path: pathOf(q), state };
+  };
+  return { id: "MWL_10", summary: "조회 방식마다 환자·동물 정보가 UTF-8 로 돌아온다.", suite: "MWL", axes, ...product(axes, valid, stateOf) };
+}
+function g20() {
+  const sets = ["ISO_IR_100", "ISO_IR_149", "ISO_IR_192", "GB18030"];
+  const axes = [{ name: "CHARSETS", values: sets }, { name: "QUERIES", values: ["PATIENT_ID", "ACCESSION"] }, { name: "TRANSPORTS", values: TLS }];
+  const stateOf = ([c, q, t]) => ({ path: ["prepare", "patient"],
+    state: sets[c] === "GB18030" && TLS[t] === "TLS" ? "fail:prepare:1" : "pass" });
+  return { id: "MWL_20", summary: "TLS 연결에서도 조회한 이름이 UTF-8 로 돌아온다.", suite: "MWL_TLS", axes, ...product(axes, null, stateOf) };
+}
+const DATA = {
+  singles: [{ id: "MWL_00", summary: "Worklist 서버에 연결한다.", suite: "MWL", state: "pass" }],
+  groups: [g01(), g10(), g20()],
+};
+
+// ---- helpers ------------------------------------------------------------------------------------------------------
+const colorOf = s => s === "pass" ? "blue" : s.startsWith("fail") ? "red" : s.startsWith("run") ? "black" : "gray";
+function worst(states) {
+  const cs = states.map(colorOf);
+  if (cs.includes("red")) return "red";
+  if (cs.includes("black")) return "black";
+  if (cs.includes("blue") && cs.includes("gray")) return "black";
+  return cs.includes("blue") ? "blue" : "gray";
+}
+const caseName = (g, c) => c.vals.map((v, k) => g.axes[k].values[v]).join(",");
+function wild(p, text) {
+  const re = new RegExp("^" + p.replace(/[.+^${}()|\\\[\]]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$", "i");
+  return re.test(text);
+}
+
+function instanceLines(path, state, hideNa) {
+  const [kind, atSc, atIdxS] = state.split(":");
+  const atIdx = +atIdxS;
+  let s = "", c = "", reached = true;
+  for (const key of SC_ORDER) {
+    const sc = SC[key], taken = path.includes(key);
+    let head;
+    if (!taken) head = state === "pass" ? "na" : "gray";
+    else if (!reached) head = "gray";
+    else if (key === atSc) head = kind === "fail" ? "red" : "black";
+    else head = state === "todo" ? "gray" : "blue";
+    if (head === "na" && hideNa) continue;
+    const col = (i, isCrit) => {
+      if (head !== "red" && head !== "black") return head;
+      if (kind === "fail") return isCrit ? (i < atIdx ? "blue" : i === atIdx ? "red" : "gray") : (i < sc.steps.length - 1 ? "blue" : "red");
+      return isCrit ? "gray" : (i < atIdx ? "blue" : i === atIdx ? "black" : "gray");
+    };
+    const h = `<span class="sc s-${head}"><span class="sym">${ST[head]}</span><span class="t">${sc.no} <span class="nm">${sc.name}</span></span></span>`;
+    s += h; c += h;
+    sc.steps.forEach(([n, t], i) => { const k = col(i, false); s += `<span class="ln in1 s-${k}"><span class="sym">${ST[k]}</span><span class="t">${n}. ${t}</span></span>`; });
+    sc.crit.forEach(([n, t], i) => {
+      const k = col(i, true);
+      const val = k === "red" ? `<span class="val">expected="홍^길동" actual="??^??"</span>` : "";
+      c += `<span class="ln in1 s-${k}"><span class="sym">${ST[k]}</span><span class="t">${n}. ${t}</span>${val}</span>`;
+    });
+    if (taken && key === atSc) reached = false;
+  }
+  return [s, c];
+}
+
+// ---- tabs and view state ------------------------------------------------------------------------------------------
+const newDetail = (gi, status) => ({ view: "detail", group: gi, status, q: "", hideNa: true, mode: "table",
+  axisFilter: DATA.groups[gi].axes.map(() => -1), gridRow: 0, gridCol: 1, gridFixed: DATA.groups[gi].axes.map(() => -1) });
+let tabs = [{ kind: "file", title: FILE, state: { view: "table", q: "", status: null } }];
+let active = 0;
+
+function render() {
+  document.getElementById("tabbar").innerHTML = tabs.map((t, i) =>
+    `<button class="tab ${i === active ? "on" : ""}" onclick="activate(${i})">${t.kind === "group" ? '<span class="kind">묶음</span>' : ""}${t.title}${i ? ` <span class="x" onclick="event.stopPropagation();closeTab(${i})">✕</span>` : ""}</button>`).join("");
+  const st = tabs[active].state;
+  document.getElementById("content").innerHTML = st.view === "table" ? mainTable(st) : detail(st, tabs[active].kind === "group");
+}
+
+// ---- main table ---------------------------------------------------------------------------------------------------
+function mainTable(m) {
+  const all = [...DATA.singles.map(t => t.state), ...DATA.groups.flatMap(g => g.cases.map(c => c.state))];
+  const count = col => all.filter(s => colorOf(s) === col).length;
+  const statBtns = COLORS.map(col => `<button class="stat s-${col} ${m.status === col ? "on" : ""}" onclick="setState('status','${col}')">${LABEL[col]} ${count(col)}</button>`).join("");
+  let rows = "";
+  for (const t of DATA.singles) {
+    if (m.status && colorOf(t.state) !== m.status) continue;
+    if (m.q && !wild(m.q, t.id) && !wild(m.q, t.summary)) continue;
+    rows += `<tr><td><span class="ln s-blue"><span class="sym">✓</span><span class="tid">${t.id}</span></span></td><td>${t.summary}</td><td><span class="chip">${t.suite}</span></td>`
+      + `<td><span class="ln s-blue"><span class="sym">✓</span>1. 서버에 연결한다.</span></td><td><span class="ln s-blue"><span class="sym">✓</span>1. 연결했다.</span></td><td></td></tr>`;
+  }
+  DATA.groups.forEach((g, gi) => {
+    const cases = g.cases.filter(c => (!m.status || colorOf(c.state) === m.status) && (!m.q || wild(m.q, `${g.id}[${caseName(g, c)}]`) || wild(m.q, g.summary)));
+    if (!cases.length) return;
+    const col = worst(cases.map(c => c.state));
+    const tally = COLORS.map(k => {
+      const n = cases.filter(c => colorOf(c.state) === k).length;
+      return n ? `<button class="stat s-${k}" onclick="event.stopPropagation();openGroup(event,${gi},'${k}')" onauxclick="event.stopPropagation();openGroup(event,${gi},'${k}')">${LABEL[k]} ${n}</button>` : "";
+    }).join("");
+    const axesLine = g.axes.map(a => `<span class="axv">${a.name}</span> ${a.values.length}`).join(" × ") + (g.excluded ? `, 제외 ${g.excluded}` : "");
+    const scLines = SC_ORDER.map(key => {
+      const used = cases.filter(c => c.path.includes(key)).length;
+      return used ? `<span class="sc"><span class="sym s-gray">·</span>${SC[key].no} <span class="nm">${SC[key].name}</span><span class="uses">${used}/${cases.length}</span></span>` : "";
+    }).join("");
+    const nSc = SC_ORDER.filter(k => cases.some(c => c.path.includes(k))).length;
+    const nCrit = SC_ORDER.filter(k => cases.some(c => c.path.includes(k))).reduce((a, k) => a + SC[k].crit.length, 0);
+    rows += `<tr class="group" onclick="openGroup(event,${gi},null)" onauxclick="openGroup(event,${gi},null)" oncontextmenu="menu(event,${gi})">`
+      + `<td><span class="ln s-${col}"><span class="sym">${ST[col]}</span><span class="tid">${g.id}</span></span><span class="axes-line">${axesLine}</span></td>`
+      + `<td>${g.summary}</td><td><span class="chip">${g.suite}</span></td>`
+      + `<td>${scLines}</td><td><span class="s-gray">시나리오 ${nSc}개, 통과조건 ${nCrit}개</span><div class="tally">${tally}</div></td>`
+      + `<td class="go"><button class="go-btn" title="상세 보기 (Ctrl+클릭: 새 탭)">›</button></td></tr>`;
+  });
+  return `<div class="filters"><input type="text" value="${m.q}" placeholder="ID 또는 요약 검색 (*, ?)" oninput="setState('q',this.value,true)"><button class="suite-button">Suite ▾</button></div>
+    <div class="summary"><span>전체 <b>${all.length}</b></span>${statBtns}</div>
+    <table><colgroup><col style="width:17%"><col style="width:26%"><col style="width:7%"><col style="width:24%"><col style="width:22%"><col style="width:4%"></colgroup>
+    <thead><tr><th>ID</th><th>요약</th><th>Suite</th><th>과정</th><th>통과조건</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// ---- detail -------------------------------------------------------------------------------------------------------
+function detailCases(v) {
+  const g = DATA.groups[v.group];
+  return g.cases.filter(c => (!v.status || colorOf(c.state) === v.status)
+    && (!v.q || wild(v.q, caseName(g, c)))
+    && v.axisFilter.every((f, k) => f < 0 || c.vals[k] === f));
+}
+function detail(v, standalone) {
+  const g = DATA.groups[v.group];
+  const count = col => g.cases.filter(c => colorOf(c.state) === col).length;
+  const statBtns = COLORS.map(col => `<button class="stat s-${col} ${v.status === col ? "on" : ""}" onclick="setState('status','${col}')">${LABEL[col]} ${count(col)}</button>`).join("");
+  const seg = g.axes.length >= 2 ? `<span class="seg"><button class="${v.mode === "table" ? "on" : ""}" onclick="setState('mode','table')">표</button><button class="${v.mode === "grid" ? "on" : ""}" onclick="setState('mode','grid')">격자</button></span>` : "";
+  const back = standalone ? "" : `<button class="back" onclick="back()">← 뒤로</button>`;
+  const head = `<div class="crumb">${back}<span class="path">${FILE} ›</span><span class="title"><span class="tid">${g.id}</span> · ${g.summary}</span></div>
+    <div class="filters"><input type="text" value="${v.q}" placeholder="케이스 이름 검색 (예: ISO_IR_192,*)" oninput="setState('q',this.value,true)">
+      <label class="toggle"><input type="checkbox" ${v.hideNa ? "checked" : ""} onchange="setState('hideNa',this.checked)"> 해당 없는 단계 숨기기</label></div>
+    <div class="summary"><span>전체 <b>${g.cases.length}</b>${g.excluded ? ` <span class="chip">제외 조합 ${g.excluded}</span>` : ""}</span>${statBtns}${seg}</div>`;
+  return head + (v.mode === "grid" && g.axes.length >= 2 ? grid(v, g) : detailTable(v, g));
+}
+function detailTable(v, g) {
+  const axisW = Math.max(8, Math.floor(22 / g.axes.length));
+  const cols = g.axes.map(() => `<col style="width:${axisW}%">`).join("") + `<col><col style="width:7%"><col style="width:26%"><col style="width:25%">`;
+  const axisHeads = g.axes.map((a, k) => `<th>${a.name}<select class="${v.axisFilter[k] >= 0 ? "set" : ""}" onchange="setAxis(${k},+this.value)"><option value="-1">전체</option>${a.values.map((x, i) => `<option value="${i}" ${v.axisFilter[k] === i ? "selected" : ""}>${x}</option>`).join("")}</select></th>`).join("");
+  const rows = detailCases(v).map(c => {
+    const col = colorOf(c.state);
+    const [s, cr] = instanceLines(c.path, c.state, v.hideNa);
+    const axisCells = c.vals.map((x, k) => `<td>${k === 0 ? `<span class="ln s-${col}"><span class="sym">${ST[col]}</span><span class="tid">${g.axes[k].values[x]}</span></span>` : `<span class="axv">${g.axes[k].values[x]}</span>`}</td>`).join("");
+    return `<tr>${axisCells}<td>${g.summary}</td><td><span class="chip">${g.suite}</span></td><td>${s}</td><td>${cr}</td></tr>`;
+  }).join("");
+  const span = g.axes.length + 4;
+  return `<table><colgroup>${cols}</colgroup><thead><tr>${axisHeads}<th>요약</th><th>Suite</th><th>과정</th><th>통과조건</th></tr></thead>
+    <tbody>${rows || `<tr><td colspan="${span}" class="s-gray">맞는 케이스가 없다.</td></tr>`}</tbody></table>`;
+}
+function grid(v, g) {
+  const r = v.gridRow, c = v.gridCol;
+  const axisSel = (key, cur) => `<select onchange="setGridAxis('${key}',+this.value)">${g.axes.map((a, k) => `<option value="${k}" ${k === cur ? "selected" : ""}>${a.name}</option>`).join("")}</select>`;
+  const others = g.axes.map((a, k) => k).filter(k => k !== r && k !== c);
+  const fixed = others.map(k => `<label class="fixed">${g.axes[k].name} <select onchange="setFixed(${k},+this.value)"><option value="-1">모두</option>${g.axes[k].values.map((x, i) => `<option value="${i}" ${v.gridFixed[k] === i ? "selected" : ""}>${x}</option>`).join("")}</select></label>`).join("");
+  const ctl = `<div class="grid-ctl"><label>행 ${axisSel("row", r)}</label><label>열 ${axisSel("col", c)}</label>${fixed}</div>`;
+  const pool = g.cases.filter(x => (!v.status || colorOf(x.state) === v.status) && (!v.q || wild(v.q, caseName(g, x))) && others.every(k => v.gridFixed[k] < 0 || x.vals[k] === v.gridFixed[k]));
+  const head = `<tr><th class="corner">${g.axes[r].name} ↓ · ${g.axes[c].name} →</th>${g.axes[c].values.map(x => `<th>${x}</th>`).join("")}</tr>`;
+  const body = g.axes[r].values.map((rv, ri) => {
+    const cells = g.axes[c].values.map((cv, ci) => {
+      const inCell = pool.filter(x => x.vals[r] === ri && x.vals[c] === ci);
+      const everIn = g.cases.some(x => x.vals[r] === ri && x.vals[c] === ci);
+      if (!everIn) return `<td class="excluded" title="제외 조합">제외</td>`;
+      if (!inCell.length) return `<td class="s-gray">·</td>`;
+      const col = worst(inCell.map(x => x.state));
+      const mix = inCell.length > 1 ? `<span class="mix">${inCell.filter(x => x.state === "pass").length}/${inCell.length}</span>` : "";
+      return `<td><button class="s-${col}" title="${rv} · ${cv}" onclick="cellToTable(${ri},${ci})">${ST[col]}${mix}</button></td>`;
+    }).join("");
+    return `<tr><th class="rowh">${rv}</th>${cells}</tr>`;
+  }).join("");
+  return ctl + `<table class="grid"><thead>${head}</thead><tbody>${body}</tbody></table>
+    <div class="legend">칸 = 그 조합의 케이스. 고정하지 않은 축이 있으면 그 칸의 케이스 중 가장 나쁜 상태와 통과 수/케이스 수. 빗금 = 제외 조합. 칸을 누르면 그 조합만 표로 본다.</div>`;
+}
+
+// ---- actions ------------------------------------------------------------------------------------------------------
+function setState(key, val, keepFocus) {
+  const st = tabs[active].state;
+  st[key] = key === "status" && st.status === val ? null : val;
+  const el = document.activeElement, pos = el && el.selectionStart;
+  render();
+  if (keepFocus) { const i = document.querySelector("#content input[type=text]"); i.focus(); i.setSelectionRange(pos, pos); }
+}
+function setAxis(k, val) { tabs[active].state.axisFilter[k] = val; render(); }
+function setFixed(k, val) { tabs[active].state.gridFixed[k] = val; render(); }
+function setGridAxis(which, k) {
+  const st = tabs[active].state;
+  if (which === "row") { if (k === st.gridCol) st.gridCol = st.gridRow; st.gridRow = k; }
+  else { if (k === st.gridRow) st.gridRow = st.gridCol; st.gridCol = k; }
+  render();
+}
+function cellToTable(ri, ci) {
+  const st = tabs[active].state;
+  st.axisFilter = st.axisFilter.map((_, k) => k === st.gridRow ? ri : k === st.gridCol ? ci : st.gridFixed[k]);
+  st.mode = "table";
+  render();
+}
+function openGroup(e, gi, status) {
+  if (e.type === "auxclick" && e.button !== 1) return;
+  e.preventDefault();
+  if (e.ctrlKey || e.metaKey || e.button === 1) return newTab(gi, status);
+  const st = tabs[active].state;
+  tabs[active].saved = { ...st };
+  tabs[active].state = newDetail(gi, status);
+  render();
+}
+function back() { tabs[active].state = tabs[active].saved; render(); }
+function newTab(gi, status) {
+  tabs.push({ kind: "group", title: `${DATA.groups[gi].id} · ${FILE}`, state: newDetail(gi, status) });
+  render();
+  document.querySelectorAll(".tab")[tabs.length - 1].classList.add("flash");
+}
+function activate(i) { active = i; render(); }
+function closeTab(i) { tabs.splice(i, 1); if (active >= tabs.length) active = tabs.length - 1; render(); }
+function menu(e, gi) {
+  e.preventDefault();
+  const el = document.getElementById("menu");
+  el.innerHTML = `<button onclick="hideMenu();openGroup({type:'click',preventDefault(){}},${gi},null)">열기</button>
+    <button onclick="hideMenu();newTab(${gi},null)">새 탭에서 열기</button>
+    <button onclick="hideMenu();newTab(${gi},'red')">실패만 새 탭에서 열기</button>`;
+  el.style.left = e.clientX + "px"; el.style.top = e.clientY + "px"; el.hidden = false;
+}
+function hideMenu() { document.getElementById("menu").hidden = true; }
+document.addEventListener("click", e => { if (!e.target.closest("#menu")) hideMenu(); });
+render();
+</script>
+</body>
+</html>

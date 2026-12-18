@@ -17,8 +17,32 @@ struct TestEntry {
     uint64_t suite_mask = 0;
     uint32_t target_test_index = kt::INVALID_INDEX;
     uint32_t line = 0;
+    uint32_t case_group_index = kt::INVALID_INDEX;
+    uint16_t axis_value_indices[kt::MAX_CASE_AXIS_COUNT]{};
     uint8_t kind = 0;
     uint8_t status = 0;
+};
+
+struct CaseGroupEntry {
+    std::string id;
+    std::string summary;
+    std::string file;
+    std::vector<std::string> axis_names;
+    std::vector<std::vector<std::string>> axis_values;
+    uint32_t line = 0;
+    uint32_t first_test_index = kt::INVALID_INDEX;
+    uint32_t case_count = 0;
+    uint32_t excluded_count = 0;
+};
+
+struct ScenarioEntry {
+    std::string name;
+    std::string file;
+    std::string call_file;
+    uint32_t test_index = kt::INVALID_INDEX;
+    uint32_t number = 0;
+    uint32_t line = 0;
+    uint32_t call_line = 0;
 };
 
 struct ItemEntry {
@@ -32,6 +56,7 @@ struct ItemEntry {
     uint32_t parent_index = kt::INVALID_INDEX;
     uint32_t target_test_index = kt::INVALID_INDEX;
     uint32_t step_index = kt::INVALID_INDEX;
+    uint32_t scenario_index = kt::INVALID_INDEX;
     uint32_t line = 0;
     uint8_t type = 0;
     uint8_t status = 0;
@@ -53,6 +78,8 @@ struct EventModel {
     int32_t exit_code = -1;
     std::vector<std::string> suites;
     std::vector<TestEntry> tests;
+    std::vector<CaseGroupEntry> case_groups;
+    std::vector<ScenarioEntry> scenarios;
     std::vector<ItemEntry> pre_conditions;
     std::vector<ItemEntry> steps;
     std::vector<ItemEntry> criterias;
@@ -173,6 +200,8 @@ private:
             test.target_test_index = body.target_test_index;
             test.line = body.line;
             test.kind = static_cast<uint8_t>(body.kind);
+            test.case_group_index = body.case_group_index;
+            std::memcpy(test.axis_value_indices, body.axis_value_indices, sizeof(test.axis_value_indices));
             position = sizeof(kf::RecordHeader) + sizeof(body);
             is_valid = is_valid && readText(record, length, position, test.id) && readText(record, length, position, test.summary) &&
                        readText(record, length, position, test.file);
@@ -186,6 +215,7 @@ private:
             item.test_index = body.test_index;
             item.target_test_index = body.target_test_index;
             item.parent_index = body.parent_index;
+            item.scenario_index = body.scenario_index;
             break;
         }
         case kf::RecordKind::DEFINE_STEP: {
@@ -195,6 +225,7 @@ private:
             item.number = body.number;
             item.test_index = body.test_index;
             item.parent_index = body.parent_index;
+            item.scenario_index = body.scenario_index;
             item.line = body.line;
             position = sizeof(kf::RecordHeader) + sizeof(body);
             is_valid = is_valid && readText(record, length, position, item.description);
@@ -209,8 +240,46 @@ private:
             item.parent_index = body.parent_index;
             item.line = body.line;
             item.type = static_cast<uint8_t>(body.type);
+            item.scenario_index = body.scenario_index;
             position = sizeof(kf::RecordHeader) + sizeof(body);
             is_valid = is_valid && readText(record, length, position, item.description);
+            break;
+        }
+        case kf::RecordKind::DEFINE_CASE_GROUP: {
+            kf::DefineCaseGroupBody body{};
+            is_valid = readBody(record, length, body) && body.axis_count >= 1 && body.axis_count <= kt::MAX_CASE_AXIS_COUNT;
+            CaseGroupEntry& group = entryAt(_model.case_groups, body.case_group_index);
+            group.line = body.line;
+            group.first_test_index = body.first_test_index;
+            group.case_count = body.case_count;
+            group.excluded_count = body.excluded_count;
+            position = sizeof(kf::RecordHeader) + sizeof(body);
+            is_valid = is_valid && readText(record, length, position, group.id) && readText(record, length, position, group.summary) &&
+                       readText(record, length, position, group.file);
+            group.axis_names.assign(is_valid ? body.axis_count : 0, std::string{});
+            group.axis_values.assign(is_valid ? body.axis_count : 0, std::vector<std::string>{});
+            for (uint32_t axis = 0; is_valid && axis < body.axis_count; ++axis) {
+                is_valid = readText(record, length, position, group.axis_names[axis]);
+            }
+            for (uint32_t axis = 0; is_valid && axis < body.axis_count; ++axis) {
+                group.axis_values[axis].assign(body.axis_value_counts[axis], std::string{});
+                for (uint32_t row = 0; is_valid && row < body.axis_value_counts[axis]; ++row) {
+                    is_valid = readText(record, length, position, group.axis_values[axis][row]);
+                }
+            }
+            break;
+        }
+        case kf::RecordKind::DEFINE_SCENARIO: {
+            kf::DefineScenarioBody body{};
+            is_valid = readBody(record, length, body);
+            ScenarioEntry& scenario = entryAt(_model.scenarios, body.scenario_index);
+            scenario.test_index = body.test_index;
+            scenario.number = body.number;
+            scenario.line = body.line;
+            scenario.call_line = body.call_line;
+            position = sizeof(kf::RecordHeader) + sizeof(body);
+            is_valid = is_valid && readText(record, length, position, scenario.name) && readText(record, length, position, scenario.file) &&
+                       readText(record, length, position, scenario.call_file);
             break;
         }
         case kf::RecordKind::CHANGE_TEST_STATUS:

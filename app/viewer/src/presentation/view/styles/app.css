@@ -255,6 +255,8 @@ button { font: inherit; cursor: pointer; color: inherit; }
 #app.touch .chip { padding: 4px 10px; font-size: 12px; }
 #app.touch .th-grip, #app.touch .th-fold { min-width: 36px; min-height: 36px; }
 #app.touch .stat { padding: 8px 12px; }
+#app.touch .group-menu button, #app.touch .back { min-height: 44px; }
+#app.touch .seg button { padding: 8px 14px; }
 #app.touch .filters input { padding: 10px 12px; font-size: 16px; }
 #app.touch .add { padding: 12px; }
 #app.touch .dialog .btns button { min-height: 44px; }
@@ -298,6 +300,13 @@ button { font: inherit; cursor: pointer; color: inherit; }
   }
   td.idcell::before { display: none; }
   .summary .follow { margin-left: 0; }
+  .seg { margin-left: 0; }
+  table.grid { display: table; width: auto; }
+  table.grid thead { display: table-header-group; margin: 0; }
+  table.grid tbody { display: table-row-group; }
+  table.grid tr, table.grid thead tr { display: table-row; border: 0; padding: 0; margin: 0; }
+  table.grid th, table.grid td { display: table-cell; width: auto; border-radius: 0; }
+  table.grid td::before { display: none; }
 }
 @container app (max-width: 599px) {
   .topbar .title, .topbar .spacer { display: none; }

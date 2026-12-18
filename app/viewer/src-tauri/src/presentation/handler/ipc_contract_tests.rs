@@ -48,6 +48,10 @@ fn fixture_snapshot(name: &str) -> RunSnapshot {
         let name = row.file.rsplit(['/', '\\']).next().unwrap_or_default();
         row.file = name.to_string();
     }
+    for group in &mut snapshot.case_groups {
+        let name = group.file.rsplit(['/', '\\']).next().unwrap_or_default();
+        group.file = name.to_string();
+    }
     snapshot
 }
 
@@ -56,10 +60,13 @@ fn ut56_ipc_values_match_the_contract_files() {
     let snapshot = failed_snapshot();
     check_contract("run_snapshot", &snapshot);
     check_contract("run_snapshot_kept", &fixture_snapshot("kept"));
+    let cases = fixture_snapshot("cases");
+    check_contract("run_snapshot_cases", &cases);
     let changed = RunChanged {
-        location: snapshot.location.clone(),
-        rows: snapshot.rows[..2].to_vec(),
-        summary: snapshot.summary.clone(),
+        location: cases.location.clone(),
+        case_groups: cases.case_groups.clone(),
+        rows: [cases.rows[0].clone(), cases.rows[3].clone()].to_vec(),
+        summary: cases.summary.clone(),
     };
     check_contract("run_changed", &changed);
     let error = ErrorCode::CorruptedRecord { offset: 200 };

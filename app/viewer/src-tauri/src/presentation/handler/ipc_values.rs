@@ -64,6 +64,8 @@ pub struct TestRow {
     pub status: TestStatus,
     pub file: String,
     pub line: u32,
+    pub case_group: Option<u32>,
+    pub axis_values: Vec<u16>,
     pub pre_conditions: Vec<PreConditionRow>,
     pub steps: Vec<StepRow>,
     pub criteria: Vec<CriteriaRow>,
@@ -75,6 +77,7 @@ pub struct PreConditionRow {
     pub number: Vec<u32>,
     pub target_id: String,
     pub status: CriteriaStatus,
+    pub scenario: Option<ScenarioValue>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -84,6 +87,7 @@ pub struct StepRow {
     pub description: String,
     pub line: u32,
     pub status: StepStatus,
+    pub scenario: Option<ScenarioValue>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -99,12 +103,41 @@ pub struct CriteriaRow {
     pub expected: String,
     pub expected2: String,
     pub delta: String,
+    pub scenario: Option<ScenarioValue>,
+}
+
+/// CR-017: the scenario call a line belongs to; the frontend draws one header per call (DSN-58).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ScenarioValue {
+    pub number: u32,
+    pub name: String,
+    pub line: u32,
+    pub call_line: u32,
+    pub status: StepStatus,
+}
+
+/// CR-017: one KT_TEST_CASES table; its cases are rows with `case_group` set (DSN-58).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CaseGroupValue {
+    pub index: u32,
+    pub id: String,
+    pub summary: String,
+    pub file: String,
+    pub line: u32,
+    pub axis_names: Vec<String>,
+    pub axis_values: Vec<Vec<String>>,
+    pub first_test: u32,
+    pub case_count: u32,
+    pub excluded_count: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RunSnapshot {
     pub location: String,
+    pub case_groups: Vec<CaseGroupValue>,
     pub rows: Vec<TestRow>,
     pub summary: SummaryValue,
     pub error: Option<ErrorCode>,
@@ -114,6 +147,7 @@ pub struct RunSnapshot {
 #[serde(rename_all = "camelCase")]
 pub struct RunChanged {
     pub location: String,
+    pub case_groups: Vec<CaseGroupValue>,
     pub rows: Vec<TestRow>,
     pub summary: SummaryValue,
 }

@@ -5,7 +5,7 @@ $root = Resolve-Path (Join-Path $PSScriptRoot '../..')
 $directory = Join-Path $root 'build/viewer/fixtures'
 New-Item -ItemType Directory -Force $directory | Out-Null
 $env:PATH = "$MingwBin;$env:PATH"
-$expected = @{ passed = 0; failed = 1; running = 3; suites = 0; kept = 1; filters = 1 }
+$expected = @{ passed = 0; failed = 1; running = 3; suites = 0; kept = 1; filters = 1; cases = 1 }
 $extra = @{ kept = '--keep-values' }
 foreach ($name in $expected.Keys) {
     $program = Join-Path $directory "$name.exe"

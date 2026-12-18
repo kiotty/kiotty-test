@@ -13,8 +13,8 @@ export const ERROR_NAMES = [
 ] as const;
 export const TEST_KINDS = ["TEST", "POST_CONDITION"] as const;
 export const TEST_STATUSES = ["NOT_RUN", "RUNNING", "SUCCESS", "FAIL"] as const;
-export const STEP_STATUSES = ["TO_DO", "DOING", "SUCCESS", "FAIL"] as const;
-export const CRITERIA_STATUSES = ["PENDING", "SUCCESS", "FAIL"] as const;
+export const STEP_STATUSES = ["TO_DO", "DOING", "SUCCESS", "FAIL", "NOT_APPLICABLE"] as const;
+export const CRITERIA_STATUSES = ["PENDING", "SUCCESS", "FAIL", "NOT_APPLICABLE"] as const;
 export const CRITERIA_TYPES = [
   "IS_TRUE",
   "IS_FALSE",
@@ -87,10 +87,34 @@ export interface SummaryValue {
   readonly state: FileState;
 }
 
+/** CR-017: the scenario call a line belongs to (DSN-58). */
+export interface ScenarioValue {
+  readonly number: number;
+  readonly name: string;
+  readonly line: number;
+  readonly callLine: number;
+  readonly status: StepStatus;
+}
+
+/** CR-017: one KT_TEST_CASES table; its cases are rows whose caseGroup is this index (DSN-58). */
+export interface CaseGroupValue {
+  readonly index: number;
+  readonly id: string;
+  readonly summary: string;
+  readonly file: string;
+  readonly line: number;
+  readonly axisNames: readonly string[];
+  readonly axisValues: readonly (readonly string[])[];
+  readonly firstTest: number;
+  readonly caseCount: number;
+  readonly excludedCount: number;
+}
+
 export interface PreConditionRow {
   readonly number: readonly number[];
   readonly targetId: string;
   readonly status: CriteriaStatus;
+  readonly scenario: ScenarioValue | null;
 }
 
 export interface StepRow {
@@ -98,6 +122,7 @@ export interface StepRow {
   readonly description: string;
   readonly line: number;
   readonly status: StepStatus;
+  readonly scenario: ScenarioValue | null;
 }
 
 export interface CriteriaRow {
@@ -110,6 +135,7 @@ export interface CriteriaRow {
   readonly expected: string;
   readonly expected2: string;
   readonly delta: string;
+  readonly scenario: ScenarioValue | null;
 }
 
 export interface TestRow {
@@ -121,6 +147,8 @@ export interface TestRow {
   readonly status: TestStatus;
   readonly file: string;
   readonly line: number;
+  readonly caseGroup: number | null;
+  readonly axisValues: readonly number[];
   readonly preConditions: readonly PreConditionRow[];
   readonly steps: readonly StepRow[];
   readonly criteria: readonly CriteriaRow[];
@@ -128,6 +156,7 @@ export interface TestRow {
 
 export interface RunSnapshot {
   readonly location: string;
+  readonly caseGroups: readonly CaseGroupValue[];
   readonly rows: readonly TestRow[];
   readonly summary: SummaryValue;
   readonly error: ErrorValue | null;
@@ -135,6 +164,7 @@ export interface RunSnapshot {
 
 export interface RunChanged {
   readonly location: string;
+  readonly caseGroups: readonly CaseGroupValue[];
   readonly rows: readonly TestRow[];
   readonly summary: SummaryValue;
 }

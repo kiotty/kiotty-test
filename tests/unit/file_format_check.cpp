@@ -58,7 +58,11 @@ constexpr const char* OUTPUT_PATH = "file_format.ktev";
 
 void checkLayout(check::Counter& counter, const std::vector<unsigned char>& bytes, const check::EventModel& model) {
     check::expect(counter, bytes.size() >= 8 && std::memcmp(bytes.data(), "KTEV", 4) == 0, "magic KTEV");
-    check::expect(counter, bytes.size() >= 8 && bytes[4] == 1 && bytes[5] == 0 && bytes[6] == 8 && bytes[7] == 0, "version 1, header length 8");
+    check::expect(counter, bytes.size() >= 8 && bytes[4] == 2 && bytes[5] == 0 && bytes[6] == 8 && bytes[7] == 0, "version 2, header length 8");
+    check::expect(counter, sizeof(kt::file::DefineTestBody) == 40 && sizeof(kt::file::DefinePreConditionBody) == 40 &&
+                               sizeof(kt::file::DefineStepBody) == 40 && sizeof(kt::file::DefineCriteriaBody) == 48 &&
+                               sizeof(kt::file::DefineCaseGroupBody) == 32 && sizeof(kt::file::DefineScenarioBody) == 24,
+                  "fixed body sizes of version 2");
     bool is_aligned = true;
     size_t total = 8;
     for (const uint32_t length : model.lengths) {
@@ -73,6 +77,11 @@ void checkLayout(check::Counter& counter, const std::vector<unsigned char>& byte
     while (index < kinds.size() && kinds[index] >= 2 && kinds[index] <= 6) {
         ++index;
     }
+    bool has_case_record = false;
+    for (const uint16_t kind : kinds) {
+        has_case_record = has_case_record || kind == 12 || kind == 13;
+    }
+    check::expect(counter, !has_case_record, "no CASE_GROUP or SCENARIO record without cases and scenarios");
     const size_t definition_end = index;
     while (index < kinds.size() && kinds[index] >= 7 && kinds[index] <= 10) {
         ++index;
@@ -189,7 +198,7 @@ int main() {
     unsigned char broken[8] = {'K', 'T', 'E', 'X', 1, 0, 8, 0};
     check::EventReader broken_reader;
     check::expect(counter, !broken_reader.feed(broken, sizeof(broken)), "wrong magic is rejected");
-    unsigned char future[8] = {'K', 'T', 'E', 'V', 2, 0, 8, 0};
+    unsigned char future[8] = {'K', 'T', 'E', 'V', 3, 0, 8, 0};
     check::EventReader future_reader;
     check::expect(counter, !future_reader.feed(future, sizeof(future)), "newer version is rejected");
     return check::finish(counter, "file_format_check");

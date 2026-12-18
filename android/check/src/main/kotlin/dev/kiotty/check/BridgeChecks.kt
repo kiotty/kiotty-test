@@ -51,6 +51,12 @@ object BridgeChecks {
         // UT-32: the 300 byte values reach the message in full.
         val longFailure = failures.single { it.contains("UNIT_LONG_01") }
         assertTrue(longFailure, longFailure.contains("expected=\"${"x".repeat(299)}2\" actual=\"${"x".repeat(299)}1\""))
+        // UT-32 (CR-017): cases are listed by case ID in order, and a failed scenario case carries the SCENARIO line.
+        val caseEntries = entries.filter { it.contains("\tJNI_CASES[") }.map { it.split('\t')[1] }
+        assertEquals(listOf("JNI_CASES[A]", "JNI_CASES[B]"), caseEntries)
+        val caseFailure = failures.single { it.contains("JNI_CASES[") }
+        assertTrue(caseFailure, caseFailure.startsWith("FAIL JNI_CASES[B] \"Each letter is probed.\"\n  SCENARIO 1 Probe at "))
+        assertTrue(caseFailure, caseFailure.split('\t')[1].endsWith("case_tests.cpp"))
     }
 
     fun checkBridgeErrors() {
@@ -70,16 +76,16 @@ object BridgeChecks {
     fun checkRunner() {
         val runner = KiottyTestRunner(ReportTargets::class.java)
         val names = runner.description.children.map { it.methodName }
-        assertEquals(7, names.size)
+        assertEquals(9, names.size)
         assertTrue(names.toString(), names.contains("UNIT_BAD_01 (후행) 실패한 선행 조건을 정리한다."))
         assertTrue(names.toString(), names.contains("UNIT_GOOD_01 통과하는 테스트다."))
         val result = JUnitCore().run(Request.runner(runner))
-        assertEquals(7, result.runCount)
-        assertEquals(6, result.failureCount)
+        assertEquals(9, result.runCount)
+        assertEquals(7, result.failureCount)
         result.failures.forEach { failure ->
             assertTrue(failure.exception is AssertionError)
             val fileName = failure.exception.stackTrace[0].fileName
-            assertTrue(fileName, fileName == "report_fail_tests.cpp" || fileName == "long_value_tests.cpp")
+            assertTrue(fileName, fileName == "report_fail_tests.cpp" || fileName == "long_value_tests.cpp" || fileName == "case_tests.cpp")
         }
         val first = result.failures.first { it.description.methodName == "UNIT_BAD_01 실패하는 선행 조건이다." }
         assertEquals(7, first.exception.stackTrace[0].lineNumber)

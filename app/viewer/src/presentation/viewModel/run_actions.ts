@@ -1,9 +1,11 @@
 import { otherLanguage } from "../../i18n/locale.ts";
 import type { FileGone, RunChanged, RunFailed } from "../../infra/ipc_values.ts";
+import { syncDetails } from "./group_actions.ts";
 import type { Viewer } from "./viewer.ts";
 
 export function receiveChanged(viewer: Viewer, changed: RunChanged): void {
   viewer.table.applyChanged(changed);
+  syncDetails(viewer, changed.location);
   viewer.changed();
 }
 

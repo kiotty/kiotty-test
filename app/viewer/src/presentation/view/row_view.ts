@@ -1,3 +1,4 @@
+import type { GroupRowScreen } from "../viewModel/case_groups.ts";
 import type { Column } from "../viewModel/columns_view_model.ts";
 import { SYMBOLS } from "../viewModel/look.ts";
 import type { Line } from "../viewModel/row_lines.ts";
@@ -19,19 +20,25 @@ function lineHtml(line: Line): string {
   const target = line.target === null ? "" : ` <span class="tid">(${esc(line.target)})</span>`;
   const value = line.value === null ? "" : `<span class="val">${esc(line.value)}</span>`;
   const symbol = `<span class="sym">${SYMBOLS[line.color]}</span>`;
-  const text = `${symbol}${esc(line.text)}${target}${value}`;
+  if (line.isHeader) {
+    const note = line.note === null ? "" : `<span class="uses">${esc(line.note)}</span>`;
+    return `<span class="sc s-${line.color}">${symbol}<span class="t">${esc(line.text)}</span>${note}</span>`;
+  }
+  const text = `${symbol}<span class="t">${esc(line.text)}</span>${target}${value}`;
   return `<span class="ln s-${line.color}"${pad}>${text}</span>`;
 }
 
-function linesHtml(lines: readonly Line[]): string {
+export function linesHtml(lines: readonly Line[]): string {
   return lines.length === 0 ? `<span class="none">-</span>` : lines.map(lineHtml).join("");
 }
 
-function chipsHtml(row: RowScreen): string {
-  if (row.suites.length === 0) {
+type Suites = RowScreen["suites"];
+
+function chipsHtml(suites: Suites): string {
+  if (suites.length === 0) {
     return `<span class="none">-</span>`;
   }
-  const chips = row.suites.map((suite) => {
+  const chips = suites.map((suite) => {
     const on = suite.isOn ? " on" : "";
     const name = esc(suite.name);
     return `<button class="chip${on}" data-action="suiteOpen" title="${name}">${name}</button>`;
@@ -48,20 +55,57 @@ function idHtml(row: RowScreen): string {
 
 const CELLS: Readonly<Record<Column, (row: RowScreen) => string>> = {
   SUMMARY: (row) => esc(row.summary),
-  SUITES: chipsHtml,
+  SUITES: (row) => chipsHtml(row.suites),
   PRE_CONDITIONS: (row) => linesHtml(row.preConditions),
   STEPS: (row) => linesHtml(row.steps),
   CRITERIA: (row) => linesHtml(row.criteria),
 };
 
-function cellHtml(row: RowScreen, column: ColumnScreen): string {
+export function cellHtml(row: RowScreen, column: ColumnScreen): string {
   if (column.isCollapsed) {
     return `<td class="folded"></td>`;
   }
   return `<td data-label="${esc(column.label)}">${CELLS[column.column](row)}</td>`;
 }
 
-function rowHtml(row: RowScreen, columns: readonly ColumnScreen[]): string {
+export function tallyHtml(group: GroupRowScreen): string {
+  const buttons = group.tallies.map((tally) => {
+    const value = esc(`${tally.status}:${group.groupId}`);
+    const text = `${SYMBOLS[tally.color]} ${esc(tally.label)} ${tally.count}`;
+    return `<button class="stat s-${tally.color}" data-group-status="${value}">${text}</button>`;
+  });
+  return `<div class="tally">${buttons.join("")}</div>`;
+}
+
+const GROUP_CELLS: Readonly<Record<Column, (group: GroupRowScreen) => string>> = {
+  SUMMARY: (group) => esc(group.summary),
+  SUITES: (group) => chipsHtml(group.suites),
+  PRE_CONDITIONS: (group) => linesHtml(group.preConditions),
+  STEPS: (group) => linesHtml(group.steps),
+  CRITERIA: (group) => linesHtml(group.criteria) + tallyHtml(group),
+};
+
+// CR-017 (UI-713): one row for the shown cases of a case group.
+function groupHtml(group: GroupRowScreen, columns: readonly ColumnScreen[]): string {
+  const cells = columns.map((column) =>
+    column.isCollapsed
+      ? `<td class="folded"></td>`
+      : `<td data-label="${esc(column.label)}">${GROUP_CELLS[column.column](group)}</td>`,
+  );
+  const id = esc(group.groupId);
+  const symbol = `<span class="sym">${SYMBOLS[group.color]}</span>`;
+  const name = `<span class="ln s-${group.color}">${symbol}<span class="tid">${id}</span></span>`;
+  const open = esc(group.openText);
+  const go = `<button class="go-btn" title="${open}" aria-label="${open}" tabindex="-1">›</button>`;
+  const axes = `<span class="axes-line">${esc(group.axesText)}</span>`;
+  const head = `<td class="idcell">${go}${name}${axes}</td>`;
+  return `<tr class="group" data-row="${group.index}" data-group="${id}" tabindex="0">${head}${cells.join("")}</tr>`;
+}
+
+function rowHtml(row: RowScreen | GroupRowScreen, columns: readonly ColumnScreen[]): string {
+  if (row.kind === "GROUP") {
+    return groupHtml(row, columns);
+  }
   const cells = columns.map((column) => cellHtml(row, column)).join("");
   return `<tr data-row="${row.index}"><td class="idcell">${idHtml(row)}</td>${cells}</tr>`;
 }
@@ -106,13 +150,14 @@ export function headHtml(table: TableScreen): string {
   return `<th class="th-id">${esc(table.idHeader)}</th>${headers.join("")}`;
 }
 
-export function colsHtml(table: TableScreen): string {
-  const open = table.columns.filter((column) => !column.isCollapsed);
+export function columnCols(columns: readonly ColumnScreen[], percent: number): string {
+  const open = columns.filter((column) => !column.isCollapsed);
   const total = open.reduce((sum, column) => sum + WEIGHTS[column.column], 0);
   const width = (column: ColumnScreen) =>
-    column.isCollapsed
-      ? "36px"
-      : `${((100 - ID_PERCENT) * WEIGHTS[column.column]) / Math.max(total, 1)}%`;
-  const cols = table.columns.map((column) => `<col style="width:${width(column)}">`);
-  return `<col style="width:${ID_PERCENT}%">${cols.join("")}`;
+    column.isCollapsed ? "36px" : `${(percent * WEIGHTS[column.column]) / Math.max(total, 1)}%`;
+  return columns.map((column) => `<col style="width:${width(column)}">`).join("");
+}
+
+export function colsHtml(table: TableScreen): string {
+  return `<col style="width:${ID_PERCENT}%">${columnCols(table.columns, 100 - ID_PERCENT)}`;
 }
